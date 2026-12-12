@@ -98,7 +98,7 @@ never written a webapp for it").
 - No absolute paths, user names, machine names or addresses of the
   owner's network in tracked files.
 
-## What the workspace can do (and did for zips 01 - 04)
+## What the workspace can do (and did for zips 01 - 05)
 
 - `npm run check` (tools/check.js): the compiler, the build, the built
   script as ES2018, the probe's seven as ES5 (acorn), nothing newer
@@ -131,24 +131,32 @@ never written a webapp for it").
   answer an address with a 404 to see what the probe makes of it. A
   book "still being copied": the first 2.5 MB of a test book under
   another name. LG's forum is read by WebFetch.
+- THE TEST SCRIPTS ARE NOT IN THE REPOSITORY (Playwright, Python; a
+  session writes its own from the lines above): what each zip saw is
+  in its "SEEN HERE" - enough to write them again. The repository is
+  cloned read-only there (`git fetch` works; a push is refused, and is
+  never tried): what the owner pushed is compared with the zip's tree
+  by `git archive origin/main`.
 - NOT there: a TV, its engine, its player (CHROME PLAYS EVERY SPEED
   WITH SOUND - the TV does not), its remote, its Luna bus, Chromium 68.
 
-## Where it stands (2026-12-12 23:35, zip 05)
+## Where it stands (2026-12-12 23:40, zip 06 - A HANDOVER)
 
-THE READER HAS BEGUN. ZIP 04 RAN ON THE TV (22:38 - 23:15,
-notes/webOS.md 9c): the bundle runs, the probe's pairing stayed with no
-code, the log came by itself, ALL THREE of his BookManagers paired from
-the TV ("Got them all"), 67 books in one list, each start proved and
-listed within 0.4 s. How it LOOKS he has not said - but WHERE THE MENU
-WAS he has (23:17: "I'm used to opening the menu to change library -
-see ui-design.md"): zip 05 (not yet run) is the readers' own menu. The
-app starts as the reader - the BookManagers kept, found, paired by the
-code, proved (link 2) at every start and asked all the time, their
-books listed by file name under "Library : Private - N Books"; the
-library's menu (Select library, Settings, About, Exit; a book's by OK
-held), the link panel "Private library", the pad. No book opens yet.
-The probe is `probe.html`, a row of Settings.
+THE READER HAS BEGUN, AND ALL OF IT SO FAR HAS RUN ON THE TV (zip 04
+22:38 - 23:15, zip 05 23:31 - 23:36; notes/webOS.md 9c, 9d): the bundle
+runs; the probe's pairing stayed; ALL THREE of his BookManagers paired
+from the TV (two of them once updated - an old server's code shows
+nowhere, "Owed"); 67 books in one list; every start proves and lists
+within 0.45 s; the log comes to his computer by itself; the menu where
+the other readers have it ("All seems OK"); a held arrow repeats (0.5 s
+to the first); OK held on a book opens its menu ("works"); Exit ends
+`npm run tv`. How the screens LOOK he has not said, nor complained.
+WHAT THE APP IS NOW: the library "Library : Private - N Books" - the
+books of every paired BookManager BY FILE NAME, a plain list; its menu
+(Select library, Settings, About, Exit; a book's by OK held); the link
+panel "Private library" (Select library > Private chosen again), the
+pad. No book opens yet. The probe is `probe.html`, a row of Settings.
+ZIP 05 WAS DELIVERED 23:30; whether it is pushed: look (`git fetch`).
 
 THE PROBE HAS RUN THREE TIMES ON THE OWNER'S TV, an LG 43QNED756RA
 (0.0.1 at 17:37, 0.0.2 at 19:24, 0.0.3 at 22:15): notes/webOS.md 9, 9a
@@ -172,7 +180,7 @@ and 9b have every finding. In short, what the reader is built on:
   key by the volume's), and a pointer with a wheel; no media or colour
   key has come from it. The page stands still while hidden;
   `webOSRelaunch` when it comes back.
-NOT YET SAID: a held key's repeat; when the screen saver comes (none in
+NOT YET SAID: how fast a held key repeats after its first 0.5 s; when the screen saver comes (none in
 7 minutes); a sound with its index first from BookManager (is the index
 the wait?); whether the sound returns at once when a speed goes back to
 1; anything of an older TV.
@@ -188,12 +196,26 @@ on him, nothing that takes the sound over.
 
 ## Next, in this order
 
-1. Zip 05's log when he has run it (reader.txt) - the log first: OK
-   held, a held key's repeat, Exit ending `npm run tv`.
-2. THE READER, in small zips: (b) the library
-   screen - covers, titles,
-   authors read from the books (ReaderVega's Zip, Inflate, Xml, Epub,
-   Covers), a book that is not a ZIP passed over quietly; (c) a book
+1. AT HIS "next": ZIP 07 = (b), FIRST HALF - THE LIBRARY READS ITS
+   BOOKS: each listed book's package read by signed /book calls
+   (Link.ts's `call`, blocks of 512 KiB at most) - the ZIP's directory
+   from its tail, META-INF/container.xml, the OPF: title, authors,
+   dc:identifier, the cover's entry. From ReaderVega, nearly as they
+   are: src/Zip.ts (the probe's app/js/zip.js is it in ES5),
+   Inflate.ts, Xml.ts, Epub.ts's EpubArchive and readPackage (its
+   lines 182 - 506), Covers.ts's BookMeta. ONE BOOK AT A TIME, off the
+   screen's way; what was read KEPT (localStorage, by server id + path
+   + size + modified) so a start reads only what is new; a book that is
+   not a ZIP (no end record - still being copied, or a failed
+   transfer) PASSED OVER QUIETLY and tried again when its size
+   changes; lengths checked before they are added. The list then shows
+   title and author; ONE ENTRY FOR ONE BOOK across servers (ui-design-1
+   1.3, 1.6a: identity = dc:identifier and title; the same title by
+   the same first author is one). ui-design-1 1.6d: "Getting books
+   from <name>" with its progress the first time. THEN ZIP 08 = (b),
+   SECOND HALF: the covers, the grid as ui-design-1 3 has the library
+   screen (read it first - the rule above).
+2. THE READER, further: (c) a book
    opened on its page at its kept place (Book, Settings); (d) the sound
    and the lit word - the element's time in 0.2 s steps, reckoned
    between; "getting the sound" said while the first sound is waited
@@ -536,4 +558,19 @@ tools/tv.js.
   held key repeats; that window.close() still ends the app after the
   wait for the listener; how the title line and the boxes look there.
 
-Last number used: 5
+## Zip 06 (on top of zip 05): a handover - notes only
+
+NO PACKAGE CHANGE. No code changed: the version's number only.
+
+Files: CLAUDE.md, notes/webOS.md, app/appinfo.json, app/js/version.js.
+- The owner, 23:36: "you want to switch session?" - yes: this file and
+  notes/webOS.md carry what the session knew.
+- notes/webOS.md 9d: zip 05 on the TV (23:31 - 23:36) - OK's "up"
+  comes; a held arrow repeats, 0.5 s to the first; OK held on a book
+  opens its menu ("works"); Exit; "All seems OK".
+- This file: where it stands, what zip 07 is (Next 1), that the test
+  scripts are a session's own.
+- NOT KNOWN UNTIL THE TV: nothing new - 0.0.6 is 0.0.5 with another
+  number.
+
+Last number used: 6

@@ -1,7 +1,7 @@
 # webOS TV - what a reader there has to know (2026-12-12)
 
-Written with ReaderWebOS's zip 01; zips 02 - 04 added what the owner's
-TV said (sections 9, 9a, 9b, and "SEEN" in the sections it answers). Nothing here
+Written with ReaderWebOS's zip 01; zips 02 - 06 added what the owner's
+TV said (sections 9 - 9d, and "SEEN" in the sections it answers). Nothing here
 is from memory: each point is from LG's own developer pages
 (webostv.developer.lge.com, read 2026-12-12 - "Sources" at the end),
 from a third party (said so), seen in this repository's own checks
@@ -409,8 +409,8 @@ none answers CORS) and, while it ran, Creator. From the probe's log:
 - A CODE WAS ASKED OF A SECOND SERVER TWICE (252 s, 290 s) and none
   was sent: the server gave one each time (no "shows no code"), the
   pad opened, no six digits were sent. The owner, 22:49: "Couldn't
-  connect to [that server]" (its name left out here). By the log the TV reached it (it answered /pair
-  both times). 22:52: "Waiting for code but didn't show on
+  connect to [that server]" (its name left out here). By the log
+  the TV reached it (it answered /pair both times). 22:52: "Waiting for code but didn't show on
   fpcBVookManager Admin" - so the TV's side was right (the pad
   waiting), and the code did not show where bookmanagerd shows it (its
   admin program's Devices tab, or its panel). That server is build 50;
@@ -463,3 +463,23 @@ none answers CORS) and, while it ran, Creator. From the probe's log:
   "up" within 0.6 s - whether LG's remote sends "up" as a keyboard
   does, and whether a held key repeats ("key: N held - it repeats" in
   the log), no log has said yet.
+
+### 9d. The reader 0.0.5 (23:31) - the owner, 23:33: "All seems OK"
+
+- THREE PAIRED SERVERS PROVED within 0.34 s of the start, their 67
+  books listed by 0.39 s.
+- OK's "UP" COMES from LG's remote: OK on a book at 12.30 s, its box
+  0.22 s later - the press acted when the key came up, as written. OK
+  HELD was not tried (no "menu: of ..."), and no key was held long
+  enough to repeat (no "held - it repeats"): both still TO PROBE.
+- THE MENU by the pointer (no Up came before "menu: the library's"),
+  Select library, Back, Down, Settings, About, Exit - each a line, no
+  error. Private was not chosen again (the link panel not opened).
+- EXIT: "menu: Exit" is the log's last line - it reached the computer
+  with the word that the reader ends. That `npm run tv` ended and the
+  app closed: by his "All seems OK", not by a line.
+- A HELD KEY REPEATS (23:34, the owner: "Some holding to repeat
+  action"): Down held - its first repeat 0.50 s after the press; Up
+  the same (0.50 s). How fast it repeats after that was not logged.
+  The list moved with it (his word, no line). OK HELD on a book: the
+  owner, 23:36: "just tried holding OK - works" (no log of it sent).
