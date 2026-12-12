@@ -1,0 +1,10 @@
+# what ares-package makes
+build/
+*.ipk
+# tools
+node_modules/
+__pycache__/
+# the probe's log, taken off the TV
+probe.txt
+*.log
+.DS_Store

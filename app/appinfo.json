@@ -1,0 +1,15 @@
+{
+  "id": "com.epubunum.reader",
+  "version": "0.0.1",
+  "vendor": "WhisperBooks",
+  "type": "web",
+  "main": "index.html",
+  "title": "epubunum",
+  "appDescription": "Read-along books, streamed from BookManager",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "iconColor": "#1c3454",
+  "resolution": "1920x1080",
+  "disableBackHistoryAPI": true,
+  "requiredACG": ["network.query", "systemconfig.query"]
+}
