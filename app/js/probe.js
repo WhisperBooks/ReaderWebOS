@@ -168,6 +168,7 @@ var Probe = (function () {
     var finished = false;
     var bridge;
 
+    // Answers once: the service's word, or why there is none.
     function say(o, why) {
       if (!finished) {
         finished = true;
@@ -282,6 +283,14 @@ var Probe = (function () {
     Link.getInfo(host, port, timeoutMs, function (info, answer) {
       if (info) {
         find('GET /info (no headers of ours)', 'read: status ' + answer.status + ' in ' + answer.ms + ' ms');
+        // only "app":"BookManager" with an id is a library (Link-protocol 4.3): Creator
+        // (EpubBuilder) and the readers answer /info on the same ports
+        if (info.app !== 'BookManager' || !info.id) {
+          log('look: ' + String(info.app).substring(0, 40) + ' "' + String(info.nick || info.name || '').substring(0, 60) +
+            '" answers at ' + host + ':' + port + ' - not a BookManager: not listed');
+          done('nobody');
+          return;
+        }
         done('found', addServer(host, port, info));
         return;
       }
@@ -326,6 +335,7 @@ var Probe = (function () {
     var before = servers.length;
     var began = sinceStart();
 
+    // Asks the next addresses, 32 at a time; says the outcome when all were asked.
     function more() {
       var host;
       while (busy < 32 && next <= 254) {
@@ -394,6 +404,7 @@ var Probe = (function () {
         port = m[5] ? Number(m[5]) : LINK_HTTP_PORT;
         tried = 0;
 
+        // Asks the address on one port; a refused port goes on to the next of the ten.
         function tryPort() {
           log('address: asking ' + host + ':' + port + ' for /info ...');
           ask(host, port, 3000, function (what, server) {
@@ -530,6 +541,35 @@ var Probe = (function () {
   }
 
   /**
+   * Where an MP4 sound's index (its "moov" box) lies, told from the
+   * sound's first bytes: before the sound itself ("mdat") a player can
+   * begin at once; after it, a player must fetch the file's END before
+   * the first sound.
+   * @param bytes the sound's first bytes (a few KiB).
+   * @returns 'start', 'end', or 'unknown'.
+   */
+  function mp4Index(bytes) {
+    var at = 0;
+    var size, type;
+    while (at + 8 <= bytes.length) {
+      size = bytes[at] * 0x1000000 + ((bytes[at + 1] << 16) | (bytes[at + 2] << 8) | bytes[at + 3]);
+      type = String.fromCharCode(bytes[at + 4], bytes[at + 5], bytes[at + 6], bytes[at + 7]);
+      if (type === 'moov') {
+        return 'start';
+      }
+      if (type === 'mdat') {
+        return 'end';
+      }
+      // (a box's size is the file's word: never followed backwards or on the spot)
+      if (size < 8) {
+        return 'unknown';
+      }
+      at += size;
+    }
+    return 'unknown';
+  }
+
+  /**
    * Opens the books of a list one after the other until one has sound.
    * @param server the server.
    * @param books the books, in the order to try them.
@@ -603,12 +643,30 @@ var Probe = (function () {
         type = Zip.audioType(best.name);
         url = addressOf(offset, best.size, type);
         log(what + ': its longest sound is ' + best.name + ' (' + mb(best.size) + ', ' + type + ') at byte ' + offset);
-        Sound.test(url, what + ' - ' + url.replace(/proof=[0-9a-f]+/, 'proof=...'), function (lines, whole) {
-          // (a sound too short for the whole test does not take a whole test's place)
-          if (whole || !found(what + ': sound')) {
-            find(what + ': sound', lines.join(' | '));
-          }
-          showFindings();
+
+        // Plays the sound and runs the test on it.
+        function play() {
+          Sound.test(url, what + ' - ' + url.replace(/proof=[0-9a-f]+/, 'proof=...'), function (lines, whole) {
+            // (a sound too short for the whole test does not take a whole test's place)
+            if (whole || !found(what + ': sound')) {
+              find(what + ': sound', lines.join(' | '));
+            }
+            showFindings();
+          });
+        }
+
+        if (type !== 'audio/mp4') {
+          play();
+          return;
+        }
+        // an MP4's first bytes say where its index is - what the first sound waits for
+        readAt(offset, Math.min(4096, best.size), function (head) {
+          var where = head ? mp4Index(head) : 'unknown';
+          log(what + ': the sound\'s index (moov) is ' + (where === 'start' ? 'at its START - a player can begin at once' :
+            where === 'end' ? 'at its END - a player fetches the end of the ' + mb(best.size) + ' before the first sound' :
+            'not told by its first bytes'));
+          find(what + ': the sound\'s index', where === 'unknown' ? 'not told' : 'at its ' + where);
+          play();
         });
       });
     });
@@ -624,6 +682,7 @@ var Probe = (function () {
   function openBook(server, book, onNone) {
     var block = Math.min(STREAM_BLOCK, book.size);
 
+    // Reads the book's bytes by a signed /book call.
     function readAt(offset, length, done) {
       Link.readBook(server, book.path, offset, length, function (bytes, answer) {
         done(bytes, bytes ? '' : Link.failure(answer));
@@ -897,6 +956,12 @@ var Probe = (function () {
     document.addEventListener('keydown', onKey);
     document.addEventListener('mousemove', function (e) {
       Keys.sayOnce('move', 'pointer: it moves (first at ' + e.clientX + ', ' + e.clientY + ')');
+    });
+    document.addEventListener('mousedown', function (e) {
+      Keys.sayOnce('mousedown', 'pointer: its button goes down (first at ' + e.clientX + ', ' + e.clientY + ')');
+    });
+    document.addEventListener('mouseup', function (e) {
+      Keys.sayOnce('mouseup', 'pointer: its button comes up (first at ' + e.clientX + ', ' + e.clientY + ')');
     });
     document.addEventListener('click', function (e) {
       Keys.sayOnce('click', 'pointer: a click (first at ' + e.clientX + ', ' + e.clientY + ', button ' + e.button + ')');

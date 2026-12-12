@@ -189,6 +189,46 @@ var Sound = (function () {
   }
 
   /**
+   * Reads currentTime every 20 ms for three seconds and says how finely
+   * it moves: the lit word follows the sound by it, and timeupdate alone
+   * comes only a few times a second.
+   * @param mine the test's number.
+   * @param next what follows.
+   */
+  function clock(mine, next) {
+    var w0 = now();
+    var last = audio.currentTime;
+    var first = last;
+    var reads = 0;
+    var changes = 0;
+    var largest = 0;
+    var timer = setInterval(function () {
+      var c, line;
+      if (mine !== run) {
+        clearInterval(timer);
+        return;
+      }
+      c = audio.currentTime;
+      reads++;
+      if (c !== last) {
+        changes++;
+        if (c - last > largest) {
+          largest = c - last;
+        }
+        last = c;
+      }
+      if (now() - w0 >= 3000) {
+        clearInterval(timer);
+        line = 'currentTime read ' + reads + ' times in ' + two((now() - w0) / 1000) + ' s: it changed ' + changes +
+          ' times, its largest step ' + Math.round(largest * 1000) + ' ms (it moved ' + two(c - first) + ' s)';
+        log('sound: ' + line);
+        found.push(line);
+        next();
+      }
+    }, 20);
+  }
+
+  /**
    * Seeks and says how long "seeked" took, and how long until the sound
    * moved on from there.
    * @param mine the test's number.
@@ -201,6 +241,7 @@ var Sound = (function () {
     var over = false;
     var seekedMs = -1;
 
+    // Ends the seek once, with what is said of it.
     function finish(what) {
       if (over || mine !== run) {
         return;
@@ -237,8 +278,8 @@ var Sound = (function () {
 
   /**
    * Gives the element an address and runs the test on it: the first
-   * sound, speed 1, a seek forward, speeds 1.25, 1.5 and 0.75, a pause, a
-   * seek back. It ends playing at speed 1.
+   * sound, speed 1, how finely currentTime moves, a seek forward, speeds
+   * 1.25, 1.5 and 0.75, a pause, a seek back. It ends playing at speed 1.
    * @param url the address.
    * @param what its name for the log.
    * @param done called with (the findings' lines, whether the whole test ran) when it has ended.
@@ -265,6 +306,7 @@ var Sound = (function () {
     audio.src = url;
     play();
 
+    // Ends the test: tells what was found, and whether all of it ran.
     function ended(whole) {
       if (mine === run) {
         log('sound: the test is over - the sound plays on at speed 1 (Play / Pause; Stop or Back ends it)');
@@ -272,6 +314,7 @@ var Sound = (function () {
       }
     }
 
+    // Waits for the first sound (half a second a try), then runs the test.
     function waitForSound(tries) {
       var duration;
       if (audio.error) {
@@ -302,25 +345,38 @@ var Sound = (function () {
         ended();
         return;
       }
+      log('sound: THE TEST BEGINS - about 40 s of speeds, two seeks and a pause: the gaps and jumps heard are the test\'s');
       measure(mine, 1, function () {
         var middle = isFinite(duration) && duration > 120 ? duration / 2 : audio.currentTime + 30;
-        seek(mine, middle, function () {
-          measure(mine, 1.25, function () {
-            measure(mine, 1.5, function () {
-              measure(mine, 0.75, function () {
-                var at;
-                audio.playbackRate = 1;
-                audio.pause();
-                at = audio.currentTime;
-                after(mine, 2000, function () {
-                  var line = 'paused 2 s: currentTime ' + two(at) + ' -> ' + two(audio.currentTime);
-                  log('sound: ' + line);
-                  found.push(line);
-                  play();
-                  after(mine, 1500, function () {
-                    seek(mine, 10, function () {
-                      ended(true);
-                    });
+        clock(mine, function () {
+          log('sound: now a seek to the middle ...');
+          seekForward(middle);
+        });
+      });
+    }
+
+    /**
+     * The rest of the test, from the seek to the middle on.
+     * @param middle where the first seek goes, s.
+     */
+    function seekForward(middle) {
+      seek(mine, middle, function () {
+        measure(mine, 1.25, function () {
+          measure(mine, 1.5, function () {
+            measure(mine, 0.75, function () {
+              var at;
+              audio.playbackRate = 1;
+              audio.pause();
+              at = audio.currentTime;
+              after(mine, 2000, function () {
+                var line = 'paused 2 s: currentTime ' + two(at) + ' -> ' + two(audio.currentTime);
+                log('sound: ' + line);
+                found.push(line);
+                play();
+                after(mine, 1500, function () {
+                  log('sound: now a seek back to 10 s ...');
+                  seek(mine, 10, function () {
+                    ended(true);
                   });
                 });
               });

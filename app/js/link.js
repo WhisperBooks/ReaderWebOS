@@ -176,6 +176,7 @@ var Link = (function () {
     var finished = false;
     var name;
 
+    // Answers the call once.
     function answer(status, why) {
       var text = '';
       var bytes = new Uint8Array(0);
@@ -252,6 +253,7 @@ var Link = (function () {
     var finished = false;
     var timer;
 
+    // Answers once.
     function say(what) {
       if (!finished) {
         finished = true;
@@ -462,6 +464,7 @@ var Link = (function () {
       sent += (i ? '&' : '?') + query[i][0] + '=' + encode(String(query[i][1]));
     }
 
+    // Makes the call; "session gone" proves again and makes it once more.
     function go(again) {
       var n = nonce();
       var token = tokenFor(server.id);

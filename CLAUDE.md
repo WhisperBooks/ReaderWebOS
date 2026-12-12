@@ -68,7 +68,7 @@ never written a webapp for it").
 - No absolute paths, user names, machine names or addresses of the
   owner's network in tracked files.
 
-## What the workspace can do (and did for zip 01)
+## What the workspace can do (and did for zips 01 - 02)
 
 - ES5: `npm i acorn`, then acorn.parse(file, {ecmaVersion: 5}) on every
   file of `app/js/`.
@@ -85,58 +85,91 @@ never written a webapp for it").
   TV's service bridge (window.PalmServiceBridge) gives the page an
   address to look from.
 - PACKAGING: `npm i @webos-tools/cli`, `ares-package --no-minify app`.
+- A stand-in Creator (a few lines of Python answering /info with
+  "app":"EpubBuilder" on 47822) for what a look must not list; a sound
+  whose index is at its end: `ffmpeg -i in.m4a -c copy -movflags
+  -faststart out.m4a` (the ffmpeg there writes it first by itself).
 - NOT there: a TV, its engine, its player, its remote, its Luna bus.
 
-## Where it stands (2026-12-12, zip 01)
+## Where it stands (2026-12-12 18:00, zip 02)
 
-The probe is delivered; nothing has run on a TV. The owner has an LG TV
-(model and webOS version not yet said - the probe's log has them) and
-thinks he has an LG developer account; he has not made a web app
-before: README.md's "Once" sections are his first steps - whether they
-are right for his TV is the first thing to hear.
+THE PROBE HAS RUN ON THE OWNER'S TV (zip 01, 17:37 - 17:58), an LG
+43QNED756RA: notes/webOS.md 9 has every finding. In short:
+- Chromium 108 (a 2023 set on the table's 2024 engine): modern
+  JavaScript throughout.
+- NO CROSS-ORIGIN RULE BIT: bookmanagerd as it is (builds 46, 50, 66)
+  was found, paired by its code, proved (link 2), listed and read by
+  signed calls, its /slice played. NO SERVER CHANGE IS NEEDED for this
+  TV - "Next" 2 of zip 01 (BookManager's CORS) is parked.
+- The sound: plays, seeks (about a second), speeds 1.25 / 1.5 / 0.75
+  real, timeupdate every 200 ms; 5.4 s to the first sound of a 752 MB
+  .m4b from a Pi Zero 2 W.
+- The TV's services answer through the bridge called directly.
+NOT YET SAID by any log: the remote's keys but OK (arrows, Back, media,
+colours), how finely currentTime moves between timeupdates (zip 02
+asks), where the slow-starting sound's index lies (zip 02 asks),
+whether the voice keeps its pitch at speed (the owner's ear), when the
+screen saver comes (none in 7 minutes), whether what is kept survives a
+restart and an install over (zip 02's install says: "this is launch
+N", the row "paired"), the Public library's row.
+
+THE OWNER'S SET-UP: Windows, PowerShell, the repository in
+C:\src\ReaderWebOS, Node 22.24, the tools 3.2.6, the TV named `tv`
+in them (by its cable's address); the log taken by the inspector
+(`Log.text()` in its Console - README). He had not used npm or the
+tools before: every step met is in README now (the execution policy,
+the Key Server, "prisoner", which address).
 
 ## Next, in this order
 
-1. THE PROBE'S LOG from the owner's TV. It says: the engine and webOS
-   version; the page's origin and the `Origin` sent; whether
-   BookManager's answers can be read at all; the keys; and - when they
-   can be read - pairing, link 2, the blocks, the sound.
-2. FROM THE LOG, most likely: BOOKMANAGER'S CORS - bookmanagerd first
-   (fpcBookManager's uServer: the headers on every answer, `OPTIONS`
-   answered without a token, the headers exposed), then the Delphi
-   server (Epubunum's uLink) and notes/Link-protocol.md; the Public
-   bucket's CORS policy (the owner, in Cloudflare). Epubunum's
-   notes/OtherPlatforms.md 6 has what and why. THE OWNER'S TO DECIDE
-   FIRST: every origin, or only a packaged app's - with the TV's real
-   `Origin` in hand. Then the probe again, to its end.
-3. THE OLDEST TV to support, with his TV's engine known: it decides the
-   language level and so the build (TypeScript compiled down to one
-   classic script, as OtherPlatforms 5 proposes; or plain scripts).
-4. The reader: Zip, Inflate, Xml, Epub, Book, Settings, Log from
-   ReaderVega (copies, as the readers keep them); the link from this
-   probe's link.js and sha256.js (ReaderVega still speaks link 1); the
-   screens new, in HTML / CSS, by Epubunum's notes/ui-design-*.md.
-5. Code-only linking (Link-protocol 6b): the link site's api called
-   from the page - it owes CORS too (notes/webOS.md 7).
-6. The Public library's books and sound.
-7. Tizen's packaging and keys; the stores (LG's rules to read then -
-   Back on the first page, notes/webOS.md 3).
+1. ZIP 02'S LOG: the keys, the clock between timeupdates, the sound's
+   index, launch 2 - and his ear on the voice at 1.25 and 1.5.
+2. THE OLDEST TV to support - THE OWNER'S to say: his own is Chromium
+   108. It decides the language level and so the build: TypeScript
+   compiled down to ONE classic script (as OtherPlatforms 5 proposes -
+   then Node and a bundler are part of every build), or plain scripts
+   as the probe. ASK before the reader's first zip, with one proposal.
+3. THE READER, in small zips: (a) the link kept between starts - the
+   BookManagers found, paired and proved at each start, their books
+   listed (the probe's link.js and sha256.js are its base; ReaderVega
+   still speaks link 1); (b) the library screen - covers, titles,
+   authors (ReaderVega's Zip, Inflate, Xml, Epub, Covers); (c) a book
+   opened on its page at its kept place (Book, Settings); (d) the sound
+   and the lit word - by what the clock test says; (e) the page's
+   menu. The screens new, in HTML / CSS, by Epubunum's
+   notes/ui-design-*.md and ReaderVega's behaviour.
+4. Code-only linking (Link-protocol 6b) - the link site called from
+   the page (by https; no cross-origin rule on this TV).
+5. The Public library's books and sound.
+6. Other TVs: an LG of another year (does it hold the page to CORS?),
+   Tizen's packaging and keys - BookManager's CORS only if one asks
+   (notes/webOS.md 7); the stores (LG's rules to read then - Back on
+   the first page, notes/webOS.md 3; whether a store install behaves as
+   a Developer Mode one).
 
 ## Open, the owner's
 
-- CORS for every origin or only a packaged app's (Next 2).
-- The oldest TV supported (Next 3).
+- The oldest TV supported, and so TypeScript with a build or plain
+  scripts (Next 2).
 - Back on the first screen: the readers' rule or LG's (notes/webOS.md 3).
 - The app's id `com.epubunum.reader` (the other readers') and its title
   "epubunum" - both cannot change once published.
+- The first sound of a book whose .m4b has its index at the end (if
+  zip 02 says that is the 5.4 s): Creator could write the sound with
+  its index first - Epubunum's, not this repository's.
 - This repository has no licence file (as the others).
 
 ## Owed to other repositories' notes
 
-- Epubunum: notes/OtherPlatforms.md's map (LG TVs: WhisperBooks/
-  ReaderWebOS, begun, zip 01 the probe) and its section 3 (webOS TV 26's
-  ACG; no cookies in a packaged app; module scripts) - with its next
-  zip, or the CORS one.
+- Epubunum, notes/OtherPlatforms.md: its map (LG TVs: WhisperBooks/
+  ReaderWebOS, the probe run); section 3 - CORS NOT enforced on the
+  owner's TV (so section 7's order: no BookManager zip before the web
+  reader), the origin "file://<app id>-webos", the engine by the log
+  not the year, webOS TV 26's ACG, no cookies in a packaged app, module
+  scripts; section 6 - only if a TV asks. With its next zip.
+- Epubunum, notes/Link-protocol.md 4.3 / 4.5: a look meets Creator's
+  /info on the link's port ("app":"EpubBuilder") - a reader lists only
+  "app":"BookManager" (it says so already; the probe did not do it).
 
 ## Zip 01 (on top of the empty repository): the probe
 
@@ -176,4 +209,36 @@ notes/webOS.md.
   PROBE. The Public library's row has met only this workspace's proxy:
   nothing is known of it.
 
-Last number used: 1
+## Zip 02 (on top of zip 01): what the TV said; only BookManagers; the clock; the sound's index
+
+Files: README.md, CLAUDE.md, notes/webOS.md, app/appinfo.json,
+app/js/version.js, probe.js, sound.js, link.js (comments only).
+- THE OWNER'S FIRST RUN (the logs of 17:52 and 17:59) is written up:
+  notes/webOS.md 9 and its "SEEN" marks, README's Status and its
+  Windows steps (Node 20 or later - the tools' own floor; PowerShell's
+  execution policy; the Key Server and port 9991; which address;
+  "prisoner"; the log by the inspector).
+- probe.js: only "app":"BookManager" with an id is listed (the owner's
+  look listed Creator, running on his PC: "Builder is running ATM");
+  the others are said in one line. mp4Index: an MP4 sound's first 4
+  KiB read by /book, its boxes walked - the index (moov) before the
+  sound (mdat) or after it - said before the sound starts (the 5.4 s
+  to the first sound of his .m4b: to be explained or not by it). The
+  pointer's button down and up said once each (he "tried clicking" a
+  row and no click came; later clicks did).
+- sound.js: the test says it begins and names its seeks ("the gaps and
+  jumps heard are the test's" - the owner 17:59: "a clip started
+  playing then keeps cutting out"); after speed 1, currentTime is read
+  every 20 ms for 3 s: how often it changes and its largest step (the
+  lit word follows the sound by it; timeupdate comes every 200 ms).
+- A comment on every function, the inner ones too.
+- SEEN HERE (Chrome 158 headless, bookmanagerd 0.0.72): ES5 parse of
+  all seven; the stand-in Creator said and not listed; mp4Index on two
+  real files (index first, index last) and on nonsense; the whole run
+  as zip 01's with the new lines - "index ... at its END", "currentTime
+  read 150 times in 3 s: it changed 150 times, its largest step 22 ms"
+  (Chrome's own clock: the TV's is the question); the package made.
+- NOT KNOWN UNTIL THE TV: what the two new questions answer there; that
+  an install over 0.0.1 keeps the pairing.
+
+Last number used: 2
