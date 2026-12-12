@@ -309,7 +309,8 @@ var Sound = (function () {
     // Ends the test: tells what was found, and whether all of it ran.
     function ended(whole) {
       if (mine === run) {
-        log('sound: the test is over - the sound plays on at speed 1 (Play / Pause; Stop or Back ends it)');
+        log(audio.error ? 'sound: the test is over - THE PLAYER REFUSED THE SOUND' :
+          'sound: the test is over - the sound plays on at speed 1 (Play / Pause; the speed row; Stop or Back ends it)');
         done(found, whole === true);
       }
     }
@@ -408,6 +409,28 @@ var Sound = (function () {
   }
 
   /**
+   * The next speed of 1, 1.25, 1.5, 0.75 - to hear whether the voice
+   * keeps its pitch (a test still running is left to end by itself: its
+   * own speeds would be heard instead).
+   */
+  function speed() {
+    var rates = [1, 1.25, 1.5, 0.75];
+    var at = 0;
+    var i;
+    if (!audio || !audio.getAttribute('src')) {
+      log('sound: nothing is playing - choose a book first');
+      return;
+    }
+    for (i = 0; i < rates.length; i++) {
+      if (Math.abs(audio.playbackRate - rates[i]) < 0.01) {
+        at = (i + 1) % rates.length;
+      }
+    }
+    audio.playbackRate = rates[at];
+    log('sound: speed ' + rates[at] + ' now (playbackRate reads ' + audio.playbackRate + ') at ' + two(audio.currentTime) + ' s');
+  }
+
+  /**
    * Ends the test and the sound.
    * @returns true when there was sound to end.
    */
@@ -425,5 +448,5 @@ var Sound = (function () {
     return had;
   }
 
-  return {test: test, toggle: toggle, stop: stop};
+  return {test: test, toggle: toggle, speed: speed, stop: stop};
 })();

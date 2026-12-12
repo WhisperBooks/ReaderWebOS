@@ -1,0 +1,17 @@
+{
+  "name": "readerwebos",
+  "private": true,
+  "description": "epubunum's reader for LG TVs (webOS)",
+  "scripts": {
+    "build": "node tools/build.js",
+    "check": "node tools/check.js",
+    "pack": "node tools/tv.js pack",
+    "tv": "node tools/tv.js tv",
+    "log": "node tools/logcatch.js"
+  },
+  "devDependencies": {
+    "acorn": "8.19.2",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2"
+  }
+}

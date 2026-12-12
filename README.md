@@ -17,24 +17,34 @@ others do: Epubunum's `notes/Link-protocol.md`, link 2 from the start.
 
 ## Status
 
-**The probe (zips 01 - 02).** Not the reader yet - a small app that asks
-the TV the questions the reader hangs on and writes the answers to a
-log. It has run on an LG TV of 2023 (zip 01, 2026-12-12): found three
-bookmanagerd on the network, paired with one by its code, had it prove
-the pairing (link 2), listed and read a book by signed calls and played
-its narration from `/slice` - WITH NO CHANGE TO BOOKMANAGER: that TV
-does not hold a packaged app to a browser's cross-origin rules.
-`notes/webOS.md` section 9 has everything it said; `CLAUDE.md` where it
-stands and what is next.
+**The reader's first step (zip 04).** It starts on the TV as the reader
+now: it keeps its BookManagers between starts, finds them on the
+network, pairs by the 6-digit code, has each prove the pairing (link 2)
+at every start and lists their books - a plain list of file names
+still. A book cannot be opened yet: covers and titles, the page, the
+sound and the lit word come in the next zips (`CLAUDE.md`, "Next").
+
+**The probe (zips 01 - 03)** is still in the package, behind the
+reader's Menu: the small app that asked the TV the questions the reader
+hangs on. It ran three times on an LG TV of 2023 (2026-12-12): three
+bookmanagerd found, one paired by its code and proved (link 2), books
+listed and read by signed calls, narration played from `/slice` and
+from the Public library - WITH NO CHANGE TO BOOKMANAGER: that TV does
+not hold a packaged app to a browser's cross-origin rules. What it also
+said: the player's clock moves in 0.2 s steps, and A SPEED OTHER THAN 1
+PLAYS NO SOUND there. `notes/webOS.md` section 9 has everything.
 
 | Folder | What it is |
 |---|---|
-| `app/` | the app as it is packaged: `appinfo.json`, `index.html`, `js/`, `css/`, the icons |
-| `tools/` | `make_icons.py` - draws `app/icon.png` and `app/largeIcon.png` |
+| `src/` | THE READER, in TypeScript: `main.ts` (the start), `Servers.ts` (the BookManagers known, asked all the time), `Link.ts` (link 2 as a reader speaks it), `Sha256.ts`, `Http.ts`, `Store.ts` (what is kept), `Tv.ts` (the TV's own services), `Log.ts`, `LogSend.ts`, and the screens: `Ui.ts` (layers, the remote's keys, the pointer), `Library.ts`, `LinkPanel.ts`, `PadBox.ts`, `Box.ts`, `MenuBox.ts` |
+| `app/` | the app as it is packaged: `appinfo.json`, `index.html` (the reader - its script `js/reader.js` is BUILT from `src/`, not tracked), `css/reader.css`, `probe.html` with `js/*.js` and `css/probe.css` (the probe, plain ES5 scripts), the icons |
+| `tools/` | `build.js` - builds `app/js/reader.js`; `tv.js` - builds, packages, installs, starts, shows the log; `check.js` - what is checked before a delivery; `logcatch.js` - takes the TV's log on the computer; `make_icons.py` - draws the icons |
 | `notes/` | `webOS.md` - the platform: LG's own pages, and what the TV itself said |
 
-No build step: the probe is plain scripts (ES5, so it runs on the oldest
-TV it meets), packaged as they are.
+THE BUILD: the reader is TypeScript, bundled by esbuild into ONE classic
+script (a packaged webOS app cannot load module scripts) written for
+Chromium 68 and later - webOS TV 5.x, LG's TVs of 2020, and newer. Only
+the owner's TV (Chromium 108) has run it.
 
 ## Once: the computer
 
@@ -102,24 +112,92 @@ Session"); **EXTEND** gives more, while there is still some. If it runs
 out and the TV restarts, Developer Mode goes off and THE APPS INSTALLED
 WITH IT ARE REMOVED - sign in, switch it on and install again.
 
-## Each time: package, install, start
+## Once: this repository
 
-In the repository's root (the number in the file's name is the zip's):
+In the repository's root, once - and again whenever a zip's summary says
+`package.json` changed:
 
+    npm install
+
+It fetches the build's three tools (esbuild, TypeScript, acorn) into
+`node_modules/` (not tracked).
+
+## Each time: build, install, start, read the log
+
+In the repository's root:
+
+    npm run tv
+
+That builds the reader, packages `app/` into `build/` (not tracked),
+installs the package on the TV named `tv`, starts it - and then stays,
+showing the TV's log as the reader writes it (below; Ctrl+C ends it).
+The app is on the TV's home row as "epubunum".
+
+The steps one by one, when one of them is wanted alone:
+
+    npm run build
     ares-package --no-minify app -o build
-    ares-install --device tv build/com.epubunum.reader_0.0.2_all.ipk
+    ares-install --device tv build/com.epubunum.reader_0.0.4_all.ipk
     ares-launch --device tv com.epubunum.reader
 
-(`build/` is not tracked. `--no-minify` keeps the scripts readable in the
-inspector.) The app is then on the TV's home row as "epubunum". To end it
-from the computer, and to take it off the TV:
+(the number in the file's name is the zip's; `npm run pack` is the first
+two). To end the app from the computer, and to take it off the TV:
 
     ares-launch --device tv --close com.epubunum.reader
     ares-install --device tv --remove com.epubunum.reader
 
+### The TV's log on the computer
+
+ONCE: with `npm run tv` (or `npm run log`) running, it prints this
+computer's addresses (Windows asks once whether Node may be reached
+from the network: yes, on private networks). On the TV: **Menu > Send
+the log to a computer**, one of those addresses on the pad, OK.
+
+FROM THEN ON the reader remembers the computer: at every start it asks
+it once, and when it listens, every line of the log goes there as it is
+written - printed in that window and written to `reader.txt` (not
+tracked; a new start begins the file anew). When nothing listens,
+nothing is sent. So nothing has to be waiting before the TV is started:
+`npm run tv` listens by itself, and `npm run log` (only the listening)
+can be started before or after the reader.
+
+Other ways: the inspector,
+
+    ares-inspect --device tv --app com.epubunum.reader --open
+
+opens a page with the TV's screen beside the inspector; in its Console
+`Reader.log()` prints the reader's log (`copy(Reader.log())` puts it on
+the clipboard; in the probe: `Log.text()`).
+
+## The reader
+
+- **The library** is the first screen: "Private library" and "Menu"
+  above the books of every paired BookManager. The arrows and OK, or
+  the pointer and its wheel; a key that sends 33 or 34 (PageUp /
+  PageDown) moves the list a screenful. A book whose BookManager is not
+  answering is faint, "Unavailable". OK on a book says what it is - no
+  more yet.
+- **Private library** (the link panel): a row per BookManager with its
+  state - "paired - 12 books", "paired - not answering", "not paired"
+  ... - then "Look on this network" and "Done". OK on one that is not
+  paired asks it for a code: it shows six digits (bookpanel's screen,
+  or BookManagerAdmin's Devices tab), typed on the pad that opens. The
+  panel opens by itself while nothing is paired, and closes by itself
+  when a pairing is made.
+- **By itself**: every BookManager known is asked every 10 s (a paired
+  one must PROVE the pairing before anything else is sent to it), its
+  books every 20 s; the network is looked over at the first start, when
+  a paired one stops answering (it may have another address), and from
+  its row. A BookManager that says it no longer holds the pairing is
+  believed: it is "not paired" again.
+- **Menu**: Send the log to a computer, The probe, the version, Exit.
+  Back closes a box and never leaves the reader - Exit does.
+
 ## The probe
 
-Start it with a BookManager running on the network (bookmanagerd build
+The reader's **Menu > The probe**; its row "Back to the reader" returns.
+It and the reader are ONE reader to a BookManager: the same id, the
+same pairings. Start it with a BookManager running on the network (bookmanagerd build
 30 or later, or a Delphi BookManager of link 2). By itself it writes
 down what the TV is and looks for BookManagers; the rest is one press:
 
@@ -138,13 +216,19 @@ down what the TV is and looks for BookManagers; the rest is one press:
    heard jumping: the first sound, speed 1, how finely the clock moves,
    a seek to the middle, speeds 1.25, 1.5 and 0.75, a pause, a seek
    back - then it plays on. It ends with a block "FINDINGS so far".
-   "Its books" plays another book.
+   "Its books" plays another book; "Sound: speed" steps the playing
+   book through 1.25, 1.5, 0.75 and back to 1 - ON THE OWNER'S TV EVERY
+   SPEED BUT 1 IS SILENT (the test's speeds too: its 20 s of them are
+   the "gap" heard). A book the server lists while it is still being
+   copied there is "not a ZIP" and is passed over.
 3. **Press every key of the remote once**, and hold one (each key code
    is written down the first time), move the pointer, turn its wheel,
    press Back. Leave it alone for a while to see when the TV's screen
    saver comes (a line a minute says how long no key came).
 4. **Public library**: its list, a book by HTTPS ranges, its sound by the
-   web's `/slice`.
+   web's `/slice` (https://public.libunum.com/slice). A sound the TV's
+   player refuses is asked for again by the page, and what the address
+   really answers is written down.
 
 **Left / Right** scroll the log. **Back** leaves a list, stops the
 sound, and never leaves the probe - its last row, Exit, does.
@@ -154,45 +238,30 @@ that does hold the page to a browser's cross-origin rules (CORS), which
 BookManager does not answer. The TV of zip 01's run does not; a TV that
 says it is news - send its log.
 
-### Getting the log off the TV
+### The probe's log
 
-Either way, please send the whole log.
-
-- **By the inspector** (any computer with Chrome or Edge):
-
-      ares-inspect --device tv --app com.epubunum.reader --open
-
-  A page opens that shows the TV's screen beside the inspector. Click in
-  the inspector and press Esc (or `>>`, Console): at the `>` type
-
-      copy(Log.text())
-
-  It answers `undefined` and the log is on the clipboard; or type
-  `Log.text()` and copy what it prints. The Console also shows the
-  engine's own words for a refused call. Keys typed into that page
-  reach the app.
-- **To a listening computer** (macOS, Linux): there, run
-
-      nc -l 8099 > probe.txt
-
-  (a Debian with the traditional netcat: `nc -l -p 8099 > probe.txt`),
-  then on the TV **Send the log to a computer** and type that computer's
-  address. `probe.txt` holds the call as the TV made it - its first
-  lines include the `Origin:` the TV sends - and then the log. `nc`
-  ends by itself.
+Its own "Send the log to a computer" sends the whole log in one piece to
+the same listener (`npm run log`): it is written to `probe.txt` (not
+tracked). Or the inspector, as above, with `Log.text()`.
 
 ### Without a TV
 
-`app/index.html` opens in Chrome on a computer as a file: there is no TV
-to ask, so "Type BookManager's address" - and Chrome, being a browser,
-refuses to read BookManager's answer, where the TV does not. The icons
-are drawn by `python3 tools/make_icons.py` (Pillow).
+`app/index.html` opens in Chrome on a computer as a file once `npm run
+build` has made its script. There is no TV to tell the network, so the
+page's address names a BookManager: `index.html?bm=ADDRESS` (or
+`?bm=ADDRESS:PORT`). Chrome, being a browser, refuses to read
+BookManager's answers where the TV does not: it must be started with
+`--disable-web-security` (and a `--user-data-dir` of its own) for that.
+`npm run check` is what is checked before a delivery. The icons are
+drawn by `python3 tools/make_icons.py` (Pillow).
 
 ## Privacy
 
-The probe keeps on the TV: an id made at its first start, a pairing's
-token per BookManager, the addresses typed. It calls only the
-BookManagers on your network, the Public library when its row is
-chosen, and the computer you type for the log. The log holds addresses
-on your network, BookManager's name and id, and book names and paths -
-no token.
+The reader keeps on the TV: an id made at its first start, each
+BookManager's id, name, address and pairing token, and the address of
+the computer the log last went to. It calls only the BookManagers on
+your network (and, looking for them, every address of the TV's own
+network on port 47821), the Public library when the probe's row is
+chosen, and the computer you typed for the log - which it asks once at
+every start from then on. The log holds addresses on your network,
+BookManager's name and id, and book names and paths - no token.

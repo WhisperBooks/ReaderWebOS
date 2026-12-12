@@ -27,8 +27,9 @@ var Probe = (function () {
   var looked = 0;
   /** The Public library's list (Epubunum's notes/Web-libraries.md). */
   var PUBLIC_LIST = 'https://public.libunum.com/library.json';
-  /** The Public library's /slice (a Cloudflare Worker beside the bucket). */
-  var PUBLIC_SLICE = 'https://epubunum-public-slice.libunum.workers.dev/slice';
+  /** The Public library's /slice: a Cloudflare Worker on the library's own address (its
+      workers.dev address is off since it got this route - notes/webOS.md 9). */
+  var PUBLIC_SLICE = 'https://public.libunum.com/slice';
   /** The port a computer takes the log on. */
   var LOG_PORT = 8099;
   /** The least sound (bytes) a book the probe picks by itself has: minutes, for the seeks and speeds. */
@@ -601,8 +602,14 @@ var Probe = (function () {
       var packed = 0;
       var i, type;
       if (!entries) {
-        log(what + ': "' + name + '" - ' + why);
-        find(what + ': a book\'s directory', 'NO - ' + why);
+        log(what + ': "' + name + '" - ' + why + (why.indexOf('no end record') >= 0 ?
+          ' - a book still being copied onto the server looks so' : ''));
+        // (looking for a book by itself: on to the next one)
+        if (onNone) {
+          onNone();
+        } else {
+          find(what + ': a book\'s directory', 'NO - ' + why);
+        }
         return;
       }
       log(what + ': "' + name + '" - its directory: ' + entries.length + ' file(s), read in ' + reads + ' call(s), ' +
@@ -651,7 +658,22 @@ var Probe = (function () {
             if (whole || !found(what + ': sound')) {
               find(what + ': sound', lines.join(' | '));
             }
-            showFindings();
+            if (lines.join(' ').indexOf('ERROR') < 0) {
+              showFindings();
+              return;
+            }
+            // the player refused it: what the same address answers the page
+            Link.http({method: 'GET', url: url, headers: {'Range': 'bytes=0-15'}, binary: true, timeoutMs: 10000},
+              function (answer) {
+                var line = answer.status === 0 ? 'no answer the page may read (' + answer.why + ')' :
+                  'HTTP ' + answer.status + ', Content-Type "' + answer.header('Content-Type') + '", Content-Range "' +
+                  answer.header('Content-Range') + '", its first bytes "' +
+                  Link.bytesText(answer.bytes).substring(0, 16).replace(/[^ -~]/g, '.') + '"';
+                log(what + ': the sound\'s address, asked by the page for its first 16 bytes: ' + line +
+                  ' (a sound answers 206, audio/..., and an MP4 begins "....ftyp")');
+                find(what + ': the refused sound\'s address', line);
+                showFindings();
+              });
           });
         }
 
@@ -831,6 +853,7 @@ var Probe = (function () {
         chooseBook(server);
       }},
       {label: 'Sound: play / pause', run: Sound.toggle},
+      {label: 'Sound: speed 1 > 1.25 > 1.5 > 0.75', run: Sound.speed},
       {label: 'Sound: stop', run: Sound.stop},
       {label: 'Pair again by its code', run: function () {
         pair(server);
@@ -874,6 +897,7 @@ var Probe = (function () {
     items.push({label: 'Type BookManager\'s address', run: typeAddress});
     items.push({label: 'Public library', run: publicLibrary});
     items.push({label: 'Sound: play / pause', run: Sound.toggle});
+    items.push({label: 'Sound: speed 1 > 1.25 > 1.5 > 0.75', run: Sound.speed});
     items.push({label: 'Sound: stop', run: Sound.stop});
     items.push({label: 'Findings so far', run: showFindings});
     items.push({label: 'Send the log to a computer', run: sendLog});
@@ -883,7 +907,13 @@ var Probe = (function () {
       Store.set('lastAddress', '');
       Store.set('logHost', '');
       Store.set('launches', '');
-      log('kept: forgotten - the pairings, this reader\'s id, the addresses (the servers still list the pairings)');
+      Store.set('reader', '');
+      log('kept: forgotten - the pairings, this reader\'s id, the addresses, the reader\'s own too (the servers still list the pairings)');
+    }});
+    items.push({label: 'Back to the reader', run: function () {
+      log('to the reader');
+      Sound.stop();
+      window.location.href = 'index.html';
     }});
     items.push({label: 'Exit', run: function () {
       log('exit: window.close()');

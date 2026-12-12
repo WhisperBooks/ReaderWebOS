@@ -8,3 +8,8 @@ __pycache__/
 probe.txt
 *.log
 .DS_Store
+# the reader's script, built from src/ (npm run build)
+app/js/reader.js
+app/js/reader.js.map
+# the reader's log, taken off the TV
+reader.txt

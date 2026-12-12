@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>epubunum - the probe</title>
+<link rel="stylesheet" href="css/probe.css">
+</head>
+<body>
+<!-- ReaderWebOS - epubunum's reader for LG TVs (webOS). THE PROBE - the
+     reader's page is index.html; its menu's "The probe" comes here, the
+     probe's "Back to the reader" goes back. Plain scripts, no modules (a
+     packaged app's module scripts are refused under its file origin), ES5
+     only (it must run on the oldest TV it meets). -->
+<div id="top">
+  <span id="title">epubunum - ReaderWebOS probe</span>
+  <span id="version"></span>
+</div>
+<div id="menu">
+  <div id="menutitle"></div>
+  <div id="rows"></div>
+  <div id="more"></div>
+</div>
+<div id="logbox"><div id="log"></div></div>
+<div id="foot">
+  <span id="hint">Up / Down: choose - OK: do it - Back: leave a list - Left / Right: the log, older / newer</span>
+  <span id="lastkey"></span>
+</div>
+<div id="pad" class="hidden">
+  <div id="padtitle"></div>
+  <div id="padtext"></div>
+  <div id="padkeys"></div>
+  <div id="padhint"></div>
+</div>
+<script src="js/version.js"></script>
+<script src="js/sha256.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/link.js"></script>
+<script src="js/zip.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/probe.js"></script>
+</body>
+</html>

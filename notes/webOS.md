@@ -1,7 +1,7 @@
 # webOS TV - what a reader there has to know (2026-12-12)
 
-Written with ReaderWebOS's zip 01; zip 02 added what the owner's TV
-said (section 9, and "SEEN" in the sections it answers). Nothing here
+Written with ReaderWebOS's zip 01; zips 02 - 04 added what the owner's
+TV said (sections 9, 9a, 9b, and "SEEN" in the sections it answers). Nothing here
 is from memory: each point is from LG's own developer pages
 (webostv.developer.lge.com, read 2026-12-12 - "Sources" at the end),
 from a third party (said so), seen in this repository's own checks
@@ -27,14 +27,25 @@ keep the two in step.
   the table's 2024 row, and `sdkVersion` 9.2.2 (9). Go by the engine
   line of the TV's own log.
 - Packaged apps (file scheme) have NO COOKIES (LG's Web API and Web
-  Engine page). localStorage: SEEN to keep values within a run; kept
-  between starts, and across an install over the old one: TO PROBE (the
-  log's "this is launch N").
+  Engine page). localStorage: SEEN to keep what is put there between
+  starts AND across an install over the old one (the reader's id and a
+  pairing were still there in 0.0.2, "launch 3").
 - MODULE SCRIPTS (`<script type="module">`) of a packaged app are
   refused (a third party, LG's developer forum: the app's origin is
   "file://<app id>-webos" on a webOS 6 emulator, its script files are
   file:///..., and the engine calls that cross-origin). Classic scripts
   load. So: plain scripts, or ONE bundled file.
+- THE READER'S SCRIPT (zip 04; the owner 22:08: "that base sounds
+  good") is ONE classic script bundled by esbuild from TypeScript, its
+  target "chrome68": webOS TV 5.x, 2020, and later (Epubunum's
+  OtherPlatforms 5 had guessed that floor). esbuild writes the
+  LANGUAGE down for that engine (a?.b, ??, class fields ...), NOT what
+  the engine lacks: so nothing of `src/` calls Array.flat, Promise
+  .allSettled, globalThis, matchAll / replaceAll, .at(),
+  structuredClone, Object.fromEntries; and the CSS has no `gap` on a
+  flex box, no `inset`, no `aspect-ratio`, no clamp() / min() / max(),
+  no :focus-visible. tools/check.js looks for each. ONLY CHROMIUM 108
+  HAS RUN IT: an older TV is TO PROBE.
 - RESOLUTION: appinfo.json's `resolution` is "1920x1080" (default) or
   "1280x720"; UHD is not offered to web apps.
 
@@ -63,15 +74,23 @@ keep the two in step.
   MEDIA KEYS (LG: "which do not exist on Magic Remote"). So Play /
   Pause must also be on the screen or on OK. `event.key` is not to be
   relied on (a third party, LG's forum: "Unidentified" for 461 and the
-  media keys). SEEN: OK is 13 (key "Enter"). The rest of the owner's
-  remote: TO PROBE.
+  media keys). SEEN (the owner's remote, with pointer and wheel): Up
+  38, Down 40, Left 37, Right 39 (`key` "ArrowUp" ...), OK 13 ("Enter"),
+  Back 461 (`key` "GoBack", `code` ""); and 33 (`key` "PageUp", `code`
+  "") - the owner, 22:25: "PgUp was me trying to adjust volume with
+  wrong key": a key beside the volume's; which, he has not said, and
+  its pair (34?) has not been seen. The reader's list takes 33 and 34
+  as a screenful up and down. No media or colour key has reached the
+  page; a held key's repeat has not been seen yet.
 - THE POINTER: the Magic Remote moves a cursor like a mouse (mouse
   events, a wheel); the event `cursorStateChange` (detail.visibility)
   says when it shows and hides. Every screen must work by the 5-way
   keys AND by the pointer. SEEN: showing and hiding ALSO arrive as
   keydown 1536 and 1537 (LG's page gives those for webOS TV 1.x only) -
-  never to be taken for keys; a click arrives as a mouse click, button
-  0; the wheel as `wheel` (deltaY 53 a notch).
+  never to be taken for keys; a click arrives as mousedown, mouseup and
+  click, button 0; the wheel as `wheel` (deltaY 53 a notch). A click
+  0.35 s after the pointer showed came at 960, 540 - the screen's
+  middle: where the pointer first stands.
 - BACK (LG's Back Button page): by default the platform walks the
   page's history; with `"disableBackHistoryAPI": true` the app gets key
   461 and decides. LG's rule for the app's first page: webOS TV 6.0 and
@@ -136,8 +155,21 @@ keep the two in step.
   here: BookManager's address is each home's own.)
 - A MEDIA ELEMENT'S OWN REQUEST is not such a call: `<audio src=...>`
   plays another origin's sound without CORS (seen in Chrome here).
-  SEEN on the TV: /slice by plain http plays, seeks, and plays at
-  1.25, 1.5 and 0.75 (9).
+  SEEN on the TV: /slice by plain http plays and seeks (9).
+- SPEED: `playbackRate` IS TAKEN AND THE CLOCK RUNS AT IT - BUT THE
+  SOUND IS SILENT at any speed but 1 on the owner's TV (9b). LG's
+  developer forum says the same of every packaged app: the TV's own
+  ("native") player takes playbackRate, "but the sound is not supported
+  in this case" - not a way to set a playing speed; "That's the TV app
+  spec"; a poster adds that the same page in the TV's browser does
+  change speed with sound (threads 564, of 2022 - 2023, and 3150, of
+  2023; the answers are one account's, speaking as LG - "we" - but not
+  marked as staff on the page). A READER ON LG CANNOT SET ITS READING
+  SPEED BY playbackRate. What else might - TO PROBE, none tried:
+  `preservesPitch = false`; a `<video>` element; Media Source
+  Extensions (the probe: "MediaSource yes"); the sound decoded by the
+  page and played through Web Audio (the page then stretches it
+  itself).
 - ONE MEDIA ELEMENT AT A TIME (LG's FAQ, as Epubunum's
   notes/OtherPlatforms.md 3 has it - not read again for this note: two
   at once are not supported). The reader has one.
@@ -192,7 +224,10 @@ and webOS Events (cursorStateChange); Connection Manager; TV Device
 Information; Access Control Group (ACG); the FAQ (CORS). Third parties
 (NOT LG - to be confirmed by the probe): LG's developer forum (module
 scripts under the file origin; `event.key` "Unidentified"; Back 461 on
-some 2022 models; packaged apps and CORS).
+some 2022 models; packaged apps and CORS; playbackRate without sound -
+forum.webostv.developer.lge.com/t/mediaelement-playbackrate-not-working/564
+and /t/lg-webos-tv-playback-speed-problem/3150, read 2026-12-12 after
+the owner's TV had said it).
 
 ## 9. SEEN on the owner's TV (2026-12-12, the probe 0.0.1)
 
@@ -238,11 +273,114 @@ none answers CORS) and, while it ran, Creator. From the probe's log:
   the duration right, seekable its whole length. Why 5.4 s is NOT
   KNOWN: where that file's index lies was not asked (0.0.2 asks).
   timeupdate every 200 ms. Speeds: 1 -> 1.00, 1.25 -> 1.26, 1.5 ->
-  1.51, 0.75 -> 0.75 of real time (whether the voice keeps its pitch:
-  not said). A seek to the middle: "seeked" after 0.44 s, sound again
+  1.51, 0.75 -> 0.75 of real time BY THE CLOCK - AND SILENT (9b: the
+  owner's "keeps cutting out" of this run was that, not the seeks). A seek to the middle: "seeked" after 0.44 s, sound again
   after 1.2 s; back to 10 s: 0.05 s and 0.8 s. "waiting" once after
   each seek and once at a change of speed. Paused, the clock stands.
 - THE REMOTE so far: OK 13; the pointer (3). Arrows, Back, the others:
   not pressed yet.
 - NO SCREEN SAVER in seven minutes without a key (the owner).
 
+### 9a. The probe 0.0.2 (19:24), installed over 0.0.1
+
+- WHAT IS KEPT STAYS: "launch 3", the same reader id, the server's row
+  "PAIRED" - proved at once, no code. (`document.domain` now read
+  "<app id>-webos"; at the first launch "".)
+- HIDDEN AND SHOWN: `visibilitychange` (hidden) when the app was left,
+  22 s later `visibilitychange` (shown) and the event `webOSRelaunch`
+  with its detail. A timer due while hidden ran only when the page was
+  shown again: THE PAGE STANDS STILL WHILE HIDDEN.
+- THE CLOCK BETWEEN timeupdates: currentTime read every 20 ms for 3 s
+  changed 15 times, its largest step 201 ms. THE ELEMENT'S TIME MOVES
+  IN 0.2 s STEPS and no finer: a reader that lights words must reckon
+  the time between two steps itself (the last step's time + the time
+  gone since x the speed), and take each new step as the correction.
+- THE SOUND'S INDEX: the .m4b of the book played (494 MB) has its index
+  (moov) at its END; first sound after 3.6 s ("stalled" at 3 s again;
+  5.4 s for the 752 MB one of 0.0.1 - where its index is was not
+  asked). No sound with its index first has been played from
+  BookManager yet: that the index is what is waited for is likely, not
+  shown.
+- Speeds again: 1.25 gave 1.2 over a window with one "waiting" in it;
+  1.5 -> 1.51, 0.75 -> 0.75. A seek to the middle: 0.24 s to "seeked",
+  1.0 s to the sound; back: 0.08 s, 0.9 s. The owner's ear, of the
+  whole test: "The sound briefly started then stopped for a while and
+  continued normally" - read then as the test's seeks; IT WAS THE
+  TEST'S 20 s OF SPEEDS, SILENT (9b).
+- A BOOK STILL BEING COPIED ONTO THE SERVER IS LISTED, with its size so
+  far, and is "not a ZIP (no end record)" - taken to be that: the owner
+  was copying books to that server, and the one refused was the
+  smallest of nine at 414 MB. (0.0.2 stopped there instead of going on
+  to the next book - 0.0.3 goes on.) A reader must pass such a book
+  over quietly; whether a server should list it at all is
+  fpcBookManager's question.
+- THE PUBLIC LIBRARY: its list read by https (0.46 s), a Range read
+  206 with Content-Range read, the book's directory in one read (0.17
+  s), its sound's index at the START. ITS SOUND: the player's error 4
+  ("Format error") after 0.3 s - because the address the probe used,
+  the Worker's workers.dev one, IS OFF: it answers 404 "error code:
+  1042" (asked from the workspace the same evening). Cloudflare's own
+  pages: that code is what a workers.dev address with no Worker behind
+  it gives, and a `routes` line in wrangler.toml switches the
+  workers.dev address off at the next deploy unless `workers_dev =
+  true` says otherwise - Epubunum's zip 545 added that line. At the
+  route, https://public.libunum.com/slice, the same call answers 206,
+  audio/mp4, the right Content-Range, bytes beginning "ftyp" (asked
+  from the workspace; Chrome there played it, first sound after 1.6
+  s). 0.0.3 uses the route: on the TV, TO PROBE.
+- The log reached the PC by "Send the log to a computer" (a Node
+  listener there): plain http POST from the page, answer read.
+
+### 9b. The probe 0.0.3 (22:15): the Public sound; SPEED IS SILENT
+
+- THE PUBLIC LIBRARY'S SOUND PLAYS by the route
+  (https://public.libunum.com/slice): loadstart after 0.18 s, the first
+  sound after 1.1 s (a 26 MB sound of 56 minutes, its index at its
+  start), seekable its whole length; seeks to the middle and back: the
+  sound again after 1.2 s and 1.0 s. The clock in 0.2 s steps there
+  too.
+- SPEED IS SILENT. The owner, 22:25: "Speed didn't work"; 22:26: "Speed
+  stoppped playback". The log of those presses: "speed 1.25 now
+  (playbackRate reads 1.25)", then 1.5, then 0.75, the clock going on
+  at each (12.8 s of sound in 9.3 s at 1.5) - no pause, no error, no
+  "stalled" - until he chose Stop. So the player ran at the speed and
+  gave no sound. The same in the test of every run: its 20 s at 1.25,
+  1.5 and 0.75 are what he heard as "keeps cutting out" (0.0.1) and
+  "stopped for a while" (0.0.2), the sound back when the test returns
+  to 1. Whether it comes back at once when a speed returns to 1 from
+  the row: not tried. LG's forum agrees (5). The pitch question is
+  gone with it.
+- A CHANGE OF SPEED COSTS A MOMENT besides: from the row's lines the
+  clock moved 3.38 s in 3.39 s at "1.25" and 12.79 s in 9.32 s at
+  "1.5" - each about 0.7 s short of the speed asked, where the test's
+  windows (begun 1.5 s after a change) measure the speeds exact. From
+  BookManager a "waiting" follows each change. Reckoned from two
+  lines, not measured.
+- THE FIRST SOUND FROM BOOKMANAGER GROWS WITH THE SOUND (the Pi Zero 2
+  W, the index at the END each time, "stalled" 3 s after loadstart each
+  time): 4.3 s for a 453 MB sound of 8.3 hours, 11.2 s for an 856 MB
+  one of 15.7 hours (0.0.2: 3.6 s for 494 MB; 0.0.1: 5.4 s for 752 MB
+  of 13.8 hours). Longer sound, larger index, longer wait - the index
+  itself was not measured, and no sound with its index first has been
+  played from BookManager yet. The Public one, index first: 1.1 s.
+  ELEVEN SECONDS OF NOTHING is what a reader's first Play of a long
+  book is today: the reader must say it is getting the sound, and the
+  index first (Creator's to write) is worth asking for.
+- A /book block of 512 KiB from the Zero: 0.35 s twice (1.4 MB/s; 0.26
+  s in 0.0.1). Whether books were still being copied onto it then is
+  not known.
+- KEY 33 ("PageUp") twice - a wrong key for the volume (3). Up 38,
+  Right 39, Back 461 again; the pointer shown and hidden as before.
+- THE BOOKS NOT WHOLE of 9a were failed transfers: the owner, 19:58 -
+  20:02: "actually, Filezilla Pro says they failed", "I used sftp"
+  (fpcBookManager's notes/books-not-whole.md has it all). This run
+  opened two whole books; the server listed nine.
+- USING THE PROBE - the owner, 22:21: "God, that was horrible to use".
+  What he named (22:25): the speed that stopped the sound, and "Your
+  log instructions make it stay waiting for log before we try
+  launching it" - the listener held the window the launch was to be
+  typed in. The log adds 24 presses of Down in four minutes, and the
+  40 s test taking the sound over at every book chosen. Zip 04: the
+  reader is the app, the probe a row of its menu; ONE command builds,
+  installs, starts and then shows the log, which the reader sends by
+  itself.
