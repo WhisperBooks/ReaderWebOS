@@ -5,12 +5,15 @@
 // keyboard's number keys where there are any. The readers' own box: no
 // system keyboard, no system dialog (ui-design 5).
 
+import {log} from './Log';
 import {closeLayer, Item, KEY, Layer, make, openLayer} from './Ui';
 
 /** How a pad is asked for. */
 export interface PadAsk {
   /** The box's title. */
   title: string;
+  /** Its name in the log ("pair", "log"). */
+  name: string;
   /** What is wanted, a line or two. */
   hint: string;
   /** True = an address ('.' and ':' too), false = digits only. */
@@ -49,6 +52,9 @@ export function openPad(ask: PadAsk): Layer {
 
   // Closes the box and tells who asked.
   const close = (done: boolean): void => {
+    if (!done) {
+      log(ask.name + ': the pad closed with nothing sent (' + text.length + ' typed)');
+    }
     closeLayer(layer);
     ask.closed(done);
   };
@@ -70,6 +76,7 @@ export function openPad(ask: PadAsk): Layer {
           return;
         }
         said.textContent = why;
+        log(ask.name + ': the pad says "' + why + '"');
         // a code is typed anew; an address stays to be put right
         if (!ask.address) {
           text = '';
@@ -126,5 +133,6 @@ export function openPad(ask: PadAsk): Layer {
   layer.chooseKey(text.length >= ask.most ? 'OK' : '1');
   show();
   openLayer(layer);
+  log(ask.name + ': the pad is open - "' + ask.title + '"');
   return layer;
 }

@@ -13,7 +13,8 @@
 // home network, to the address the owner typed.
 //
 // POST http://<computer>:8099/reader-log?at=<lines sent before>, the body
-// the new lines; at=0 begins a new log there.
+// the new lines; at=0 begins a new log there; "&end=1" with the last of
+// them when the reader ends by its menu's Exit.
 
 import {http} from './Http';
 import {lineCount, linesFrom, log, onLogLine} from './Log';
@@ -149,6 +150,22 @@ export function startLogSending(): void {
       }, 8000);
     }
   });
+}
+
+/**
+ * The reader is about to end (the menu's Exit): the lines not yet sent go
+ * with the word that it ends - `npm run tv` on the computer ends with it.
+ * @returns done when the computer has it, or after a second at most.
+ */
+export function sayEnd(): Promise<void> {
+  if (!live) {
+    return Promise.resolve();
+  }
+  live = false;
+  return http({
+    method: 'POST', url: 'http://' + target + '/reader-log?at=' + sent + '&end=1',
+    body: linesFrom(sent).join('\n') + '\n', timeoutMs: 1000
+  }).then(() => undefined);
 }
 
 /**

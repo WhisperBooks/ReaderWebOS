@@ -4,9 +4,9 @@
 // asked where it is, the BookManagers kept asked at once - and the link
 // panel opened by itself while none is paired.
 
-import {libraryOnTop, openLibrary} from './Library';
+import {libraryOnTop, openLibrary, setTvWords} from './Library';
 import {linkPanelOnTop, openLinkPanel} from './LinkPanel';
-import {log, logText} from './Log';
+import {log, logText, tidy} from './Log';
 import {startLogSending} from './LogSend';
 import {selfTest} from './Sha256';
 import {onServersChanged, startServers, theServers, tryAddress} from './Servers';
@@ -17,6 +17,8 @@ import {VERSION} from './Version';
 
 /** The keys already written to the log (each code once). */
 const seen: Record<number, boolean> = {};
+/** The keys whose repeat while held is already written to the log. */
+const held: Record<number, boolean> = {};
 
 /**
  * The reader's start.
@@ -32,18 +34,28 @@ async function start(): Promise<void> {
   // what the inspector's console can ask for:  Reader.log()
   (window as unknown as Record<string, unknown>).Reader = {log: logText};
   listenForKeys((code, e) => {
-    if (!seen[code]) {
-      seen[code] = true;
-      log('key: ' + code + ' - first seen (key="' + e.key + '")');
+    // (which number key is never said: a pairing code is typed with them)
+    const digit = (code >= 48 && code <= 57) || (code >= 96 && code <= 105);
+    if (!seen[digit ? 48 : code]) {
+      seen[digit ? 48 : code] = true;
+      log(digit ? 'key: a number key - first seen' : 'key: ' + code + ' - first seen (key="' + e.key + '")');
+    }
+    // (what a held key does on this remote is not known yet: said once a key)
+    if (e.repeat && !digit && !held[code]) {
+      held[code] = true;
+      log('key: ' + code + ' held - it repeats');
     }
   });
   document.addEventListener('visibilitychange', () => log('page: ' + (document.hidden ? 'hidden' : 'shown again')));
   window.addEventListener('error', (e) => log('SCRIPT ERROR: ' + e.message + ' at ' +
     String(e.filename).replace(/^.*\//, '') + ':' + e.lineno));
+  // (a failure inside a promise comes this way, not as an "error")
+  window.addEventListener('unhandledrejection', (e) => log('SCRIPT ERROR in a promise: ' + tidy(String(e.reason))));
   load();
   startLogSending();
   openLibrary();
   const tv = await askTv();
+  setTvWords(tv.model ? tv.model + (tv.sdk ? ', webOS ' + tv.sdk : '') : '');
   startServers(tv.address);
   // a computer has no TV to tell the network: the page's address may name a BookManager (?bm=10.0.0.20:47821)
   const m = /[?&]bm=(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})(?::(\d{1,5}))?/.exec(window.location.search);

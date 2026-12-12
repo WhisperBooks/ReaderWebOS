@@ -16,6 +16,16 @@ import {closeLayer, Item, Layer, make, onTop, openLayer} from './Ui';
 
 /** The panel while it is open. */
 let panel: Layer | null = null;
+/** Closes every box over the library (the library's to say: it knows its layer). */
+let closeBoxes: () => void = () => undefined;
+
+/**
+ * Names what closes every box over the library.
+ * @param fn it.
+ */
+export function onCloseBoxes(fn: () => void): void {
+  closeBoxes = fn;
+}
 
 /**
  * A row: its label left, its value right.
@@ -49,7 +59,9 @@ function pair(server: Server): void {
     }
     openPad({
       title: 'Pair with ' + name,
-      hint: name + ' shows a 6-digit code now - on its panel, or in its admin program (Devices).  Type it here.',
+      name: 'pair',
+      hint: name + ' has a 6-digit code for this TV now.  It shows on ' + name + '\'s own panel, or in the admin ' +
+        'program while that is connected to ' + name + ' (its Devices tab).  Type it here.',
       address: false,
       most: 6,
       start: '',
@@ -117,18 +129,24 @@ function draw(): void {
 }
 
 /**
- * Opens the link panel.
+ * Opens the link panel. Done closes every box (the library again); Back
+ * closes the panel alone - whatever opened it shows again.
  */
 export function openLinkPanel(): void {
   if (panel) {
     return;
   }
+  log('panel: Private library opened');
   panel = new Layer('shade');
   const box = make('div', 'box');
   box.appendChild(make('div', 'boxtitle', 'Private library'));
   box.appendChild(make('div', 'rows'));
   panel.root.appendChild(box);
-  panel.onBack = closeLinkPanel;
+  const mine = panel;
+  panel.onBack = () => closeLayer(mine);
+  panel.onClosed = () => {
+    panel = null;
+  };
   openLayer(panel);
   draw();
   // the first row to choose from: a BookManager when there is one, else the look
@@ -138,12 +156,12 @@ export function openLinkPanel(): void {
 }
 
 /**
- * Closes the link panel.
+ * Closes the link panel and every box it was opened from: the library
+ * again (Done; a pairing made).
  */
 export function closeLinkPanel(): void {
   if (panel) {
-    closeLayer(panel);
-    panel = null;
+    closeBoxes();
   }
 }
 

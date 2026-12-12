@@ -7,7 +7,8 @@
 // log here by itself at every start, line by line as it is written: the
 // lines are printed here and written to reader.txt. `npm run tv` listens
 // the same way after it has started the reader (tools/tv.js), so nothing
-// has to be waiting before the TV is started.
+// has to be waiting before the TV is started - and ends when the reader
+// is left by its menu's Exit (this one goes on listening).
 //
 // The PROBE's log (its own "Send the log to a computer") comes whole, in
 // one piece: it is written to probe.txt and only said here.
@@ -60,15 +61,16 @@ function clock() {
  * @param {http.IncomingMessage} request the call.
  * @param {Buffer} body what it sent.
  * @param {number} size how much it sent (the body holds MOST of it at most).
+ * @returns {boolean} true when the reader says it ends with this (its menu's Exit).
  */
 function take(request, body, size) {
-  const at = /^\/reader-log\?at=(\d+)$/.exec(request.url || '');
+  const at = /^\/reader-log\?at=(\d+)(&end=1)?$/.exec(request.url || '');
   if (!at) {
     // the probe's: whole, each time
     fs.writeFileSync(PROBE_FILE, body);
     console.log(clock() + '  a log of ' + size + ' bytes from ' + request.socket.remoteAddress + ' (Origin: ' +
       (request.headers.origin || 'none') + ') -> ' + PROBE_FILE);
-    return;
+    return false;
   }
   // the reader's: the lines after those it sent before; at=0 is a new log
   if (at[1] === '0') {
@@ -79,14 +81,19 @@ function take(request, body, size) {
   }
   // (printed as they came, but for control characters)
   process.stdout.write(body.toString('utf8').replace(/[\x00-\x08\x0b-\x1f\x7f-\x9f]/g, '?'));
+  if (at[2]) {
+    console.log(clock() + '  ---- the reader has ended (its menu\'s Exit)');
+  }
+  return !!at[2];
 }
 
 /**
  * Listens for logs.
  * @param {number} port the port.
  * @param {(why: string) => void} ready called once: '' when it listens, else why it does not.
+ * @param {() => void} [ended] called when the reader has said it ends (and has been answered).
  */
-function listen(port, ready) {
+function listen(port, ready, ended) {
   const server = http.createServer((request, response) => {
     const parts = [];
     let size = 0;
@@ -105,8 +112,12 @@ function listen(port, ready) {
         response.end('ReaderWebOS logcatch: POST the log here\n');
         return;
       }
-      take(request, Buffer.concat(parts).slice(0, MOST), size);
-      response.end('ok\n');
+      const end = take(request, Buffer.concat(parts).slice(0, MOST), size);
+      response.end('ok\n', () => {
+        if (end && ended) {
+          ended();
+        }
+      });
     });
   });
   server.on('error', (e) => ready(e.code === 'EADDRINUSE' ? 'port ' + port + ' is taken - is another one listening already?' :

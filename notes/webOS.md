@@ -384,3 +384,82 @@ none answers CORS) and, while it ran, Creator. From the probe's log:
   reader is the app, the probe a row of its menu; ONE command builds,
   installs, starts and then shows the log, which the reader sends by
   itself.
+
+### 9c. The reader 0.0.4 (22:38), its first log (reader.txt)
+
+- THE BUNDLE RUNS on the TV (Chromium 108): no script error in 7
+  minutes. TypeScript by esbuild, one classic script - as built.
+- THE LOG CAME BY ITSELF: "the computer ... has it" 0.06 s after the
+  start - the address typed into the probe was taken over, and `npm run
+  tv` on Windows listens and runs LG's tools in one window. (Sent once
+  more from the menu at 59 s: that begins the file anew with the whole
+  log, so nothing is lost.)
+- THE PROBE'S PAIRING STAYED: "1 kept, 1 of them paired"; the look
+  found where that server is after 6.6 s, it PROVED 0.11 s later and
+  listed its 9 books 0.06 s after that - no code. The line "pairing(s)
+  taken from the probe" is not in this log: the reader's own key was
+  there already, so this was not 0.0.4's first load on the TV (why:
+  not known - a start before it, or the TV loading the page twice).
+- THE LOOK: 253 addresses in 11 s; two more BookManagers found, each
+  answering at two addresses (said once each); Creator, running, not
+  listed.
+- THE REMOTE: Up 38, Right 39, OK 13, Left 37, Down 40 came; books
+  were chosen (their box opened) - by OK or by the pointer, the log
+  does not say which (a click is not logged).
+- A CODE WAS ASKED OF A SECOND SERVER TWICE (252 s, 290 s) and none
+  was sent: the server gave one each time (no "shows no code"), the
+  pad opened, no six digits were sent. The owner, 22:49: "Couldn't
+  connect to [that server]" (its name left out here). By the log the TV reached it (it answered /pair
+  both times). 22:52: "Waiting for code but didn't show on
+  fpcBVookManager Admin" - so the TV's side was right (the pad
+  waiting), and the code did not show where bookmanagerd shows it (its
+  admin program's Devices tab, or its panel). That server is build 50;
+  fpcBookManager's CLAUDE.md, delivery 65: the admin program of 65 and
+  later REFUSES a server before 65 (the code crosses sealed since
+  then). That server's own log (22:57) has the one line "pairing: LG
+  TV (webOS) at ... asks for a code - it is shown in the admin
+  program" at 22:43:02: IT MADE THE CODE. The admin program listed the
+  server (22:54: "Yes it was shown") and showed no code. An admin
+  program of 65 or later answers such a server with "... is
+  bookmanagerd 0.0.50: this program (65 or later on both ends) ...
+  Update the server" (admin/uAdminClient.pas) and asks it nothing -
+  likely that, not confirmed: which build his admin program is, and
+  whether it said so, he has not said. Not this
+  repository's to mend. THE READER'S LOG IS TOO THIN THERE all the
+  same: it
+  does not say the pad opened, was cancelled, or what was typed short;
+  and a failure inside a promise is not logged at all (no
+  "unhandledrejection" listener) - both to mend.
+- THE NEXT START (22:59; the owner 23:04: "Well, that's more like
+  it..."): "3 kept, 1 of them paired", NO look - the paired server
+  proved where it was kept 0.29 s after the start, its books 0.06 s
+  later. Then a second server PAIRED FROM THE TV: asked for a code,
+  the six digits typed 20 s later, "PAIRED", proved 0.02 s after,
+  28 books - two libraries in one list. (What changed on that server
+  between 22:43 and 23:00 - updated? - he has not said.) A third
+  (build 46 at the look) asked for a code at 109 s: the pad waiting,
+  "Isn't paired with Mac tho" - where the second one was at 22:43.
+  Back 461 closed a box.
+- THE THIRD START (23:13): "3 kept, 2 of them paired", both proved
+  within 0.3 s and listed within 0.4 s; the third server (updated to
+  build 74 meanwhile, its code shown once the admin program was
+  connected to it by its address - its "Find" had not heard it) paired
+  from the TV in 18 s: 30 books, 67 in the one list. The owner, 23:15:
+  "Got them all". IN ALL THREE STARTS the first presses were Up,
+  Right, OK - the Menu - and, twice, Back and Left to "Private
+  library" after: whether he meant the Menu or missed where the
+  choice stood, the log cannot say.
+- HIDDEN 44 s AND SHOWN AGAIN: the reader went on (a book chosen 10 s
+  later); no line from the servers after it, so the pairing was proved
+  again without a change of state.
+- NOT IN A LOG: how the screens look on the TV, the size of the
+  letters, how the list moves - the owner's eye.
+- THE MENU WAS IN THE WRONG PLACE (the owner, 23:17, of those presses:
+  "I'm used to opening the menu to change library - see ui-design.md"):
+  0.0.4 had "Private library" as a button of its own beside Menu.
+  Zip 05: the readers' own way - the menu's Select library, Private
+  chosen again for the link panel (README, "The reader").
+- TO PROBE with 0.0.5: OK HELD (a book's menu) waits for the key's
+  "up" within 0.6 s - whether LG's remote sends "up" as a keyboard
+  does, and whether a held key repeats ("key: N held - it repeats" in
+  the log), no log has said yet.

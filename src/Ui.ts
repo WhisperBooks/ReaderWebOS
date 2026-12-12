@@ -7,7 +7,12 @@
 // and wheel as a mouse's; showing and hiding it also come as "keys" 1536
 // and 1537, which are not keys).
 //
-// A held OK or Back is one press; held arrows repeat.
+// A held OK or Back is one press; held arrows repeat. Where an item has
+// a HOLD of its own (a book in the library: its menu - ui-design-1 3.12,
+// "A TV: OK held on a cover opens its menu, OK opens the book"), OK acts
+// when the key comes UP, and after HOLD_MS down it is the hold instead.
+// (What a held key sends on LG's remote is not known yet: the hold waits
+// for the key's "up", not for repeats.)
 
 /** The remote's keys (and a computer keyboard's stand-ins). */
 export const KEY = {LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40, OK: 13, BACK: 461, ESC: 27, BACKSPACE: 8,
@@ -22,7 +27,12 @@ export interface Item {
   el: HTMLElement;
   /** What OK or a click on it does (none = it cannot be chosen). */
   run?: () => void;
+  /** What OK HELD on it, or the pointer's button held, does (none = a hold is a press). */
+  hold?: () => void;
 }
+
+/** How long OK or the pointer's button is down before it is a hold, ms. */
+const HOLD_MS = 600;
 
 /**
  * An element.
@@ -58,6 +68,10 @@ export class Layer {
   onKey: ((code: number, e: KeyboardEvent) => boolean) | null = null;
   /** Given the pointer's wheel (down positive). */
   onWheel: ((down: boolean) => void) | null = null;
+  /** Told when the layer has been closed, however it was. */
+  onClosed: (() => void) | null = null;
+  /** Told when the choice has moved to another item. */
+  onChoice: (() => void) | null = null;
 
   /**
    * Makes a layer.
@@ -93,10 +107,27 @@ export class Layer {
         kept = true;
       }
       if (item.run) {
+        // (the pointer's button held: the item's hold, and the click that follows is not a press)
+        let timer = 0;
+        let held = false;
         item.el.onmouseenter = () => this.choose(r, c);
+        item.el.onmousedown = () => {
+          held = false;
+          if (item.hold) {
+            timer = window.setTimeout(() => {
+              held = true;
+              this.choose(r, c);
+              (item.hold as () => void)();
+            }, HOLD_MS);
+          }
+        };
+        item.el.onmouseleave = () => window.clearTimeout(timer);
         item.el.onclick = () => {
-          this.choose(r, c);
-          this.press();
+          window.clearTimeout(timer);
+          if (!held) {
+            this.choose(r, c);
+            this.press();
+          }
         };
       }
     }));
@@ -147,9 +178,13 @@ export class Layer {
   choose(r: number, c: number): void {
     const row = this.rows[r];
     if (row && row[c] && row[c].run) {
+      const moved = this.r !== r || this.c !== c;
       this.r = r;
       this.c = c;
       this.show();
+      if (moved && this.onChoice) {
+        this.onChoice();
+      }
     }
   }
 
@@ -226,6 +261,20 @@ const layers: Layer[] = [];
 export function openLayer(layer: Layer): void {
   layers.push(layer);
   document.body.appendChild(layer.root);
+  mark();
+}
+
+/**
+ * Marks every layer but the top one "under": a box under another is not
+ * drawn (a menu behind its submenu), so one box shows at a time.
+ */
+function mark(): void {
+  layers.forEach((layer, i) => {
+    const under = i < layers.length - 1;
+    if (layer.root.classList.contains('under') !== under) {
+      layer.root.classList.toggle('under', under);
+    }
+  });
 }
 
 /**
@@ -241,6 +290,21 @@ export function closeLayer(layer: Layer): void {
     if (gone.root.parentNode) {
       gone.root.parentNode.removeChild(gone.root);
     }
+    if (gone.onClosed) {
+      gone.onClosed();
+    }
+  }
+  mark();
+}
+
+/**
+ * Closes every layer over one (the boxes over the library).
+ * @param layer the layer that stays, on top.
+ */
+export function closeOver(layer: Layer): void {
+  const at = layers.indexOf(layer);
+  if (at >= 0 && at < layers.length - 1) {
+    closeLayer(layers[at + 1]);
   }
 }
 
@@ -258,6 +322,28 @@ export function onTop(layer: Layer): boolean {
  * @param onAny told of every key that came (its code), for the log.
  */
 export function listenForKeys(onAny: (code: number, e: KeyboardEvent) => void): void {
+  // OK down on an item that has a hold: what it is waits for the key to come up, or for HOLD_MS
+  let waiting: {layer: Layer; item: Item; timer: number} | null = null;
+  // Ends the wait; true = there was one for the layer on top.
+  const settle = (): boolean => {
+    const was = waiting;
+    waiting = null;
+    if (!was) {
+      return false;
+    }
+    window.clearTimeout(was.timer);
+    return layers[layers.length - 1] === was.layer && was.layer.chosen() === was.item;
+  };
+  document.addEventListener('keyup', (e) => {
+    // OK up before HOLD_MS: a press
+    if (e.keyCode === KEY.OK && waiting) {
+      const layer = waiting.layer;
+      if (settle()) {
+        layer.press();
+      }
+      e.preventDefault();
+    }
+  });
   document.addEventListener('keydown', (e) => {
     const code = e.keyCode;
     const layer = layers[layers.length - 1];
@@ -266,6 +352,25 @@ export function listenForKeys(onAny: (code: number, e: KeyboardEvent) => void): 
       return;
     }
     onAny(code, e);
+    if (code === KEY.OK && waiting) {
+      // (the held key's own repeats)
+      e.preventDefault();
+      return;
+    }
+    settle();
+    const item = layer.chosen();
+    if (code === KEY.OK && !e.repeat && item && item.hold && !(layer.onKey && layer.onKey(code, e))) {
+      const mine = {
+        layer: layer, item: item, timer: window.setTimeout(() => {
+          if (waiting === mine && settle()) {
+            (item.hold as () => void)();
+          }
+        }, HOLD_MS)
+      };
+      waiting = mine;
+      e.preventDefault();
+      return;
+    }
     let taken = true;
     if (layer.onKey && layer.onKey(code, e)) {
       // (the layer's own)

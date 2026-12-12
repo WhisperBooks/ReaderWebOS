@@ -17,8 +17,9 @@ others do: Epubunum's `notes/Link-protocol.md`, link 2 from the start.
 
 ## Status
 
-**The reader's first step (zip 04).** It starts on the TV as the reader
-now: it keeps its BookManagers between starts, finds them on the
+**The reader's first steps (zips 04 - 05).** It starts on the TV as the
+reader now (run there 2026-12-12: three BookManagers paired from the TV,
+67 books in one list): it keeps its BookManagers between starts, finds them on the
 network, pairs by the 6-digit code, has each prove the pairing (link 2)
 at every start and lists their books - a plain list of file names
 still. A book cannot be opened yet: covers and titles, the page, the
@@ -130,7 +131,9 @@ In the repository's root:
 
 That builds the reader, packages `app/` into `build/` (not tracked),
 installs the package on the TV named `tv`, starts it - and then stays,
-showing the TV's log as the reader writes it (below; Ctrl+C ends it).
+showing the TV's log as the reader writes it (below), UNTIL THE READER
+IS LEFT BY ITS MENU'S EXIT (or Ctrl+C; leaving by the Home key only
+hides the reader, which can then say nothing).
 The app is on the TV's home row as "epubunum".
 
 The steps one by one, when one of them is wanted alone:
@@ -150,8 +153,10 @@ two). To end the app from the computer, and to take it off the TV:
 
 ONCE: with `npm run tv` (or `npm run log`) running, it prints this
 computer's addresses (Windows asks once whether Node may be reached
-from the network: yes, on private networks). On the TV: **Menu > Send
-the log to a computer**, one of those addresses on the pad, OK.
+from the network: yes, on private networks). On the TV: **Menu >
+Settings > Send the log to a computer**, one of those addresses on the
+pad, OK. (A TV that sent the probe's log there before knows the address
+already.)
 
 FROM THEN ON the reader remembers the computer: at every start it asks
 it once, and when it listens, every line of the log goes there as it is
@@ -171,31 +176,50 @@ the clipboard; in the probe: `Log.text()`).
 
 ## The reader
 
-- **The library** is the first screen: "Private library" and "Menu"
-  above the books of every paired BookManager. The arrows and OK, or
-  the pointer and its wheel; a key that sends 33 or 34 (PageUp /
-  PageDown) moves the list a screenful. A book whose BookManager is not
-  answering is faint, "Unavailable". OK on a book says what it is - no
-  more yet.
-- **Private library** (the link panel): a row per BookManager with its
+Its screens follow the other readers' (Epubunum's `notes/ui-design-*.md`
+and `notes/reader-menu.md`).
+
+- **The library** is the first screen. Its title line: "Library :
+  Private - 67 Books" and the **Menu** button. Under it the books of
+  every paired BookManager, one shelf - a plain list still. The arrows
+  and OK, or the pointer and its wheel; a key that sends 33 or 34
+  (PageUp / PageDown) moves the list a screenful. A book whose
+  BookManager is not answering is faint, "Unavailable". **OK** on a
+  book opens it (says what it is - no more yet); **OK held** on a book
+  (or the pointer's button held) opens that book's menu. **Back** does
+  nothing here.
+- **The menu** (Up from the first book, OK; or a click): Select library,
+  Settings, About, Exit - a book's menu has Open book first. A submenu
+  opens over the menu; Back steps back one level, to the row that
+  opened it.
+- **Select library**: Private - "From your own server (if installed)" -
+  and Public (not in this version yet). PRIVATE CHOSEN WHILE IT IS
+  SHOWN OPENS THE LINK PANEL.
+- **The link panel, "Private library"**: a row per BookManager with its
   state - "paired - 12 books", "paired - not answering", "not paired"
   ... - then "Look on this network" and "Done". OK on one that is not
-  paired asks it for a code: it shows six digits (bookpanel's screen,
-  or BookManagerAdmin's Devices tab), typed on the pad that opens. The
-  panel opens by itself while nothing is paired, and closes by itself
-  when a pairing is made.
+  paired asks it for a code: six digits, shown on that BookManager's
+  own panel or in the admin program WHILE IT IS CONNECTED TO THAT
+  SERVER (its Devices tab; a server older than build 65 is refused by
+  the admin program of today and shows its code nowhere - update it),
+  typed on the pad that opens. The panel opens by itself while nothing
+  is paired and closes by itself when a pairing is made; Done closes
+  it and the menus.
+- **Settings**: Send the log to a computer, The probe - the two rows
+  for the making of the reader; the real ones come with what they set.
 - **By itself**: every BookManager known is asked every 10 s (a paired
   one must PROVE the pairing before anything else is sent to it), its
   books every 20 s; the network is looked over at the first start, when
   a paired one stops answering (it may have another address), and from
   its row. A BookManager that says it no longer holds the pairing is
   believed: it is "not paired" again.
-- **Menu**: Send the log to a computer, The probe, the version, Exit.
-  Back closes a box and never leaves the reader - Exit does.
+- **Exit** (the menu's last row) ends the reader - and `npm run tv` on
+  the computer with it.
 
 ## The probe
 
-The reader's **Menu > The probe**; its row "Back to the reader" returns.
+The reader's **Menu > Settings > The probe**; its row "Back to the
+reader" returns.
 It and the reader are ONE reader to a BookManager: the same id, the
 same pairings. Start it with a BookManager running on the network (bookmanagerd build
 30 or later, or a Delphi BookManager of link 2). By itself it writes

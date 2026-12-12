@@ -3,6 +3,7 @@
 //   npm run pack    builds the reader and packages app/ into build/ (LG's ares-package)
 //   npm run tv      the same, then installs the package on the TV, starts it,
 //                   and shows the TV's log here as it is written (tools/logcatch.js)
+//                   - until the reader is left by its menu's Exit, or Ctrl+C
 //
 // The TV is the device LG's tools know as "tv" (README: "Once: the TV");
 // another name:  npm run tv -- living-room
@@ -51,7 +52,7 @@ function listen() {
         console.log('(the TV\'s log is not shown here: ' + why + ')');
       }
       resolve(!why);
-    });
+    }, () => process.exit(0));
   });
 }
 
@@ -76,6 +77,7 @@ async function main() {
     await run('ares-launch', ['--device', device, info.id]);
     if (listening) {
       logcatch.sayWhere(logcatch.PORT);
+      console.log('This ends when the reader is left by its menu\'s Exit.');
     }
   }
 }

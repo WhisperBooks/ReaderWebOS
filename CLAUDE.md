@@ -26,6 +26,12 @@ never written a webapp for it").
 
 ## Rules
 
+- THE SCREENS ARE THE OTHER READERS': Epubunum's notes/ui-design-*.md
+  and notes/reader-menu.md ARE READ BEFORE A SCREEN OR A MENU IS MADE -
+  where a row is, what it is called, what Back does. What a TV cannot
+  have is left out, nothing is put elsewhere (zip 04 put "Private
+  library" beside Menu; the owner looked for it in the menu, three
+  starts running).
 - NEVER commit or push, and never offer to. The owner applies the zips,
   packages, installs on his TV and pushes.
 - Zips: ReaderWebOS-NN-topic.zip, only the files changed since the one
@@ -128,13 +134,21 @@ never written a webapp for it").
 - NOT there: a TV, its engine, its player (CHROME PLAYS EVERY SPEED
   WITH SOUND - the TV does not), its remote, its Luna bus, Chromium 68.
 
-## Where it stands (2026-12-12 22:45, zip 04)
+## Where it stands (2026-12-12 23:35, zip 05)
 
-THE READER HAS BEGUN (zip 04, not yet run on the TV): the app starts as
-the reader - the BookManagers kept, found, paired by the code, proved
-(link 2) at every start and asked all the time, their books listed by
-file name; the link panel "Private library", the pad, the menu. No
-book opens yet. The probe is `probe.html`, a row of the menu.
+THE READER HAS BEGUN. ZIP 04 RAN ON THE TV (22:38 - 23:15,
+notes/webOS.md 9c): the bundle runs, the probe's pairing stayed with no
+code, the log came by itself, ALL THREE of his BookManagers paired from
+the TV ("Got them all"), 67 books in one list, each start proved and
+listed within 0.4 s. How it LOOKS he has not said - but WHERE THE MENU
+WAS he has (23:17: "I'm used to opening the menu to change library -
+see ui-design.md"): zip 05 (not yet run) is the readers' own menu. The
+app starts as the reader - the BookManagers kept, found, paired by the
+code, proved (link 2) at every start and asked all the time, their
+books listed by file name under "Library : Private - N Books"; the
+library's menu (Select library, Settings, About, Exit; a book's by OK
+held), the link panel "Private library", the pad. No book opens yet.
+The probe is `probe.html`, a row of Settings.
 
 THE PROBE HAS RUN THREE TIMES ON THE OWNER'S TV, an LG 43QNED756RA
 (0.0.1 at 17:37, 0.0.2 at 19:24, 0.0.3 at 22:15): notes/webOS.md 9, 9a
@@ -174,9 +188,10 @@ on him, nothing that takes the sound over.
 
 ## Next, in this order
 
-1. Zip 04's log when he has run it (README: "The TV's log on the
-   computer") - the log first.
-2. THE READER, in small zips: (b) the library screen - covers, titles,
+1. Zip 05's log when he has run it (reader.txt) - the log first: OK
+   held, a held key's repeat, Exit ending `npm run tv`.
+2. THE READER, in small zips: (b) the library
+   screen - covers, titles,
    authors read from the books (ReaderVega's Zip, Inflate, Xml, Epub,
    Covers), a book that is not a ZIP passed over quietly; (c) a book
    opened on its page at its kept place (Book, Settings); (d) the sound
@@ -245,10 +260,24 @@ on him, nothing that takes the sound over.
 - Epubunum (Creator): a book's sound written with its index FIRST -
   the first sound of a long book waits up to 11 s on a TV for an index
   at the end (notes/webOS.md 9b; likely, not shown).
-- fpcBookManager: nothing owed - its deliveries 73 (notes/
-  books-not-whole.md) and 74 (kickstarter 5.5) took what this
-  repository had found. Its Proposal A (leave out a book with no end
-  record) is the owner's to say there.
+- fpcBookManager: its deliveries 73 (notes/books-not-whole.md) and 74
+  (kickstarter 5.5) took what this repository had found; its Proposal
+  A (leave out a book with no end record) is the owner's to say there.
+  NEW (notes/webOS.md 9c): a reader asked a server of BUILD 50 for a
+  6a code, the server took the call, and the code did not show in the
+  admin program (the owner 22:52) - its delivery 65 has the admin
+  program refuse a server before 65: if that is it, the admin program
+  should SAY so where the code would be, and a reader's /pair to such
+  a server leaves a code nobody can read. (That server updated to 74:
+  its code showed and the TV paired - 23:00.) AND: the admin program
+  0.0.74 on Windows, "Find": "2 heard" - the two Linux servers, NOT
+  the Mac's (build 74, restarted two minutes before, running, on the
+  same network; the TV's look finds it) - his screenshot of 23:12.
+  KNOWN of that computer since Epubunum's zip 671 (ui-design-3 5: it
+  never hears the Mac's announcements by UDP; the Mac's address answers
+  by TCP - why the readers got "Look on this network"). THE ADMIN
+  PROGRAM HAS NO LOOK: its "Find" only hears; an address typed is its
+  only way to such a server. To offer there.
 
 ## Zip 01 (on top of the empty repository): the probe
 
@@ -440,4 +469,71 @@ app/js/version.js, app/js/probe.js, tools/build.js (new), tools/tv.js
   the computer from `npm run tv` on Windows (the listener and LG's
   tools in one window).
 
-Last number used: 4
+## Zip 05 (on top of zip 04): the library's menu as the other readers'; a book's menu by OK held; the pairing box says what happens; Exit ends `npm run tv`
+
+NO PACKAGE CHANGE.
+
+Files: README.md, CLAUDE.md, notes/webOS.md, app/appinfo.json,
+app/js/version.js, app/css/reader.css, src/Library.ts, MenuBox.ts,
+LinkPanel.ts, PadBox.ts, Ui.ts, LogSend.ts, main.ts, tools/logcatch.js,
+tools/tv.js.
+- THE MENU WHERE HE LOOKS FOR IT (the owner 23:17: "I'm used to opening
+  the menu to change library - see ui-design.md"; zip 04 had a "Private
+  library" button beside Menu, and his first presses in three starts
+  were Up, Right, OK - the Menu). As ui-design-1 1 / 3.12, ui-design-3
+  5 - 6 and reader-menu.md: the title line "Library : Private - N Books
+  (m unavailable)" with the ONE Menu button; the library's menu Select
+  library (its value the library shown), Settings, About, Exit; a
+  submenu over the menu, Back one level back to the row that opened it
+  (Ui.ts: a box under another is not drawn); no Back rows. Select
+  library: Private ("From your own server (if installed)") and Public
+  (faint - "not in this version yet"); PRIVATE CHOSEN WHILE SHOWN
+  OPENS THE LINK PANEL (1.6c). The panel's Done, and a pairing made,
+  close every box; its Back only itself. Settings: Send the log to a
+  computer, The probe (the making's rows; the real ones with what they
+  set). About: the version, the TV's model and webOS. Back does
+  nothing in the library.
+- A BOOK'S MENU BY OK HELD (3.12: "A TV: OK held on a cover opens its
+  menu, OK opens the book"; ReaderVega's LibraryMenu): its title the
+  book's ("... - unavailable"), Open book first when it can be opened,
+  then the library's rows. This book is left out (no files kept: none
+  of its rows can do anything). Ui.ts: an item with a `hold` acts on
+  OK's "up"; 0.6 s down is the hold; the pointer's button held too.
+- THE PAIRING BOX SAYS WHAT HAPPENS IN IT (22:43's two requests left
+  nothing in the log but "asking"): "the pad is open", "the pad says
+  ...", "the pad closed with nothing sent (N typed)"; its words say
+  where the code shows (the server's panel, or the admin program WHILE
+  CONNECTED TO THAT SERVER). A failure inside a promise is logged
+  ("unhandledrejection"). A held key is said once ("key: N held - it
+  repeats"). WHICH number key came is never logged (a code is typed
+  with them: the first-seen lines of 0.0.4 would have held its digits
+  on a remote with number keys).
+- EXIT ENDS `npm run tv` (the owner 23:15: "Why doesn't npm run tv exit
+  when I exit the TV app?"): the menu's Exit sends the last lines with
+  "&end=1" (LogSend.sayEnd, a second at most), then window.close();
+  tools/logcatch.js says "the reader has ended", tools/tv.js ends
+  there (`npm run log` goes on listening). Home only hides the reader:
+  nothing can be sent then.
+- THE LOGS OF 0.0.4 (22:38, 22:59, 23:13) and what was learnt of the
+  servers' side are written up: notes/webOS.md 9c; "Owed" here.
+- SEEN HERE (Chrome 158 headless, bookmanagerd 0.0.72): `npm run
+  check` all right. A first start: the panel by itself; Back, then
+  Menu > Select library > Private > the server > the pad; Back in the
+  pad ("closed with nothing sent"); two digits and OK ("Six digits,
+  please."); the code - PAIRED, every box closed, the first book
+  chosen. OK short on a book: its box; OK held 0.9 s: its menu while
+  the key is still down, Open book; the pointer held and clicked the
+  same. Up to Menu, OK, OK, OK: the panel; Back x3: Select library on
+  Private, the Menu on Select library, the library; a fourth Back:
+  nothing. Settings and Back; About and Close: the menu again on their
+  rows; the panel's Done: the library. 19 books: 10 rows, the arrows,
+  33 / 34, the wheel. The probe's pairing taken over; a pairing the
+  server forgot: the panel by itself. Exit with a listener that ends
+  as tools/tv.js does: "the reader has ended", the listener gone.
+- NOT KNOWN UNTIL THE TV: that OK's "up" comes from LG's remote as from
+  a keyboard (if it does not, OK on a book does nothing for 0.6 s and
+  then opens its MENU - the log will say "menu: of ..."); whether a
+  held key repeats; that window.close() still ends the app after the
+  wait for the listener; how the title line and the boxes look there.
+
+Last number used: 5
