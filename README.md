@@ -38,7 +38,14 @@ only marks the place, for whoever falls asleep listening - and Recall.
 Still to come: the Public library (`CLAUDE.md`, "Next"). THE TV'S
 SCREEN SAVER comes over a page after 30 minutes without a key (the
 sound goes on; any key brings the page back): LG gives an app no way
-to stop it - Settings has a test of three tries. THERE IS NO READING SPEED: this TV plays any
+to stop it - three tries (a moving frame, the sound as a video, a
+silent video beside it) all failed (zip 18). SINCE ZIP 19: Settings >
+KEEP THE SCREEN ON - every 28 minutes without a key, while a book
+plays, the book pauses at a sentence's end for a second of video (LG: a
+full-screen video starting resets the count), then plays on. SEEN ON
+HIS TV (0.0.19): 84 minutes without a key, three refreshes, no screen
+saver. ON BY DEFAULT since zip 20; not reading - the screen saver as
+always. THERE IS NO READING SPEED: this TV plays any
 speed but its own without sound.
 
 **The probe (zips 01 - 03)** is still in the package, behind the
@@ -295,10 +302,17 @@ and `notes/reader-menu.md`).
   typed on the pad that opens. The panel opens by itself while nothing
   is paired and closes by itself when a pairing is made; Done closes
   it and the menus.
-- **Settings**: Controls, Screen saver test (Off, Colour, Video,
-  Silent video - from the next book opened; then 30 minutes with no
-  key), Send the log to a computer, The probe - rows for the making of
-  the reader; the real ones come with what they set.
+- **Settings**: Controls; **Keep the screen on** (On / Off, kept, On
+  by default; Left / Right: while a book plays, every 28 minutes
+  without a key, a pause of about a second just after a sentence's end
+  for a video in the page's colour - the screen looks the same - which
+  holds off the TV's screen saver); Send the log to a computer, The
+  probe - rows for the making of the reader.
+- **The page's menu > Test the screen refresh** (FOR THE MAKING, out
+  when tuned): the refresh at the next sentence's end now - the clock
+  at the foot's right counts down to it ("Refresh in 3 s",
+  "Refreshing"), then is the clock again. A paused book is played
+  first.
 - **By itself**: every BookManager known is asked every 10 s (a paired
   one must PROVE the pairing before anything else is sent to it), its
   books every 20 s; the network is looked over at the first start, when

@@ -82,6 +82,51 @@ function addressOf(o: unknown): string {
   return c.state === 'connected' && typeof c.ipAddress === 'string' && isAddress(c.ipAddress) ? c.ipAddress : '';
 }
 
+/** Words in a setting's name that may have to do with the screen saver: those are logged with their values. */
+const SAVER_WORDS = /saver|screen|timeout|standby|sleep|idle|oled|dim|energy|power/i;
+
+/**
+ * Asks the TV's settings service for whole categories of settings (zip
+ * 20: whether the screen saver's timeout can be read - LG's page has a
+ * category asked for without keys; not one of its keys is written down):
+ * the keys' names logged, and the values of those whose names have to do
+ * with the screen.
+ */
+export async function askScreenSettings(): Promise<void> {
+  const w = window as unknown as Record<string, unknown>;
+  if (!w.WebOSServiceBridge && !w.PalmServiceBridge) {
+    return;
+  }
+  for (const category of ['general', 'option', 'picture']) {
+    const o = await luna('luna://com.webos.settingsservice/getSystemSettings', {category: category});
+    if (!o) {
+      log('tv: settings "' + category + '" - no answer in 4 s');
+      continue;
+    }
+    if (o.returnValue === false) {
+      log('tv: settings "' + category + '" - refused: ' + tidy(o.errorText || o.errorCode || '?'));
+      continue;
+    }
+    const settings = o.settings && typeof o.settings === 'object' ? (o.settings as Record<string, unknown>) : {};
+    const keys = Object.keys(settings);
+    const near = keys.filter((k) => SAVER_WORDS.test(k)).map((k) => k + ' = ' +
+      String(JSON.stringify(settings[k])).substring(0, 80));
+    log('tv: settings "' + category + '" - ' + keys.length + ' keys' + (near.length ? '; ' + near.join('; ') : ''));
+    // every key's name, a line at a time
+    let line = '';
+    for (const k of keys) {
+      if (line && line.length + k.length > 240) {
+        log('tv: settings "' + category + '" keys: ' + line);
+        line = '';
+      }
+      line += (line ? ', ' : '') + k;
+    }
+    if (line) {
+      log('tv: settings "' + category + '" keys: ' + line);
+    }
+  }
+}
+
 /**
  * Asks the TV what it is and where it is on the network.
  * @returns what it said (empty fields where it said nothing).

@@ -58,10 +58,10 @@
 // ...", "Reading ...") shows in a box once it has lasted 0.4 s
 // (ui-design-1, "Opening shows what it is doing" - ReaderVega's way).
 
-import {awakeTest, onAwakeTest, silentVideo, watchIdle} from './Awake';
 import {beginBedtime, marksOf, press} from './Bedtime';
 import {Book, BookState} from './Book';
 import {readAt} from './Books';
+import {screenTest, screenTick, startScreenOn} from './ScreenOn';
 import {openBox} from './Box';
 import {Block} from './Epub';
 import {log} from './Log';
@@ -114,12 +114,12 @@ let okTimer = 0;
 const OK_HELD_MS = 700;
 /** The reading mode and the last mark, top left. */
 let modeEl: HTMLElement;
-/** The screen saver test's frame (Awake.ts: Colour). */
-let frameEl: HTMLElement;
-/** The frame's colour, a hue in degrees. */
-let hue = 0;
 /** The page's layer. */
 const layer = new Layer('page');
+/** Words shown in the clock's place (Keep the screen on's test countdown; null = the clock). */
+let clockWords: string | null = null;
+/** A word that ends a sentence: its last character, closing marks after it (the page's word holds the full stop after it). */
+const SENTENCE_END = /[.!?\u2026]["'\u2019\u201d)\]]*\s*$/;
 /** Whether the page is open. */
 let isOpen = false;
 /** Told when the page has closed. */
@@ -425,7 +425,8 @@ function show(s: BookState): void {
   problemEl.style.display = s.problem ? 'block' : 'none';
   viewEl.style.display = s.problem ? 'none' : 'block';
   wait();
-  awake();
+  // (keep the screen on: a sentence's end is seen as the lit word changes)
+  screenTick();
   // while it plays the text moves at once; paused, it glides
   if (textEl.classList.contains('playing') !== s.playing) {
     textEl.classList.toggle('playing', s.playing);
@@ -598,6 +599,13 @@ function menu(): void {
       }
       return high.trailing ? 'Trailing' : 'All';
     },
+    testRefresh: () => {
+      // (Keep the screen on's test, for the making: a book paused is played first)
+      if (isOpen && !book.current.playing && !book.current.busy) {
+        book.togglePlay();
+      }
+      screenTest();
+    },
     highlightWord: () => high.word ? 'On' : 'Off',
     stepHighlightWord: (by: number) => {
       if (high.word !== by > 0) {
@@ -610,15 +618,27 @@ function menu(): void {
 }
 
 /**
- * The screen saver test (Awake.ts): Colour - the frame shows while a book
- * plays; Video - the sound's element is a <video> from the next book on;
- * Silent video - a muted video plays under the page while a book plays.
+ * Whether the word a clip reads ends a sentence (Keep the screen on): the
+ * page's whole word - Creator writes the full stop after the word's own
+ * tag, and the page draws it in the same word - or the last word of its
+ * block.
+ * @param id the clip's text id.
+ * @returns the answer.
  */
-function awake(): void {
-  frameEl.style.display = awakeTest() === 'Colour' && isOpen && book.current.playing ? 'block' : 'none';
-  // (by the player's own state: 0.0.16 asked while the book's sound was still loading, and the play was cut short)
-  silentVideo(layer.root, awakeTest() !== 'Silent video' || !isOpen ? 'off' :
-    book.current.playing && sound.current.playing ? 'playing' : 'paused');
+function endsSentence(id: string): boolean {
+  const words = wordsOf['$' + id];
+  if (!words || !words.length) {
+    return false;
+  }
+  const word = words[words.length - 1];
+  if (SENTENCE_END.test(word.textContent || '')) {
+    return true;
+  }
+  let next = word.nextSibling;
+  while (next && next.nodeType === 3 && !(next.textContent || '').trim()) {
+    next = next.nextSibling;
+  }
+  return !next;
 }
 
 /**
@@ -684,7 +704,6 @@ function close(): void {
   okDown = null;
   showMode();
   wait();
-  awake();
   void book.close();
   closeLayer(layer);
   drawn = null;
@@ -716,11 +735,6 @@ export function openBook(entry: Entry, closed: () => void): void {
   isOpen = true;
   bedtime = false;
   showMode();
-  // the screen saver test's Video: the sound's element is of that kind from this book on
-  sound.useVideo(awakeTest() === 'Video');
-  if (awakeTest() !== 'Off') {
-    log('page: the screen saver test is ' + awakeTest());
-  }
   whenClosed = closed;
   whereEl.textContent = '';
   footLeft.textContent = entry.title + (entry.author ? ' - ' + entry.author : '');
@@ -751,7 +765,6 @@ export function startPage(tv: string): void {
   footRight = make('div', 'footright');
   fillEl = make('div', 'pagefill');
   modeEl = make('div', 'pagemode');
-  frameEl = make('div', 'awakeframe');
   top.appendChild(modeEl);
   top.appendChild(whereEl);
   viewEl.appendChild(textEl);
@@ -765,8 +778,34 @@ export function startPage(tv: string): void {
   layer.root.appendChild(track);
   layer.root.appendChild(foot);
   layer.root.appendChild(waitEl);
-  layer.root.appendChild(frameEl);
   layer.onBack = close;
+  // keep the screen on (ScreenOn.ts): a second of video every 28 minutes without a key, the book paused for it
+  startScreenOn({
+    root: layer.root,
+    playing: () => isOpen && book.current.playing && sound.current.playing,
+    open: () => isOpen,
+    soundTime: () => sound.current.time,
+    nextEnd: (most: number) => {
+      const at = book.nextSentenceEnd(endsSentence, most);
+      return at < 0 ? -1 : Math.max(0, at - sound.current.time);
+    },
+    countdown: (words: string | null) => {
+      clockWords = words;
+      if (words !== null) {
+        footRight.textContent = words;
+      }
+    },
+    pause: () => {
+      if (isOpen && book.current.playing && !book.current.busy) {
+        book.togglePlay();
+      }
+    },
+    resume: () => {
+      if (isOpen && !book.current.playing && !book.current.busy) {
+        book.togglePlay();
+      }
+    }
+  });
   layer.onKey = (code: number, e: KeyboardEvent): boolean => {
     if (bedtime) {
       // EVERY KEY IS ONLY A MARK - Back too; OK waits for its coming up (held: the menu, no mark); a Play /
@@ -827,7 +866,9 @@ export function startPage(tv: string): void {
   const tick = (): void => {
     const now = new Date();
     const two = (n: number): string => (n < 10 ? '0' : '') + n;
-    footRight.textContent = two(now.getHours()) + ':' + two(now.getMinutes()) + ':' + two(now.getSeconds());
+    // (Keep the screen on's test: a countdown in its place till the refresh is done)
+    footRight.textContent = clockWords !== null ? clockWords :
+      two(now.getHours()) + ':' + two(now.getMinutes()) + ':' + two(now.getSeconds());
   };
   setInterval(tick, 1000);
   tick();
@@ -902,15 +943,6 @@ export function startPage(tv: string): void {
       mark('the pointer\'s click');
     }
   });
-  // the screen saver test: its frame's colour moves a little every second while it shows
-  onAwakeTest(awake);
-  watchIdle(() => isOpen && book.current.playing);
-  setInterval(() => {
-    if (frameEl.style.display === 'block') {
-      hue = (hue + 1) % 360;
-      frameEl.style.borderColor = 'hsl(' + hue + ', 60%, 30%)';
-    }
-  }, 1000);
   // a Play / Pause key, whatever is on top of the page (its menu too)
   document.addEventListener('keydown', (e: KeyboardEvent) => {
     const code = e.keyCode;

@@ -356,7 +356,7 @@ html, body {
   height: 1080px;
   background: #1e1e1e;
   color: #d8d8d8;
-  /* its own stack: the screen saver test's silent video lies under its text, over its background */
+  /* its own stack: Keep the screen on's video lies under its text, over its background */
   z-index: 0;
 }
 
@@ -382,31 +382,8 @@ html, body {
   color: #b9965a;
 }
 
-/* the screen saver test's frame: round the whole screen, its colour moved by the page's script */
-.awakeframe {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 1904px;
-  height: 1064px;
-  border: 8px solid #303030;
-  pointer-events: none;
-  display: none;
-}
-
-/* the screen saver test's video element: the size of the screen, under everything */
-.soundvideo {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 1920px;
-  height: 1080px;
-  z-index: -1;
-  background: #000000;
-}
-
-/* the screen saver test's silent video: the size of the screen, the page's colour, under the page's text */
-.awakevideo {
+/* Keep the screen on's video (ScreenOn.ts): the size of the screen, the page's colour, under the page's text */
+.screenvideo {
   position: absolute;
   left: 0;
   top: 0;

@@ -1,6 +1,6 @@
 {
   "id": "com.epubunum.reader",
-  "version": "0.0.17",
+  "version": "0.0.20",
   "vendor": "WhisperBooks",
   "type": "web",
   "main": "index.html",
@@ -10,6 +10,7 @@
   "largeIcon": "largeIcon.png",
   "iconColor": "#1c3454",
   "resolution": "1920x1080",
+  "screenSaverProperties": {"preferredType": 2},
   "disableBackHistoryAPI": true,
   "requiredACG": ["network.query", "systemconfig.query"]
 }

@@ -18,12 +18,12 @@
 // while it is the one shown opens the link panel (ui-design-1 1, 6c:
 // "the link panel is the same row chosen again").
 
-import {awakeTest, stepAwakeTest} from './Awake';
 import {openBox} from './Box';
 import {openLinkPanel} from './LinkPanel';
 import {log} from './Log';
 import {logGoesTo, sayEnd, sendLogTo} from './LogSend';
 import {openPad} from './PadBox';
+import {keepScreen, stepKeepScreen} from './ScreenOn';
 import {load} from './Store';
 import {closeLayer, Item, KEY, Layer, make, openLayer} from './Ui';
 import {VERSION} from './Version';
@@ -86,6 +86,8 @@ export interface PageRows {
   highlightType: () => string;
   /** Steps Highlight type; its value after. */
   stepHighlightType: (by: number) => string;
+  /** Keep the screen on's test (for the making): a refresh at the next sentence's end, the clock a countdown. */
+  testRefresh: () => void;
   /** Highlight word's value now: On or Off. */
   highlightWord: () => string;
   /** Steps Highlight word; its value after. */
@@ -273,16 +275,16 @@ function openControls(): void {
 }
 
 /**
- * Settings - what there is of it: the two rows for the making of the
- * reader (the others come with what they set).
+ * Settings - what there is of it: Keep the screen on (LG's TVs), and the
+ * rows for the making of the reader (the others come with what they set).
  */
 function openSettings(): void {
   log('menu: Settings');
   openRows('Settings', [
     {label: 'Controls', about: 'What the remote\'s keys do', more: true, run: openControls},
     {
-      label: 'Screen saver test', value: awakeTest(), step: stepAwakeTest,
-      about: 'Colour, Video or Silent video (from the next book opened): then 30 minutes with no key'
+      label: 'Keep the screen on', value: keepScreen(), step: stepKeepScreen,
+      about: 'While a book plays, every 28 minutes without a key: a pause of about a second at a sentence\'s end for a video that holds off the TV\'s screen saver'
     },
     {label: 'Send the log to a computer', value: logGoesTo() ? 'going to ' + logGoesTo() : '', run: sendLog},
     {
@@ -507,6 +509,14 @@ export function openPageMenu(title: string, tv: string, page: PageRows): void {
   }
   rows.push({label: 'Reading', more: true, run: () => openReading(page)});
   rows.push({label: 'Highlighting', more: true, run: () => openHighlighting(page)});
+  // FOR THE MAKING (zip 20, the owner: "A temp menu option that will trigger the video interrupt") - out when tuned
+  rows.push({
+    label: 'Test the screen refresh', about: 'At the next sentence\'s end: the clock counts down to it', run: () => {
+      close();
+      log('menu: Test the screen refresh');
+      page.testRefresh();
+    }
+  });
   log('menu: the page\'s, of "' + title + '"');
   for (const row of commonRows(tv)) {
     rows.push(row);

@@ -910,6 +910,28 @@ export class Book {
   }
 
   /**
+   * The end of the next clip that ends a sentence, ahead of the sound
+   * (Keep the screen on, zip 20: the book is paused there).
+   * @param endsSentence whether the text a clip reads ends a sentence (by its id).
+   * @param most how far ahead it is looked for, seconds.
+   * @returns that clip's end in the audio, seconds - or -1 when none so near (or in another file).
+   */
+  nextSentenceEnd(endsSentence: (textId: string) => boolean, most: number): number {
+    const now = this.sound.current.time;
+    const url = this.sound.url;
+    for (let i = Math.max(0, this.litIndex >= 0 ? this.litIndex : this.clipIndex); i < this.clips.length; i++) {
+      const clip = this.clips[i];
+      if (clip.begin - now > most || this.audioUrls.get(clip.audio) !== url) {
+        break;
+      }
+      if (clip.end > now + 0.25 && endsSentence(clip.textId)) {
+        return clip.end;
+      }
+    }
+    return -1;
+  }
+
+  /**
    * The contents entry the reading is in: the last one starting at or
    * before the cursor (0 when there are none).
    * @returns its index in state.contents.

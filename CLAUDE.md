@@ -79,9 +79,10 @@ never written a webapp for it").
   ES5 scripts. CHECKED BEFORE A DELIVERY: `npm run check` says "all
   right", and the page has run in Chrome (below).
 - ONE media element (notes/webOS.md 5) - src/Sound.ts's, for the
-  reader's life. THE ONE EXCEPTION, AT THE OWNER'S WORD (18:35, "Lets
-  try your silent video in background then"): the screen saver test's
-  Silent video (src/Awake.ts), only while that try is chosen. ONE SESSION PER SERVER (zip 11, Link-protocol 12b): a
+  reader's life. SEEN (0.0.16 - 0.0.17, notes/webOS.md 9n, 9p): THE TV PAUSES ONE
+  MEDIA ELEMENT WHEN ANOTHER STARTS - a second one stops the book. SO
+  Keep the screen on's video (src/ScreenOn.ts, zip 19) plays ONLY
+  while the book is paused for it, and is let go before it plays on. ONE SESSION PER SERVER (zip 11, Link-protocol 12b): a
   server that has proved is NOT asked to prove again while it answers
   (each proof is a new session, the server keeps a caller's newest
   four, and a playing book's /slice address holds one) - src/Servers.ts's
@@ -213,15 +214,22 @@ never written a webapp for it").
 - NOT there: a TV, its engine, its player (CHROME PLAYS EVERY SPEED
   WITH SOUND - the TV does not), its remote, its Luna bus, Chromium 68.
 
-## Where it stands (2026-12-13 17:30, zip 15 - A HANDOVER)
+## Where it stands (2026-12-13 23:50, zip 20 - A HANDOVER; zip 15's brought up to date)
 
-THE READER READS BOOKS ALOUD ON THE TV. In one day (zips 07 - 14) it
-went from a list of file names to: a grid of covers, a book opened on
-its page at its kept place, read aloud with the word lit, its menu
-(Contents, Text size, Highlighting, Reading mode), Bedtime with Recall.
-EVERYTHING UP TO ZIP 13 HAS RUN ON HIS TV and what it said is in
-notes/webOS.md 9e - 9j; ZIP 14 IS DELIVERED AND NOT RUN (9k). He asked
-for this handover at 17:05, right after zip 14 - he said nothing of 14.
+THE READER READS BOOKS ALOUD ON THE TV, AND KEEPS THE SCREEN ON WHILE
+IT DOES. In one day (zips 07 - 14) it went from a list of file names
+to: a grid of covers, a book opened on its page at its kept place, read
+aloud with the word lit, its menu (Contents, Text size, Highlighting,
+Reading mode), Bedtime with Recall. THE EVENING (zips 15 - 20) WAS THE
+SCREEN SAVER: three tries failed (a moving frame, the sound through a
+<video>, a silent video beside the book - the TV plays one media
+element at a time, 9l - 9p), the test came out (18), and KEEP THE
+SCREEN ON (19) WORKED: every 28 minutes without a key, a second of
+video with the book paused - three refreshes in 84 minutes, no screen
+saver (9r). Zip 20 tunes it (On by default, the pause at a sentence's
+end, a temporary test row) and asks the TV's settings - NOT RUN (9s).
+He asked for this handover at 23:45 ("May as well do handover as
+well"), with zip 20.
 
 WHAT THE APP IS, by its files (src/, one bundle by `npm run build`):
 - main.ts - the start. Servers.ts - the BookManagers kept, found, each
@@ -241,13 +249,15 @@ WHAT THE APP IS, by its files (src/, one bundle by `npm run build`):
   the place, the sound's steering. Sound.ts - the ONE media element,
   its time reckoned between the TV's 0.2 s steps. Page.ts - the page:
   the text drawn, the lit word, the keys, the text size, what is lit,
-  Bedtime. Bedtime.ts - its bookmarks. Awake.ts - the screen saver
-  test's value.
+  Bedtime. Bedtime.ts - its bookmarks. ScreenOn.ts - Keep the screen
+  on (zip 19). (Awake.ts, the screen saver test of zips 14 - 17: OUT
+  in zip 18.)
 WHAT IS KEPT ON THE TV (all forgotten by the probe's "Forget
 everything kept"): localStorage "reader" (the id, the servers, the
 log's computer), "readerBooks", "readerPlaces", "readerOpened",
 "readerTextSize", "readerHighlight", "readerBedMarks",
-"readerAwakeTest"; IndexedDB "reader" / "covers".
+"readerKeepScreen" (zip 19) ("readerAwakeTest" is left on a TV that ran 0.0.14 - 0.0.17: unread,
+the probe still forgets it); IndexedDB "reader" / "covers".
 
 WHAT THE TV HAS SAID OF THE READER, shortest (each in notes/webOS.md):
 67 books' details in 7.2 s the first time, none after (9e); covers
@@ -258,27 +268,52 @@ first 1 - 1.6 s from the Pi 5, 8.1 s from the Pi Zero (a 1.1 GB .m4b);
 book I'm less used to)"; 7 h 55 min unbroken, one session (9h, 9j); a
 headset's Pause / Play are KEYS 19 / 415 (9j); THE SCREEN SAVER COMES
 30 MINUTES TO THE SECOND AFTER THE LAST KEY over a playing page, no
-setting, LG gives an app no call (9j).
+setting, LG gives an app no call (9j) - the sound goes on under it
+(9l); THE VOLUME'S KEYS NEVER REACH THE PAGE (9l); A SECOND MEDIA
+ELEMENT STOPS THE OTHER - the newest takes the player (9n, 9p); A 1 s
+FULL-SCREEN VIDEO RESETS THE SAVER'S COUNT, the book back 0.1 s after
+it, no index read again (9r); the TV is a 2023 43QNED756RA on webOS TV
+9.2.2 (2024's), not an OLED - an OLED's timeout is "a few minutes"
+(9q).
 
 WHAT HE IS IN THE MIDDLE OF, AND WHAT WAITS FOR HIS WORD:
-- ZIP 14 TO RUN: Bedtime for a night (the headset's button as the
-  "still awake" mark - what he asked for, 16:53), Recall in the
-  morning; the SCREEN SAVER TEST - Colour (his idea, 16:56), then
-  Video - each 30 minutes with a book playing and no key.
-- HE SAID "WAIT" (12:52) to a real silent video behind the page as a
-  way round the screen saver. Zip 14's "Video" is NOT that (the book's
-  own sound through a <video> element, still one media element) - he
-  was told so. If neither try works, the silent video is only at his
-  word.
+- ZIP 20 TO RUN: Keep the screen on as tuned - where the pause falls
+  (just after a full stop, the next sentence from its first word?), the
+  gap (Chrome: 1.1 s), the page's menu > Test the screen refresh and
+  its countdown in the clock's place, "tv: settings" (can the timeout
+  be read?). WHEN HE CALLS IT TUNED: the test row comes OUT (he called
+  it "temp").
+- BEDTIME has never had its night: zip 14's Bedtime and Recall are
+  built, not run (9k) - the headset's button as the "still awake" mark.
+- THREE BAD BOOKS: his "HP 3 Prisoner of Azkaban" (and two others)
+  hold U+FFFD for every curly quote and dash IN THE SOURCE (13 712 in
+  one book) - "I'll just replace them" (23:17). Nothing for the reader
+  to do. A strict UTF-8 decoder (a stray byte of a Windows-1252 book
+  swallows the two after it today) was built and DROPPED that evening -
+  a hardening for later, at his word.
 - KEY 424, once, from the headset: "possibly = volume up" - not
-  confirmed; the reader ignores it.
+  confirmed; the reader ignores it. Keys 33 / 34 (the chapter before /
+  after) are likely the remote's CH + / - - he was asked to try them
+  (20:49); no answer.
 - NOT ANSWERED: whether OK on a page should play / pause at once (it
   opens the menu with Play / Pause chosen: OK, OK) - "Open".
 - OWED AT HIS WORD: Epubunum's notes/WebOS.md ("later ... after the
-  reader is nearer final", 16:11) - "Owed".
-HE PUSHED ZIPS 07 - 12 AS ONE COMMIT ("12", 856753c): it is zip 12's
-tree to the byte. 13, 14 and this one: look (`git fetch`) - the first
-thing a new session does, with the clone the rules ask for.
+  reader is nearer final", 16:11) - "Owed". THE DELPHI READER'S CRASH
+  ON DOWN ARROW (19:04) - "Owed".
+- FUNDING (talked over 22:06 - 23:31; EpubUnum zip 793 wrote it up as
+  Epubunum's notes/supporter-packs.md): supporter status on the
+  link-site account, perks outside the apps (a Discord, help with a
+  private server), Steam supporter packs on the desktop, tips on
+  phones, the website for everyone - A TV READER SELLS NOTHING (LG's
+  own billing is gone: Paymentwall). His last idea (23:31): read-along
+  editions of public-domain books (Lady Chatterley's Lover, LibriVox's
+  2024 recording) as a supporters' shelf - content unlocked in an app
+  is then the stores' in-app purchase; NOT YET IN supporter-packs.md -
+  "Owed".
+HE PUSHED UP TO ZIP 17 ("Bedtime mode", 2cb952e - its tree is zip 17's:
+0.0.17, Awake.ts, media/awake.mp4). Zips 18 - 20 were delivered after:
+ZIP 18 DELETES src/Awake.ts AND app/media (he was given the command) -
+look (`git fetch`) first, as the rules ask.
 
 HOW HE WORKS (learnt today, beyond the rules): he sends the log and a
 line; "next" is the next step as "Next" has it; a remark that
@@ -289,7 +324,14 @@ to; he corrects a wrong guess in a few words ("The bad one will have
 been done with an earlier builder") - then the work-around comes OUT.
 He tests for real: a night's listening with a headset. He reads the
 summary, not the notes: what is his to decide goes in the summary,
-once, plainly.
+once, plainly. (The evening's:) he thinks out loud in questions ("Maybe
+our frame rate is too low?", "Could we fake user interaction?", "what
+if every 29 mins we played 1 second ...") - answered straight, the
+idea taken up when it is his; he times his own tests ("22:30 is
+pass/fail time", "it either works or doesn't - if it works we can
+fine-tune later") and sends the log mid-test; side questions come
+between (R2's price, Patreon, a book's copyright) - answered briefly,
+from sources, the work then goes on.
 
 UP TO ZIP 06 (the day before; notes/webOS.md 9c, 9d): the bundle
 runs; the probe's pairing stayed; ALL THREE of his BookManagers paired
@@ -338,24 +380,20 @@ on him, nothing that takes the sound over.
 
 ## Next, in this order
 
-0. FIRST THE LOG OF 0.0.17 (zip 17 - 0.0.16'S VIDEO NEVER PLAYED, 9n): THE SILENT VIDEO - did the
-   screen saver stay away past "the screen saver is due"; did the book's
-   sound play on beside it (notes/webOS.md 9m). IF IT FAILS TOO, OR
-   STOPS THE SOUND: say so plainly - the TV keeps its screen saver.
-   0.0.15's (Colour, Video) is written up (9l); Bedtime's night still
-   to come.
-1. (0.0.15'S LOG READ - 9l - Colour and Video failed) THE LOG OF 0.0.14 AND WHAT HE SAYS: the screen saver test's
-   two tries - each 30 minutes with no key, a book playing: did the
-   screen sleep? (Video: did the sound play at all through a <video>
-   element - "sound: ERROR" if not; notes/webOS.md 9k); a night in
-   Bedtime - the "bedtime:" lines, OK held found half asleep, Recall
-   in the morning. IF NEITHER TRY KEEPS THE SCREEN ON: say so plainly;
-   what is left is a real silent video behind the page, which he said
-   to WAIT on (12:52) and which is a second media element (LG: not
-   supported - notes/webOS.md 5) - only at his word. THE SYNC: "seems
-   good"; a lit word evenly late or early is one number in
-   Sound.update (Bluetooth headphones add their own delay).
-2. AT HIS "next": ZIP 15 - THE LIBRARY'S OWN FOR A BOOK READ: the book
+0. FIRST THE LOG OF 0.0.20 (notes/webOS.md 9s): Keep the screen on -
+   the pause just past a full stop and the next sentence from its first
+   word ("screen: ... the next sentence ends in N s (the sound at ...,
+   the pause at ...)", then "sound: from clip ..."), the gap, the test
+   row's countdown; "tv: settings" - refused, or keys: a timeout to
+   read? (then the 28 minutes could come from it). WHEN HE CALLS IT
+   TUNED: Test the screen refresh OUT. An OLED's try (preferredType 2):
+   whoever has one.
+1. Bedtime's night and Recall (zip 14, never run - 9k): the
+   "bedtime:" lines, OK held told from a short OK, Recall in the
+   morning. THE SYNC: "seems good"; a lit word evenly late or early is
+   one number in Sound.update (Bluetooth headphones add their own
+   delay).
+2. AT HIS "next": THE LIBRARY'S OWN FOR A BOOK READ: the book
    read last DOUBLE at the top left (ui-design-1 3.3 - Covers.ts's
    small pictures are already its size; Book.openedAt has the times),
    back from a book: that cover chosen (it is), the order (Recent /
@@ -453,6 +491,16 @@ on him, nothing that takes the sound over.
 - This repository has no licence file (as the others).
 
 ## Owed to other repositories' notes
+
+- Epubunum, notes/supporter-packs.md (written in EpubUnum zip 793):
+  the owner's idea of 23:31 - a SUPPORTERS' SHELF of read-along
+  editions of public-domain books ("it would make a great supporter
+  perk"; the read-along timing is the project's own work - the text and
+  the recording are free elsewhere): books unlocked in an app are the
+  stores' in-app purchase (Apple, Google), a Steam DLC on the desktop,
+  shown by the account on a TV; explicit titles and the stores' age
+  ratings; UK age checks for text / audio erotica NOT READ. Under its
+  "Open". With Epubunum's next zip.
 
 - Epubunum, THE DELPHI READER: it CRASHES on Down Arrow on a book's
   page (the owner, 19:04, 2026-12-13: "Delphi player has issues with
@@ -1344,4 +1392,123 @@ src/Awake.ts, src/Page.ts.
   video play beside the book's sound at all; whether a playing video
   keeps the screen saver away.
 
-Last number used: 17
+## Zip 18 (on top of zip 17): THE SCREEN SAVER TEST OUT - every try failed
+
+NO PACKAGE CHANGE. DELETED: src/Awake.ts, app/media/awake.mp4 (and the
+folder app/media) - a zip cannot delete; he is told to.
+
+Files: README.md, CLAUDE.md, notes/webOS.md, app/appinfo.json,
+app/js/version.js, app/css/reader.css, src/MenuBox.ts, Page.ts,
+Sound.ts.
+- THE LOG OF 0.0.17 (notes/webOS.md 9p): the silent video started
+  once the book's sound played - and 6 ms later the TV paused the
+  book's sound ("paused by the system"), the reader followed, the
+  video was paused with it. With 0.0.16's (the <audio> loading paused
+  the video) the TV's one player at a time is seen both ways round:
+  the newest takes it. The owner, 21:33, to taking the test out: "y".
+- Out: Settings > Screen saver test, the frame (Colour), the sound's
+  <video> (Video - Sound.ts is zip 12's again, to the byte), the
+  silent video, the "screen saver is due" line, their CSS. The
+  reader is as zip 13 had it in these.
+- SEEN HERE (Chrome 158 headless, bookmanagerd 0.0.74): `npm run
+  check` all right; Settings: Controls, Send the log to a computer,
+  The probe; a book opened with "readerAwakeTest" still kept as
+  "Silent video": one <audio>, playing, no video, no "awake:" line.
+- NOT KNOWN UNTIL THE TV: nothing new - the reader as before the
+  test.
+
+## Zip 19 (on top of zip 18): KEEP THE SCREEN ON - a second of video every 28 minutes
+
+NO PACKAGE CHANGE.
+
+Files: README.md, CLAUDE.md, notes/webOS.md, app/appinfo.json,
+app/js/version.js, app/css/reader.css, app/media/screen.mp4 (new),
+src/ScreenOn.ts (new), src/MenuBox.ts, Page.ts, app/js/probe.js (its
+Forget forgets "readerKeepScreen").
+- The owner, 21:44: "what if every 29 mins we played 1 second
+  (possibly less) of full screen video?"; 21:48: "We can add it as a
+  feature specific to LG TVs that once every 30 you get a brief
+  refresh". LG: the count is reset when full-screen playback starts
+  (notes/webOS.md 9q). He asked whether a video of the screen could be
+  made on the fly: not needed - the video is the page's colour UNDER
+  its text, the screen the same (looked at here).
+- ScreenOn.ts: the steps in its head; "readerKeepScreen" (Off by
+  default). Page.ts lends it the page, the lit word, pause and play;
+  show() looks at each change (a sentence's end is the lit word ending
+  in . ! ? or an ellipsis, closing marks after, giving way). MenuBox:
+  Settings > Keep the screen on (Off / On). reader.css: .page z-index
+  0 again, .screenvideo.
+- He asked (21:52): "Could we fake user interaction?" - a page's own
+  key event never leaves the page; LG has no call (9q). And: an OLED's
+  timeout is "a few minutes" - 28 minutes is for his LCD; "Later".
+- SEEN HERE (Chrome 158 headless, bookmanagerd 0.0.74, a book of
+  sentences, the page's clock moved on by script): `npm run check` all
+  right; On: 29 minutes on, the refresh at "dog." giving way - the
+  book paused, the video playing 43 - 103 ms later, let go after 1 s,
+  the book again from the next word ("the", not lost): THE GAP 1.4 s;
+  21 minutes later none; 29 minutes later the second; the screen the
+  same while the video played (looked at); Off set from the menu: none
+  at 40 minutes; the row: "< Off >" with its words.
+- NOT KNOWN UNTIL THE TV: whether a 1 s video resets the TV's count;
+  the gap there (the TV may make the sound come from the server
+  again); whether the screen shows anything of the video.
+
+## Zip 20 (on top of zip 19): Keep the screen on tuned - On by default, the pause at a sentence's end, a test row; the settings asked
+
+NO PACKAGE CHANGE.
+
+Files: README.md, CLAUDE.md, notes/webOS.md, app/appinfo.json,
+app/js/version.js, src/ScreenOn.ts, Book.ts, MenuBox.ts, Page.ts, Tv.ts,
+main.ts.
+- 0.0.19 RAN AND WORKED (notes/webOS.md 9r): three refreshes in 84
+  minutes, no screen saver; gaps 2.5 / 1.6 / 1.7 s; the sentence's end
+  never found (Creator's full stop is after the word's tag).
+- The owner, 23:37: "On by default / A temp menu option that will
+  trigger the video interrupt. When triggered it should calculate the
+  next available video point and replace the clock temporarily with a
+  countdown in seconds returning to clock after it's done. / The video
+  is in-reader only. If not reading then screen saver as normal. / Add
+  the rest too".
+- ScreenOn.ts: On unless set Off. A refresh due (or the test): Book.
+  nextSentenceEnd finds, within 20 s ahead, the end of the next clip
+  whose page word ends a sentence (Page.endsSentence: the whole word -
+  the full stop drawn in it - or the last word of its block); the book
+  is paused when the sound's clock passes that end + 0.08 s (a look
+  every 0.1 s; none found: in 20 s); paused or closed meanwhile: no
+  refresh (the screen saver as always). The test (screenTest): a paused
+  book played first, then the same, the clock "Refresh in N s" /
+  "Refreshing", then the clock. The log gives the sound's time and the
+  pause's.
+- MenuBox: the page's menu > Test the screen refresh (after
+  Highlighting; FOR THE MAKING). The Settings row's words.
+- Tv.ts askScreenSettings (main.ts, not waited for): getSystemSettings
+  for "general", "option", "picture" without keys (LG's page has that
+  case; no key of the timeout is written down): the keys' names, and
+  the values of those named like the screen, saver, timeout, standby,
+  sleep, energy, power. Only logged.
+- appinfo.json "screenSaverProperties": {"preferredType": 2} (LG: OLED
+  TVs of webOS 5.0 and later only - their timeout 30 minutes, the UI
+  dimmed meanwhile; an LCD's 30 already).
+- NOT DONE - "load the video before pausing": the video given its
+  address while the book plays may itself pause the book (9n: the
+  <audio> given its address paused the video), mid-sentence, before the
+  refresh; and the slow start was the first time only (1331 ms, then
+  445 / 468). Told him.
+- SEEN HERE (Chrome 158 headless, bookmanagerd 0.0.74, a book in
+  Creator's way - the full stop after the word's tag): `npm run check`
+  all right; nothing kept: On; the menu's row: "Refresh in 1 s",
+  "Refreshing", the clock again; four tests: the next sentence's end
+  found (0.6 - 2.7 s ahead), the pause 0.0 - 0.1 s past it, the book
+  again from the next sentence's first word, the gap 1.1 s (once, the
+  first test after an opening, it played again from the word before the
+  sentence's last - not seen again in four); paused at 29 minutes: none;
+  a key, then 29 minutes on: the refresh at a sentence's end.
+- NOT KNOWN UNTIL THE TV: the gap there and where it falls; what the
+  settings service answers; anything of preferredType on an LCD.
+- AND A HANDOVER (the owner, 23:45: "May as well do handover as
+  well"): "Where it stands" written anew (the evening's screen saver
+  work, what the TV has said, what waits for him, how he works),
+  "Next" put in order (0.0.20's log, Bedtime's night, the library),
+  "Owed" (the supporters' shelf for Epubunum's supporter-packs.md).
+
+Last number used: 20

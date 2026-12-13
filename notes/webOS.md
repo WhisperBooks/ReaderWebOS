@@ -790,3 +790,93 @@ played again shortly, five times a book at most); does the screen
 saver stay away past "the screen saver is due"; does the book's sound
 go on ("sound: paused by the system" right after the video plays is
 the TV choosing one).
+
+### 9p. The reader 0.0.17 (21:27, 2026-12-13): A SECOND MEDIA ELEMENT STOPS THE BOOK - the screen saver stays
+
+- The silent video waited for the book's sound (the first sound
+  9997 ms from the Pi Zero, a 1119 MB .m4b) and started 1.1 s later -
+  and 6 ms after it "sound: paused by the system at 29.45 s". The
+  reader followed (paused), the video was paused with it: everything
+  stood still (the owner: "???").
+- With 9n (0.0.16: the <audio> given its address paused the playing
+  video) THE TV PLAYS ONE MEDIA ELEMENT AT A TIME AND THE NEWEST TAKES
+  IT, seen both ways round - LG's FAQ (section 5) as it says.
+- THE SCREEN SAVER, SETTLED: Colour (a moving frame), Video (the
+  book's sound through a full-screen <video>) and a silent video (it
+  cannot play beside the book) all failed; LG gives no call (9j). The
+  sound goes on under the saver, unpaused (9l). Zip 18 takes the test
+  out.
+- "page: hidden" 7.6 - 21.5 s after the start, before any key: the TV
+  showed something of its own over the app for 14 s (as 9n's 6.7 s);
+  what - not known.
+
+### 9q. LG on full-screen video and the screen saver's count (read 2026-12-13) - and zip 19
+
+- LG's FAQ, "How can I set my app to play video in full screen?": the
+  video's area "occupies 100% of the viewport" at position 0,0; its
+  example: `<video autoplay controls style="position: fixed; top: 0;
+  left: 0; width: 1920px; height: 1080px;">`. The same FAQ: two
+  <video>, or <video> and <audio>, at once "not officially supported
+  ... only one media content ... can be played at a time" (9p, seen).
+- LG's forum, "Does playing a fullscreen video reset the screensaver
+  timeout counter?" (2026; LG's account narae0.kim): "The timeout count
+  is reset when a fullscreen video playback starts." A forum thread
+  of 2022 - 2023: "There are no specific methods or APIs. Just play
+  your video with full size screen"; built-in apps "may have different
+  specifications, but we do not disclose the details"; a third party:
+  full-screen video in the TV's BROWSER did not hold it off (webOS 8,
+  an OLED).
+- THE screensaver guide: ON OLED TVs THE TIMEOUT IS "just a few
+  minutes"; appinfo.json "screenSaverProperties": {"preferredType": 2}
+  (UI dimmed, the timeout 30 minutes) or 3 (with "useGalleryMode":
+  true) - OLED TVs of webOS TV 5.0 and later ONLY. The owner's
+  43QNED is not an OLED: 30 minutes (9j).
+- ZIP 19 - KEEP THE SCREEN ON (src/ScreenOn.ts), TO PROBE: every 28
+  minutes without a key or the pointer the page has seen, while a book
+  plays, the book is paused at a sentence's end (20 s at most), a
+  10 s page-coloured video (app/media/screen.mp4) plays under the
+  page's text for 1 s, is let go (its address taken away), and the
+  book plays again from the word it was at. The log: "screen: ... a
+  refresh", "the video plays N ms after the book paused", "let go",
+  "the book plays again - N ms after it paused (the gap)". THE
+  QUESTIONS: does the screen saver stay away past 30 minutes; does the
+  TV count a 1 s video as playback started; THE GAP - Chrome here:
+  1.4 s, the second of video in it; on the TV the book's sound may have
+  to come back from the server (the index again: up to 10 s from the
+  Pi Zero). ON AN OLED (a few minutes) 28 minutes is no use - "Later".
+- FAKING A KEY: an event a page makes (dispatchEvent) never leaves the
+  page - the TV counts its own remote's keys; LG: no API (9j). A
+  system service that would do it is not in LG's pages: not tried.
+
+### 9r. The reader 0.0.19 (21:55 - 23:33, 2026-12-13): KEEP THE SCREEN ON WORKS - SEEN
+
+- The owner, 23:00 "No saver still", 23:33 "still have screen": 84
+  minutes without a key, a book playing from the Pi Zero (1119 MB),
+  THREE REFRESHES (22:24:12, 22:52:35, 23:20:56), each before the TV's
+  30 minutes; no screen saver. LG's forum was right: a full-screen
+  video's start resets the count - a 1 s one does.
+- THE GAP: 2.5 s, 1.6 s, 1.7 s - the video 1331 ms after the pause the
+  first time, 445 and 468 ms after; the book's sound back 0.06 - 0.15 s
+  after the video was let go, NO index read again (the Pi Zero's 10 s
+  first sound does not come back).
+- THE SENTENCE'S END WAS NEVER FOUND (the 20 s fallback each time,
+  paused mid-sentence): Creator writes the full stop AFTER the word's
+  tag ("alarm</span>." - of 3731 words of an HP chapter, 211 with the
+  full stop after the tag, 12 inside); 0.0.19 looked at the lit part
+  only. Zip 20: the page's whole word (its part after the tag drawn in
+  the same word).
+- THE REMOTE MOVED (22:32, a gyro): the page saw no pointer ("56
+  minutes without a key" at the second refresh).
+
+### 9s. The reader 0.0.20 - NOTHING SEEN ON THE TV YET
+
+TO PROBE: Keep the screen on ON BY DEFAULT; the pause timed by the
+sound's clock to just past the next sentence's last clip (0.08 s), the
+book played again from the next sentence's first word; the page's menu
+> Test the screen refresh (the countdown in the clock's place); the
+settings service asked for "general", "option", "picture" without keys
+at the start ("tv: settings ..." - refused, or the keys' names and any
+screen-ish values: CAN THE TIMEOUT BE READ?); appinfo.json
+"screenSaverProperties": {"preferredType": 2} - OLED only by LG's page,
+nothing on his LCD expected (does the packager or the TV say anything
+of it?).
