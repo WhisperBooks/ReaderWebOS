@@ -1,11 +1,14 @@
 // ReaderWebOS - epubunum's reader for LG TVs (webOS).
 //
 // The reader's start: the log's first lines, the hashes checked, the TV
-// asked where it is, the BookManagers kept asked at once - and the link
-// panel opened by itself while none is paired.
+// asked where it is, the BookManagers kept asked at once, their books'
+// own details read as they are listed - and the link panel opened by
+// itself while none is paired.
 
+import {startBooks} from './Books';
 import {libraryOnTop, openLibrary, setTvWords} from './Library';
 import {linkPanelOnTop, openLinkPanel} from './LinkPanel';
+import {startPage} from './Page';
 import {log, logText, tidy} from './Log';
 import {startLogSending} from './LogSend';
 import {selfTest} from './Sha256';
@@ -55,8 +58,11 @@ async function start(): Promise<void> {
   startLogSending();
   openLibrary();
   const tv = await askTv();
-  setTvWords(tv.model ? tv.model + (tv.sdk ? ', webOS ' + tv.sdk : '') : '');
+  const words = tv.model ? tv.model + (tv.sdk ? ', webOS ' + tv.sdk : '') : '';
+  setTvWords(words);
+  startPage(words);
   startServers(tv.address);
+  startBooks();
   // a computer has no TV to tell the network: the page's address may name a BookManager (?bm=10.0.0.20:47821)
   const m = /[?&]bm=(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})(?::(\d{1,5}))?/.exec(window.location.search);
   if (m && isAddress(m[1])) {

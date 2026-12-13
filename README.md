@@ -17,13 +17,23 @@ others do: Epubunum's `notes/Link-protocol.md`, link 2 from the start.
 
 ## Status
 
-**The reader's first steps (zips 04 - 05).** It starts on the TV as the
+**The reader's first steps (zips 04 - 07).** It starts on the TV as the
 reader now (run there 2026-12-12: three BookManagers paired from the TV,
 67 books in one list): it keeps its BookManagers between starts, finds them on the
 network, pairs by the 6-digit code, has each prove the pairing (link 2)
-at every start and lists their books - a plain list of file names
-still. A book cannot be opened yet: covers and titles, the page, the
-sound and the lit word come in the next zips (`CLAUDE.md`, "Next").
+at every start and lists their books. THE LIBRARY READS ITS BOOKS (zip
+07, run on the TV 2026-12-13: 67 books read in 7 s the first time, none
+at the next start): each book's title and author come from the book
+itself, are kept on the TV, and a book that several BookManagers have
+is ONE entry. THE LIBRARY IS A GRID OF COVERS (zip 08, run on the TV:
+the covers are kept there between starts). A BOOK OPENS ON ITS PAGE
+(zip 09, run on the TV), at the place it was left - its text, stepped
+through by paragraph and by sentence; the text's size is set in the
+page's menu (zip 10). SINCE ZIP 11 (not run on a TV yet) THE BOOK IS
+READ ALOUD, the word being spoken lit. Still to come: the book's
+contents and the other rows of its menu, the Public library
+(`CLAUDE.md`, "Next"). THERE IS NO READING SPEED: this TV plays any
+speed but its own without sound.
 
 **The probe (zips 01 - 03)** is still in the package, behind the
 reader's Menu: the small app that asked the TV the questions the reader
@@ -37,7 +47,7 @@ PLAYS NO SOUND there. `notes/webOS.md` section 9 has everything.
 
 | Folder | What it is |
 |---|---|
-| `src/` | THE READER, in TypeScript: `main.ts` (the start), `Servers.ts` (the BookManagers known, asked all the time), `Link.ts` (link 2 as a reader speaks it), `Sha256.ts`, `Http.ts`, `Store.ts` (what is kept), `Tv.ts` (the TV's own services), `Log.ts`, `LogSend.ts`, and the screens: `Ui.ts` (layers, the remote's keys, the pointer), `Library.ts`, `LinkPanel.ts`, `PadBox.ts`, `Box.ts`, `MenuBox.ts` |
+| `src/` | THE READER, in TypeScript: `main.ts` (the start), `Servers.ts` (the BookManagers known, asked all the time), `Link.ts` (link 2 as a reader speaks it), `Sha256.ts`, `Http.ts`, `Store.ts` (what is kept), `Tv.ts` (the TV's own services), `Log.ts`, `LogSend.ts`; THE BOOKS: `Books.ts` (each listed book's package read once and kept), `Covers.ts` (each cover read, made small and kept), `Book.ts` (an open book: its chapters, its place - ReaderVega's), `Sound.ts` (the book's sound: the page's one audio element), `Shelf.ts` (one entry for one book across BookManagers), `Epub.ts`, `Zip.ts`, `Inflate.ts`, `Xml.ts`, `Slice.ts` (an EPUB read by ranges - ReaderVega's sources); and the screens: `Ui.ts` (layers, the remote's keys, the pointer), `Library.ts`, `Page.ts` (the open book), `LinkPanel.ts`, `PadBox.ts`, `Box.ts`, `MenuBox.ts` |
 | `app/` | the app as it is packaged: `appinfo.json`, `index.html` (the reader - its script `js/reader.js` is BUILT from `src/`, not tracked), `css/reader.css`, `probe.html` with `js/*.js` and `css/probe.css` (the probe, plain ES5 scripts), the icons |
 | `tools/` | `build.js` - builds `app/js/reader.js`; `tv.js` - builds, packages, installs, starts, shows the log; `check.js` - what is checked before a delivery; `logcatch.js` - takes the TV's log on the computer; `make_icons.py` - draws the icons |
 | `notes/` | `webOS.md` - the platform: LG's own pages, and what the TV itself said |
@@ -180,18 +190,71 @@ Its screens follow the other readers' (Epubunum's `notes/ui-design-*.md`
 and `notes/reader-menu.md`).
 
 - **The library** is the first screen. Its title line: "Library :
-  Private - 67 Books" and the **Menu** button. Under it the books of
-  every paired BookManager, one shelf - a plain list still. The arrows
-  and OK, or the pointer and its wheel; a key that sends 33 or 34
-  (PageUp / PageDown) moves the list a screenful. A book whose
-  BookManager is not answering is faint, "Unavailable". **OK** on a
-  book opens it (says what it is - no more yet); **OK held** on a book
-  (or the pointer's button held) opens that book's menu. **Back** does
-  nothing here.
+  Private - 60 Books", the time, and the **Menu** button. Under it the
+  books of every paired BookManager, one shelf, as COVERS IN A GRID: 8
+  to a row, about three rows on the screen, by title (a leading The / A
+  / An not counted). The chosen cover has a frame; the arrows move it
+  and the grid follows, just enough to keep it whole in view; the
+  pointer chooses the cover under it and its wheel moves the grid a
+  row; a key that sends 33 or 34 (PageUp / PageDown) moves two rows. A
+  book that has no cover - and each book until its cover has come -
+  shows its title and author on a plain colour. A BOOK THAT SEVERAL
+  BOOKMANAGERS HAVE IS ONE COVER - the same identifier and title, or
+  the same title by the same first author (another edition; a curly
+  quote in one file's title and a straight one in the other's count as
+  the same) - read from one that answers; the title line counts books,
+  not copies. A book whose BookManager is not answering has
+  "Unavailable" over a dark shade. **OK** on a book opens it on its
+  page (one that cannot be opened now says why); **OK held** on a book
+  (or the pointer's button held) opens that book's menu - Open book
+  first. **Back** does nothing here.
+- **The page** - an open book, read aloud. It opens where it was left
+  (a new book: at its first chapter that is read aloud) AND PLAYS BY
+  ITSELF: the word being spoken is lit, its sentence shaded, and that
+  line is kept about a third down the screen. "Starting the sound"
+  shows while the first sound is on its way (a long book's can take
+  some seconds). **OK** opens the page's menu with **Pause** (or
+  **Play**) chosen - so OK, OK pauses or plays: LG's remote has no Play
+  key. (A remote, keyboard or headset that does send Play / Pause is
+  taken too - whether the TV hands a Bluetooth headset's button to the
+  reader is not known yet.) **Up / Down**: the paragraph before / after (held: it goes on;
+  past a chapter's top or foot, into the chapter before / after).
+  **Left / Right**: the sentence before / after - Left first goes to
+  the start of the sentence being read. Playing, the reading goes on
+  from there; paused, the place moves, its paragraph marked by a bar at
+  the left, and Play starts from it. **Back**: the library, the book's
+  cover still chosen. A key that sends 33 / 34: the chapter before /
+  after. The menu's other rows: **Reading > Text size** (Left / Right
+  on its row: smaller / larger, 8 to 68; kept), Settings, About, Exit.
+  The pointer's wheel moves the text by hand while paused; a click does
+  nothing. At the top right the chapter's name; at the foot the title
+  and authors, how far through the book, the time. THE PLACE IS KEPT as
+  the reading goes, by the book (not by its file): the same book from
+  another BookManager opens at the same place. Leaving the reader by
+  the TV's Home key pauses the book. If the TV's player cannot play the
+  sound the book is paused and a box says so.
 - **The menu** (Up from the first book, OK; or a click): Select library,
   Settings, About, Exit - a book's menu has Open book first. A submenu
   opens over the menu; Back steps back one level, to the row that
   opened it.
+- **Getting the books' details**: each book a BookManager lists is
+  read once - a few small pieces of it (its ZIP's directory, its
+  package), one book at a time - and what it says is KEPT ON THE TV,
+  so the next start reads only books that are new or were changed. A
+  BookManager's FIRST loading shows a box, "Getting books from <its
+  name>", with a bar and "Book n of N - fetching <file>"; no key does
+  anything until it is done, and the titles appear together. Later
+  books are read behind the list (the title line says "Reading new
+  books from ..."). A book the BookManager has not the whole of (still
+  being copied there) is passed over and read once it has stopped
+  changing;
+  a copy-protected book, or a file that is no EPUB, stays under its
+  file's name - OK on it says why.
+- **The covers** come after the details, one at a time, those on the
+  screen first: each is read from its book, made small, and KEPT ON THE
+  TV, so the next start shows them at once (on a TV that will not keep
+  them they are read again at each start - the log says which). The
+  remote works meanwhile.
 - **Select library**: Private - "From your own server (if installed)" -
   and Public (not in this version yet). PRIVATE CHOSEN WHILE IT IS
   SHOWN OPENS THE LINK PANEL.
@@ -282,10 +345,16 @@ drawn by `python3 tools/make_icons.py` (Pillow).
 ## Privacy
 
 The reader keeps on the TV: an id made at its first start, each
-BookManager's id, name, address and pairing token, and the address of
-the computer the log last went to. It calls only the BookManagers on
+BookManager's id, name, address and pairing token, the address of
+the computer the log last went to, and of each book its BookManagers
+list: its path there, size and date, its title, authors and identifier,
+where its cover is, and a small copy of that cover (forgotten when the
+BookManager no longer lists the book or is no longer paired); and of
+each book opened: where it was left and when it was last opened; and
+the text size. It calls only the BookManagers on
 your network (and, looking for them, every address of the TV's own
 network on port 47821), the Public library when the probe's row is
 chosen, and the computer you typed for the log - which it asks once at
 every start from then on. The log holds addresses on your network,
-BookManager's name and id, and book names and paths - no token.
+BookManager's name and id, and book names, paths, titles and authors -
+no token.

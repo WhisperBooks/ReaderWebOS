@@ -38,7 +38,12 @@ const NEWER_JS = [
   [/\bBigInt\b|\d+n\b/, 'BigInt (67 - kept out)'],
   [/\bResizeObserver\b/, 'ResizeObserver (64 - kept out until a TV says)'],
   [/\.replaceChildren\(/, 'replaceChildren (86)'],
-  [/\bcrypto\.randomUUID\b/, 'crypto.randomUUID (92)']
+  [/\bcrypto\.randomUUID\b/, 'crypto.randomUUID (92)'],
+  [/\bDecompressionStream\b/, 'DecompressionStream (80; raw DEFLATE only since 103 - src/Inflate.ts is ours)'],
+  [/Object\.hasOwn\b|\.findLast\(/, 'Object.hasOwn / findLast (93 / 97)'],
+  [/\bOffscreenCanvas\b|\bcreateImageBitmap\b/, 'OffscreenCanvas / createImageBitmap (69 / its options later - src/Covers.ts uses a canvas)'],
+  [/\.arrayBuffer\(\)/, 'Blob.arrayBuffer() (76 - a FileReader reads a blob)'],
+  [/scrollIntoView\(\{|scroll-behavior|\.scrollTo\(\{/, 'smooth scrolling by options (61 - kept out: the page moves by a transform)']
 ];
 /** What the reader's CSS must not use. */
 const NEWER_CSS = [

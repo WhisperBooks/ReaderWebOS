@@ -908,6 +908,15 @@ var Probe = (function () {
       Store.set('logHost', '');
       Store.set('launches', '');
       Store.set('reader', '');
+      Store.set('readerBooks', '');
+      Store.set('readerPlaces', '');
+      Store.set('readerOpened', '');
+      Store.set('readerTextSize', '');
+      try {
+        window.indexedDB.deleteDatabase('reader');
+      } catch (e) {
+        // (no database here: nothing of the covers was kept)
+      }
       log('kept: forgotten - the pairings, this reader\'s id, the addresses, the reader\'s own too (the servers still list the pairings)');
     }});
     items.push({label: 'Back to the reader', run: function () {

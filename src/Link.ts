@@ -218,6 +218,31 @@ export async function call(target: Target, readerId: string, method: string, pat
 }
 
 /**
+ * The address a player streams part of a book from: /slice, signed IN the
+ * address (12b: a player sets no headers) - id, session and proof =
+ * HMAC(K, "link2 slice S path offset length"). Good for that slice while
+ * the session lasts - and a playing book keeps the session in use. IT
+ * HOLDS A PROOF: never logged, never shown.
+ * @param target a proved server.
+ * @param readerId this reader's id.
+ * @param path the book's path there.
+ * @param offset the part's first byte.
+ * @param length its length.
+ * @param type its media type.
+ * @returns the address ('' when the server has given no session).
+ */
+export function sliceUrl(target: Target, readerId: string, path: string, offset: number, length: number,
+  type: string): string {
+  if (!target.token || !target.session) {
+    return '';
+  }
+  const proof = hmacHex(target.token, 'link2 slice ' + target.session + ' ' + path + ' ' + offset + ' ' + length);
+  return 'http://' + target.host + ':' + target.port + '/slice?path=' + encode(path) + '&offset=' + offset +
+    '&length=' + length + '&type=' + encode(type) + '&id=' + readerId + '&session=' + target.session + '&proof=' +
+    proof;
+}
+
+/**
  * GET /books: the books a reader may show ("streamable": false ones are
  * not for a reader that only streams).
  * @param target a proved server.

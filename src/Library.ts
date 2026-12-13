@@ -1,45 +1,106 @@
 // ReaderWebOS - epubunum's reader for LG TVs (webOS).
 //
-// The library screen, as far as it is built: ONE library, Private - the
-// books of every paired BookManager on one shelf, by title - a plain list
-// still (the file's name; covers, titles and authors come from the books
-// themselves, the next step). Its title line as every reader's (Epubunum's
-// notes/ui-design-1.md 1, 3.12): "Library : Private - 67 Books", the Menu
-// button in it. OK on a book opens it (not built yet), OK HELD on it
-// opens its menu; the Menu button is the library's own menu, where
-// everything else is - Select library first of all. Back does nothing
-// here: it never leaves the reader (the menu's Exit does). A book whose
-// BookManager is away or unproved is faint: "Unavailable".
+// The library screen (Epubunum's notes/ui-design-1.md 3): ONE library,
+// Private - the books of every paired BookManager on ONE SHELF, one entry
+// a book however many of them list it (Shelf.ts), by title - as COVERS IN
+// A GRID that scrolls up and down: 8 columns on the TV's 16:9 screen, a
+// cover's space 1 wide by 1.5 high with its picture fitted inside, 16
+// between covers and round the grid; about three rows show. The chosen
+// cover has a frame, and the grid scrolls just enough to keep it and its
+// frame whole in view. A book without a cover - and every book until its
+// cover has come (Covers.ts) - has a made one: its title and author on a
+// plain colour. A book whose BookManager is away or unproved has
+// "Unavailable" over a dark shade. (The book read last, double size at
+// the top left - 3.3 - comes when books can be read.)
+//
+// The title line as every reader's (1, 3.7, 3.10, 3.12): "Library :
+// Private - 67 Books" - the count is of books, not of copies -, what is
+// going on beside it, the time HH:MM:SS and the Menu button at its right.
+// OK on a cover opens the book on its page (Page.ts), OK HELD on it opens its
+// menu; the Menu button is the library's own menu, where everything else
+// is - Select library first of all. Back does nothing here: it never
+// leaves the reader (the menu's Exit does).
+//
+// A BOOKMANAGER'S FIRST LOADING SHOWS ITS PROGRESS (1.6d, and "Phones,
+// tablets and TVs" under 3.12): a box over the library, 80 % of the
+// screen wide - "Getting books from <its own name>", a bar, "Book n of N
+// - fetching <the file's name>" - that takes no key until it is done; the
+// covers appear when all are in. Books that come later are read behind
+// the grid, the title line saying so.
+//
+// A COVER'S ELEMENT IS KEPT while its book is as it was: a list that
+// comes, a proof, a cover that arrives leave the others as they are.
 
+import {onBooksChanged, theReading} from './Books';
 import {openBox} from './Box';
-import {lastLines, log, onLogLine} from './Log';
+import {coverOf, onCoversChanged, pruneCovers, wantCovers} from './Covers';
+import {log} from './Log';
 import {onCloseBoxes} from './LinkPanel';
 import {openMenu} from './MenuBox';
-import {available, Book, onServersChanged, shownName, theBooks, theLook, theServers} from './Servers';
-import {closeOver, Item, KEY, Layer, make, onTop, openLayer} from './Ui';
-import {VERSION} from './Version';
+import {openBook, pageOpen} from './Page';
+import {onServersChanged, shownName, theBooks, theLook, theServers} from './Servers';
+import {Entry, theShelf} from './Shelf';
+import {closeLayer, closeOver, Item, KEY, Layer, make, onTop, openLayer} from './Ui';
 
-/** The book rows the screen has room for. */
-const ROOM = 10;
+/** The columns of covers: 8 on a 16:9 screen (ui-design-1 3.2). */
+const COLS = 8;
+/** The gap between covers and round the grid (3.4). */
+const GAP = 16;
+/** A cover's space: 1 wide ... */
+const CELL_W = 222;
+/** ... by 1.5 high (3.4). */
+const CELL_H = 333;
+/** Where the grid begins under the title line. */
+const GRID_TOP = 116;
+/** The grid's height on the screen. */
+const GRID_H = 1080 - GRID_TOP;
+/** Pictures are in the page only for covers within this many rows of those shown. */
+const NEAR_ROWS = 4;
+/** The made covers' colours (a book without a cover: its title and author on a plain colour - 3.9). */
+const MADE = ['#7a3b2e', '#2e5a7a', '#3f6b3a', '#6a4a7c', '#7a6a2e', '#2e6f6a', '#7a2e55', '#4a4f7c'];
+
+/** A cover in the grid. */
+interface Cell {
+  /** Its element. */
+  el: HTMLElement;
+  /** What it was last drawn from (drawn anew only when this changes). */
+  drawn: string;
+  /** Its picture's address ('' = none: the made cover shows). */
+  picture: string;
+  /** Its <img>, while its picture is in the page. */
+  img: HTMLImageElement | null;
+}
 
 /** The screen. */
 const screen = new Layer('library');
 /** The books as last drawn. */
-let books: Book[] = [];
-/** The first book row shown. */
-let top = 0;
+let books: Entry[] = [];
+/** The covers, by their book's key. */
+let cells: Record<string, Cell> = {};
+/** How far the grid is scrolled, px. */
+let scrolled = 0;
+/** Whether the choice was last moved by a key (the grid then follows it; the pointer's choice it does not). */
+let byKey = true;
 /** The title: "Library : Private - 67 Books". */
 let titleEl: HTMLElement;
 /** What is going on, beside the title ('' when nothing is). */
 let status: HTMLElement;
+/** The time, HH:MM:SS (3.10). */
+let clock: HTMLElement;
 /** The TV's own words for itself, for About ('' = not known). */
 let tvWords = '';
-/** The rows' place. */
-let listEl: HTMLElement;
+/** The grid's window. */
+let gridEl: HTMLElement;
+/** What moves in it: every cover. */
+let innerEl: HTMLElement;
+/** The words of an empty library. */
+let emptyEl: HTMLElement;
 /** The title line's button (the Menu). */
 let buttons: Item[] = [];
-/** The log's last lines. */
-let logEl: HTMLElement;
+/** The first loading's box while it is open: its layer, its title, its bar's filling, its line. */
+let getting: {layer: Layer; title: HTMLElement; fill: HTMLElement; line: HTMLElement} | null = null;
+/** Whether the kept covers of books no longer listed were forgotten this run. */
+let pruned = false;
 
 /**
  * A size in MB (in KB under one).
@@ -51,21 +112,12 @@ function mb(bytes: number): string {
 }
 
 /**
- * A book's key among the rows.
- * @param book the book.
- * @returns the key.
- */
-function keyOf(book: Book): string {
-  return 'book ' + book.server.id + ' ' + book.path;
-}
-
-/**
  * The library's title, as every reader's: "Library : Private - 67 Books",
  * " (3 unavailable)" after it when some are faint.
  * @returns the title.
  */
 function titleWords(): string {
-  const away = books.filter((b) => !available(b)).length;
+  const away = books.filter((b) => !b.available).length;
   return 'Library : Private - ' + books.length + (books.length === 1 ? ' Book' : ' Books') +
     (away ? ' (' + away + ' unavailable)' : '');
 }
@@ -88,7 +140,14 @@ function statusWords(): string {
   if (!paired.length) {
     return 'Not paired with BookManager';
   }
-  return paired.filter((s) => s.state !== 'books').map((s) => shownName(s) + ': ' + s.state).join(', ');
+  const away = paired.filter((s) => s.state !== 'books').map((s) => shownName(s) + ': ' + s.state);
+  const reading = theReading();
+  // (the first loading's box says it itself while it is up)
+  if (reading.server && !getting && reading.server.state === 'books') {
+    away.push((reading.first ? 'Getting books from ' : 'Reading new books from ') + shownName(reading.server) + ': ' +
+      reading.n + ' of ' + reading.total);
+  }
+  return away.join(', ');
 }
 
 /**
@@ -117,76 +176,257 @@ function emptyWords(): string {
 }
 
 /**
- * This book - all there is to it until books can be opened.
- * @param book the book.
+ * Whether a book can be opened now: one of its copies answers, and it
+ * could be read as a book.
+ * @param entry the book.
+ * @returns the answer.
  */
-function thisBook(book: Book): void {
-  log('library: "' + book.title + '" chosen - opening books is not built yet');
-  openBox(book.title, 'From ' + shownName(book.server) + ', ' + mb(book.size) +
-    (available(book) ? '.' : ' - unavailable now: ' + shownName(book.server) + ' is ' + book.server.state + '.') +
-    '  Opening a book comes with the next versions of this reader.', [{label: 'Close'}]);
+function canOpen(entry: Entry): boolean {
+  return entry.available && !entry.problem;
 }
 
 /**
- * Draws the list's rows from `top`, and the status line.
+ * OK on a book: it opens on its page (Page.ts); one that cannot be opened
+ * now says why - its BookManager is away, or it cannot be read as a book.
+ * @param entry the book.
  */
-function draw(): void {
-  const several = theServers().filter((s) => !!s.token).length > 1;
-  const rows: Item[][] = [buttons];
-  const none = !books.length;
-  books = theBooks();
-  top = Math.max(0, Math.min(top, books.length - ROOM));
-  listEl.innerHTML = '';
-  if (!books.length) {
-    listEl.appendChild(make('div', 'empty', emptyWords()));
+function thisBook(entry: Entry): void {
+  const book = entry.book;
+  if (canOpen(entry)) {
+    // (back from the book: its cover is still the chosen one - ui-design-1 3.5)
+    openBook(entry, draw);
+    return;
   }
-  for (let i = top; i < books.length && i < top + ROOM; i++) {
-    const book = books[i];
-    const el = make('div', 'row' + (available(book) ? '' : ' dim'));
-    el.appendChild(make('span', 'value', (available(book) ? '' : 'Unavailable   ') +
-      (several ? shownName(book.server) + '   ' : '') + mb(book.size)));
-    el.appendChild(document.createTextNode(book.title));
-    listEl.appendChild(el);
-    rows.push([{key: keyOf(book), el: el, run: () => thisBook(book), hold: () => menu(book)}]);
+  const from: string[] = [];
+  for (const copy of entry.copies) {
+    if (from.indexOf(shownName(copy.server)) < 0) {
+      from.push(shownName(copy.server));
+    }
   }
-  if (books.length > ROOM) {
-    listEl.appendChild(make('div', 'more', (top + 1) + ' - ' + Math.min(top + ROOM, books.length) + ' of ' + books.length));
-  }
-  titleEl.textContent = titleWords();
-  status.textContent = statusWords();
-  screen.setRows(rows);
-  // the first books there are: the choice goes from the buttons to the first of them
-  if (none && books.length && screen.r === 0) {
-    screen.chooseKey(keyOf(books[0]));
-  }
+  log('library: "' + entry.title + '" chosen - it cannot be opened now' +
+    (entry.problem ? ' (' + entry.problem + ')' : ' (unavailable)'));
+  openBox(entry.title, (entry.author ? 'By ' + entry.author + '.  ' : '') + 'From ' + from.join(', ') + ', ' +
+    mb(book.size) +
+    (entry.available ? '.' : ' - unavailable now: ' + shownName(book.server) + ' is ' + book.server.state + '.') +
+    (entry.problem === 'not a ZIP' ? '  ' + shownName(book.server) + ' does not have the whole of this book (yet).' :
+      entry.problem ? '  It cannot be read here: ' + entry.problem + '.' : ''), [{label: 'Close'}]);
 }
 
 /**
- * Moves the list's window by a row and puts the choice on the row that came in.
- * @param down true = towards the end.
- * @returns whether there was a row to come in.
+ * The first loading's box (ui-design-1 1.6d): opened when a BookManager's
+ * first loading begins while the library is the screen on top, kept to
+ * the book being fetched, closed when the loading ends. It takes no key
+ * and has nothing to click until then.
+ * @returns whether the box is open now.
  */
-function scroll(down: boolean): boolean {
-  if (down ? top + ROOM >= books.length : top <= 0) {
+function showGetting(): boolean {
+  const reading = theReading();
+  // (its BookManager no longer answering: the box does not wait for the call under way to give up)
+  if (!reading.server || !reading.first || reading.server.state !== 'books') {
+    if (getting) {
+      closeLayer(getting.layer);
+    }
     return false;
   }
-  top += down ? 1 : -1;
-  draw();
-  screen.chooseKey(keyOf(books[down ? top + ROOM - 1 : top]));
+  if (!getting) {
+    if (!onTop(screen) || pageOpen()) {
+      // (a menu, the link panel or a book is open: the title line says it instead)
+      return false;
+    }
+    const layer = new Layer('shade');
+    const box = make('div', 'box wide');
+    const bar = make('div', 'bar');
+    const mine = {layer: layer, title: make('div', 'boxtitle'), fill: make('div', 'barfill'),
+      line: make('div', 'boxabout')};
+    bar.appendChild(mine.fill);
+    box.appendChild(mine.title);
+    box.appendChild(bar);
+    box.appendChild(mine.line);
+    layer.root.appendChild(box);
+    // every key is the box's, and none does anything
+    layer.onKey = () => true;
+    layer.onClosed = () => {
+      if (getting === mine) {
+        getting = null;
+      }
+    };
+    getting = mine;
+    openLayer(layer);
+  }
+  getting.title.textContent = 'Getting books from ' + shownName(reading.server);
+  getting.fill.style.width = Math.round(100 * Math.max(0, reading.n - 1) / Math.max(1, reading.total)) + '%';
+  getting.line.textContent = 'Book ' + reading.n + ' of ' + reading.total + ' - fetching ' + reading.name;
   return true;
 }
 
 /**
- * Moves the list's window by a screenful; the choice goes to the first row shown.
+ * A number of a title, to choose a made cover's colour by.
+ * @param text the title.
+ * @returns the number.
+ */
+function hashOf(text: string): number {
+  let h = 0;
+  for (let i = 0; i < text.length; i++) {
+    h = (h * 31 + text.charCodeAt(i)) & 0xffff;
+  }
+  return h;
+}
+
+/**
+ * How many rows of covers there are.
+ * @returns the count.
+ */
+function rowCount(): number {
+  return Math.ceil(books.length / COLS);
+}
+
+/**
+ * Moves the grid: scrolled to `to` (kept within what there is), and the
+ * pictures of the covers near what shows put into the page - the others'
+ * taken out (a TV's memory: only what is near is held decoded).
+ * @param to how far, px.
+ */
+function scrollTo(to: number): void {
+  const pitch = CELL_H + GAP;
+  scrolled = Math.max(0, Math.min(to, GAP + rowCount() * pitch - GRID_H));
+  innerEl.style.transform = 'translateY(' + (-scrolled) + 'px)';
+  const first = Math.floor(scrolled / pitch);
+  const last = Math.floor((scrolled + GRID_H) / pitch);
+  books.forEach((book, i) => {
+    const cell = cells[book.key];
+    const row = Math.floor(i / COLS);
+    const near = !!cell.picture && row >= first - NEAR_ROWS && row <= last + NEAR_ROWS;
+    if (near && !cell.img) {
+      cell.img = document.createElement('img');
+      cell.img.src = cell.picture;
+      cell.el.insertBefore(cell.img, cell.el.firstChild);
+    } else if (!near && cell.img) {
+      cell.el.removeChild(cell.img);
+      cell.img = null;
+    }
+  });
+}
+
+/**
+ * Scrolls the grid just enough to keep the whole chosen cover and its
+ * frame in view (3.5); the Menu button chosen: nothing moves.
+ */
+function reveal(): void {
+  if (screen.r < 1) {
+    return;
+  }
+  const top = (screen.r - 1) * (CELL_H + GAP);
+  if (top < scrolled) {
+    scrollTo(top);
+  } else if (top + CELL_H + 2 * GAP > scrolled + GRID_H) {
+    scrollTo(top + CELL_H + 2 * GAP - GRID_H);
+  }
+}
+
+/**
+ * Draws one cover from its book: the picture when it is ready, else the
+ * made cover - title and author on a plain colour; "Unavailable" over a
+ * dark shade when it cannot be read now (3.6).
+ * @param cell the cover.
+ * @param book its book.
+ */
+function drawCell(cell: Cell, book: Entry): void {
+  const picture = coverOf(book.book);
+  const what = book.title + '\n' + book.author + '\n' + (book.available ? '' : 'away') + '\n' + picture;
+  if (cell.drawn === what) {
+    return;
+  }
+  cell.drawn = what;
+  cell.picture = picture;
+  cell.img = null;
+  cell.el.innerHTML = '';
+  cell.el.className = 'cover' + (cell.el.classList.contains('focus') ? ' focus' : '');
+  if (!picture) {
+    const made = make('div', 'made');
+    made.style.background = MADE[hashOf(book.title) % MADE.length];
+    made.appendChild(make('div', 'madetitle', book.title));
+    if (book.author) {
+      made.appendChild(make('div', 'madeauthor', book.author));
+    }
+    cell.el.appendChild(made);
+  }
+  if (!book.available) {
+    const shade = make('div', 'away');
+    shade.appendChild(make('span', '', 'Unavailable'));
+    cell.el.appendChild(shade);
+  }
+}
+
+/**
+ * Draws the library: the title line, and the grid from the shelf - a
+ * cover kept as it is while its book is as it was, put where the order
+ * has it now.
+ */
+function draw(): void {
+  // (while a first loading's box is up the grid stays as it is: the covers appear when all are in)
+  const loaded = !!getting;
+  if (showGetting()) {
+    status.textContent = statusWords();
+    return;
+  }
+  const rows: Item[][] = [buttons];
+  const none = !books.length;
+  const before = cells;
+  books = theShelf();
+  cells = {};
+  books.forEach((book, i) => {
+    const cell = before[book.key] || {el: make('div', 'cover'), drawn: '', picture: '', img: null};
+    cells[book.key] = cell;
+    drawCell(cell, book);
+    cell.el.style.left = (GAP + (i % COLS) * (CELL_W + GAP)) + 'px';
+    cell.el.style.top = (GAP + Math.floor(i / COLS) * (CELL_H + GAP)) + 'px';
+    if (cell.el.parentNode !== innerEl) {
+      innerEl.appendChild(cell.el);
+    }
+    if (i % COLS === 0) {
+      rows.push([]);
+    }
+    rows[rows.length - 1].push({key: book.key, el: cell.el, run: () => thisBook(book), hold: () => menu(book)});
+  });
+  for (const key of Object.keys(before)) {
+    if (!cells[key] && before[key].el.parentNode) {
+      innerEl.removeChild(before[key].el);
+    }
+  }
+  emptyEl.textContent = books.length ? '' : emptyWords();
+  titleEl.textContent = titleWords();
+  status.textContent = statusWords();
+  screen.setRows(rows);
+  // the first books there are, or a first loading just ended: the first cover (3.5), the grid at its top
+  if (books.length && (loaded || (none && screen.r === 0))) {
+    screen.chooseKey(books[0].key);
+    scrolled = 0;
+  }
+  if (byKey) {
+    reveal();
+  }
+  scrollTo(scrolled);
+  // the covers wanted: those on the screen first, then the rest in the library's order
+  const pitch = CELL_H + GAP;
+  const first = Math.floor(scrolled / pitch) * COLS;
+  const shown = books.slice(first, first + 3 * COLS).concat(books.slice(first + 3 * COLS), books.slice(0, first));
+  wantCovers(shown.map((b) => b.book));
+  // once every paired BookManager has listed: the kept covers of books no longer there are forgotten
+  const paired = theServers().filter((s) => !!s.token);
+  if (!pruned && paired.length && paired.every((s) => s.listed)) {
+    pruned = true;
+    void pruneCovers(theBooks());
+  }
+}
+
+/**
+ * Moves the choice by rows of covers (a key that sends 33 or 34).
  * @param down true = towards the end.
  */
 function page(down: boolean): void {
-  if (books.length <= ROOM) {
-    return;
+  for (let i = 0; i < 2; i++) {
+    screen.move(down ? 1 : -1, 0);
   }
-  top = Math.max(0, Math.min(top + (down ? ROOM : -ROOM), books.length - ROOM));
-  draw();
-  screen.chooseKey(keyOf(books[top]));
 }
 
 /**
@@ -202,8 +442,8 @@ export function libraryOnTop(): boolean {
  * held on it).
  * @param book the book, or null for the library's own.
  */
-function menu(book: Book | null): void {
-  openMenu(book, !!book && available(book), () => {
+function menu(book: Entry | null): void {
+  openMenu(book ? book.title : null, !!book && canOpen(book), () => {
     if (book) {
       thisBook(book);
     }
@@ -226,45 +466,57 @@ export function openLibrary(): void {
   const button = make('div', 'button', 'Menu');
   titleEl = make('span', 'title');
   status = make('span', 'status');
+  clock = make('div', 'clock');
   head.appendChild(button);
+  head.appendChild(clock);
   head.appendChild(titleEl);
   head.appendChild(status);
   buttons = [{key: 'Menu', el: button, run: () => menu(null)}];
-  listEl = make('div', 'list');
-  logEl = make('div', 'log');
+  gridEl = make('div', 'grid');
+  innerEl = make('div', 'gridinner');
+  emptyEl = make('div', 'empty');
+  gridEl.appendChild(innerEl);
+  gridEl.appendChild(emptyEl);
   screen.root.appendChild(head);
-  screen.root.appendChild(listEl);
-  screen.root.appendChild(logEl);
-  screen.root.appendChild(make('div', 'version', VERSION));
-  // the list goes on past its last and first rows shown
+  screen.root.appendChild(gridEl);
+  // a key moves the choice and the grid follows it; 33 / 34 move it two rows
   screen.onKey = (code: number): boolean => {
+    byKey = true;
     if (code === KEY.PAGE_UP || code === KEY.PAGE_DOWN) {
       page(code === KEY.PAGE_DOWN);
       return true;
     }
-    const at = screen.chosen();
-    if (!at || at.key.indexOf('book ') !== 0) {
-      return false;
-    }
-    if (code === KEY.DOWN && screen.r === screen.rows.length - 1) {
-      scroll(true);
-      return true;
-    }
-    if (code === KEY.UP && screen.r === 1 && top > 0) {
-      scroll(false);
-      return true;
-    }
     return false;
   };
-  screen.onWheel = (down: boolean) => {
-    scroll(down);
+  screen.onChoice = () => {
+    if (byKey) {
+      reveal();
+    }
   };
+  // the pointer: its wheel moves the grid a row; the cover under it is chosen where it is
+  screen.onWheel = (down: boolean) => {
+    byKey = false;
+    scrollTo(scrolled + (down ? 1 : -1) * (CELL_H + GAP));
+  };
+  // (before the cover under it is chosen: "mouseover" comes first, and is caught on its way down)
+  screen.root.addEventListener('mouseover', () => {
+    byKey = false;
+  }, true);
+  // the time, as large as the title (3.10)
+  const tick = (): void => {
+    const now = new Date();
+    const two = (n: number): string => (n < 10 ? '0' : '') + n;
+    clock.textContent = two(now.getHours()) + ':' + two(now.getMinutes()) + ':' + two(now.getSeconds());
+  };
+  setInterval(tick, 1000);
+  tick();
   // (Back: nothing in the library - onBack stays unset)
   onCloseBoxes(() => closeOver(screen));
   openLayer(screen);
   onServersChanged(draw);
-  onLogLine(() => {
-    logEl.textContent = lastLines(3).join('\n');
-  });
+  // a book's details have come, or the reading has moved on: while a first loading's box is up only the box
+  // changes (the titles appear together when all are in - 1.6d)
+  onBooksChanged(draw);
+  onCoversChanged(draw);
   draw();
 }

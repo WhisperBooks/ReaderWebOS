@@ -17,7 +17,10 @@
 /** The remote's keys (and a computer keyboard's stand-ins). */
 export const KEY = {LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40, OK: 13, BACK: 461, ESC: 27, BACKSPACE: 8,
   // 33 came from the owner's remote (which button: not known); 34 is taken to be its pair - not seen yet
-  PAGE_UP: 33, PAGE_DOWN: 34};
+  PAGE_UP: 33, PAGE_DOWN: 34,
+  // a conventional remote's (LG's page - notes/webOS.md 3; none seen: the owner's Magic Remote has none), and
+  // the web's own code for a keyboard's or a headset's Play / Pause key
+  PLAY: 415, PAUSE: 19, STOP: 413, PLAY_PAUSE: 179};
 
 /** Something on a layer that can be chosen - or, without `run`, only shown. */
 export interface Item {

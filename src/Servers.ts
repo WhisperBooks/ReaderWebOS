@@ -4,8 +4,10 @@
 // time (Epubunum's notes/Link-protocol.md 4, 12; notes/ui-design-3.md 5):
 //
 // - each is asked where it was last reached, every CHECK_MS: a paired one
-//   to PROVE the pairing (nothing else is sent to it before), one not
-//   paired only whether it is still there;
+//   to PROVE the pairing (nothing else is sent to it before) - once: from
+//   then on whether it is still there, its ONE session kept (a playing
+//   book's sound holds it) until it fails to answer -, one not paired
+//   only whether it is still there;
 // - a proved one is asked for its books every BOOKS_MS;
 // - "Look on this network" asks every address of the TV's network for
 //   /info on the link's first port - a web page hears no announcements -
@@ -17,7 +19,8 @@
 // A BookManager is known by its ID, never its name; one row however many
 // addresses it answers at.
 
-import {askBooks, askInfo, askPair, confirmPair, Info, LINK_HTTP_PORT, prove, Target} from './Link';
+import {Answer} from './Http';
+import {askBooks, askInfo, askPair, call, confirmPair, Info, LINK_HTTP_PORT, prove, sliceUrl, Target} from './Link';
 import {log} from './Log';
 import {isAddress, KeptServer, load, save} from './Store';
 
@@ -70,7 +73,7 @@ export interface Book {
   path: string;
   /** Its file name. */
   name: string;
-  /** What is shown for it until the book itself is read: the file's name without ".epub" and "_". */
+  /** What is shown for it until the book itself is read (Books.ts): the file's name without ".epub" and "_". */
   title: string;
   /** Its size. */
   size: number;
@@ -233,13 +236,14 @@ function found(host: string, port: number, info: Info): boolean {
 /**
  * Asks a proved server for its books.
  * @param server the server.
+ * @returns whether it gave them.
  */
-async function list(server: Server): Promise<void> {
+async function list(server: Server): Promise<boolean> {
   const got = await askBooks(server, readerId);
   server.listedAt = Date.now();
   if (!got.books) {
     log('servers: "' + shownName(server) + '" - its books: ' + got.why);
-    return;
+    return false;
   }
   const before = server.books.length;
   server.books = got.books.map((b): Book => ({
@@ -250,6 +254,7 @@ async function list(server: Server): Promise<void> {
   }
   server.listed = true;
   server.state = 'books';
+  return true;
 }
 
 /**
@@ -279,6 +284,26 @@ async function check(server: Server): Promise<void> {
       return;
     }
     const was = server.state;
+    // A CALLER KEEPS ONE SESSION PER SERVER (Link-protocol 12b): every proof is a NEW one, and the server
+    // keeps a caller's newest few - a proof every 10 s would end the session a playing book's /slice address
+    // holds within the minute. So a server that has proved is asked only whether it is still there (/info,
+    // nothing of ours in it), and for its books by the session it gave (a signed call keeps that in use; "session
+    // gone" proves anew - Link.call). It proves again when it has not answered, or answers as another.
+    if (server.session && (was === 'books' || was === 'getting')) {
+      const info = await askInfo(server.host, server.port, 3000);
+      if (info && info.id === server.id && info.link >= 2) {
+        server.fails = 0;
+        if (info.name !== server.name || info.nick !== server.nick) {
+          server.name = info.name;
+          server.nick = info.nick;
+          keep();
+        }
+        // (its books refused - the pairing gone there, say: the proof below finds out what it is)
+        if (!(!server.listed || Date.now() - server.listedAt >= BOOKS_MS) || await list(server)) {
+          return;
+        }
+      }
+    }
     const proved = await prove(server, readerId);
     if (proved.info && proved.why !== 'other' && (proved.info.name !== server.name || proved.info.nick !== server.nick)) {
       server.name = proved.info.name;
@@ -487,6 +512,32 @@ export function theBooks(): Book[] {
  */
 export function available(book: Book): boolean {
   return book.server.state === 'books';
+}
+
+/**
+ * Bytes of a book by a signed call: GET /book with offset and length
+ * (Link-protocol 5; a reader asks 512 KiB at most at a time - 7).
+ * @param book the book (its server proved).
+ * @param offset the first byte.
+ * @param length how many.
+ * @returns the answer (status 200 with the bytes, or why not).
+ */
+export function readBook(book: Book, offset: number, length: number): Promise<Answer> {
+  return call(book.server, readerId, 'GET', '/book', [['path', book.path], ['offset', offset], ['length', length]],
+    {binary: true, timeoutMs: 15000});
+}
+
+/**
+ * The address the player is given for part of a book (a signed /slice -
+ * Link.sliceUrl; never logged).
+ * @param book the book (its server proved).
+ * @param offset the part's first byte.
+ * @param length its length.
+ * @param type its media type.
+ * @returns the address ('' = its server cannot give one now).
+ */
+export function sliceOf(book: Book, offset: number, length: number, type: string): string {
+  return available(book) ? sliceUrl(book.server, readerId, book.path, offset, length, type) : '';
 }
 
 /**

@@ -1,7 +1,11 @@
 # webOS TV - what a reader there has to know (2026-12-12)
 
 Written with ReaderWebOS's zip 01; zips 02 - 06 added what the owner's
-TV said (sections 9 - 9d, and "SEEN" in the sections it answers). Nothing here
+TV said (sections 9 - 9d, and "SEEN" in the sections it answers); zip
+07 what its book reading asks of a TV, and what the TV said (9e); zip
+08 what its covers ask, and what the TV said (9f); zip 09 what its
+page asks, and what the TV said (9g); zip 11 what its sound asks, and what the TV said (9h); zip 12 a
+headset's button (9i). Nothing here
 is from memory: each point is from LG's own developer pages
 (webostv.developer.lge.com, read 2026-12-12 - "Sources" at the end),
 from a third party (said so), seen in this repository's own checks
@@ -46,6 +50,13 @@ keep the two in step.
   flex box, no `inset`, no `aspect-ratio`, no clamp() / min() / max(),
   no :focus-visible. tools/check.js looks for each. ONLY CHROMIUM 108
   HAS RUN IT: an older TV is TO PROBE.
+- A ZIP'S DEFLATE IS INFLATED BY THE READER'S OWN CODE (src/Inflate.ts,
+  ReaderVega's): the engine's own DecompressionStream is Chromium 80
+  and later, and its "deflate-raw" - what a ZIP entry is - only 103
+  and later (third parties: Chrome's developer blog on the Compression
+  Streams API; caniuse's table from MDN's data - read 2026-12-13). The
+  owner's TV (108) has it; the floor (68) has not, so it is not used
+  and tools/check.js looks for its name.
 - RESOLUTION: appinfo.json's `resolution` is "1920x1080" (default) or
   "1280x720"; UHD is not offered to web apps.
 
@@ -227,7 +238,10 @@ scripts under the file origin; `event.key` "Unidentified"; Back 461 on
 some 2022 models; packaged apps and CORS; playbackRate without sound -
 forum.webostv.developer.lge.com/t/mediaelement-playbackrate-not-working/564
 and /t/lg-webos-tv-playback-speed-problem/3150, read 2026-12-12 after
-the owner's TV had said it).
+the owner's TV had said it). For zip 07, read 2026-12-13 (NOT LG, and
+of Chromium, not of a TV): developer.chrome.com/blog/compression-
+streams-api ("supported from Chromium 80"); caniuse.com's
+DecompressionStream "deflate-raw" row (103).
 
 ## 9. SEEN on the owner's TV (2026-12-12, the probe 0.0.1)
 
@@ -483,3 +497,142 @@ none answers CORS) and, while it ran, Creator. From the probe's log:
   the same (0.50 s). How fast it repeats after that was not logged.
   The list moved with it (his word, no line). OK HELD on a book: the
   owner, 23:36: "just tried holding OK - works" (no log of it sent).
+
+### 9e. The reader 0.0.7 (00:05, 2026-12-13): the books read - SEEN
+
+Zip 07 has the reader read each listed book's package by signed /book
+calls (the ZIP's directory from the book's last 64 KiB, container.xml,
+the OPF - three calls a book, a fourth for one with encryption.xml)
+and keep what it says in localStorage ("readerBooks"). The owner's log
+(reader.txt, 00:05:42) and his screenshot (00:10):
+- 67 BOOKS READ IN 7.2 s from the start, no error: ZeroHat (the Pi
+  Zero 2 W) 9 books in 2.4 s, 126 - 379 ms a book; the Mac mini 30 in
+  2.9 s, 72 - 162 ms; the Pi 5 28 in 1.9 s, 50 - 80 ms. The three
+  boxes "Getting books from ..." held the screen from 0.46 s to 7.68 s.
+- THE REMOTE AFTER IT: OK held on the first book at 15.66 s, its menu
+  0.6 s later. OK REPEATS WHEN HELD ("key: 13 held - it repeats", 0.49
+  s after the press) - the hold still acts, by its clock.
+- WHAT IS KEPT STAYS: the owner, 00:09, of the next start: "straight
+  back in" - some 20 KB in localStorage kept across a start.
+- 60 ROWS FOR 67 FILES: seven books the Mac and the Pi 5 both have were
+  one row ("Isaac Asimov" with "Asimov, Isaac", "Alfred Bester" with
+  "Bester, Alfred", a title with its series in brackets). Five were
+  two: four whose Pi 5 copy says its author is "Unknown" - the owner,
+  00:11: "The bad one will have been done with an earlier builder" (the
+  FILE's fault: the reader is left as the other readers are) - and
+  "Foundation's Edge", a curly apostrophe in one file and a straight
+  one in the other (zip 08: a typographic quote is the plain one in
+  the keys).
+- HOW IT LOOKS (his screenshot; "Good enough"): the list with authors
+  at the right, the TV's own sans-serif.
+- A SCREEN GRAB: LG's tools 3.2.6 have no capture for a TV
+  (`ares-device --help`: system info and the resource monitor only).
+  `ares-inspect --device tv --app com.epubunum.reader --open` opens a
+  page on the computer (SEEN: localhost:<port>/ares_cli/ares.html) with
+  the reader's page at the left - the app's address there is
+  file:///media/developer/apps/usr/palm/applications/com.epubunum.
+  reader/index.html - and the inspector at the right; the computer's
+  own snip of that page is the grab (his of 00:10 is one).
+
+### 9f. The reader 0.0.8 (00:33, 2026-12-13): the covers - SEEN
+
+Zip 08 reads each book's cover by signed /book calls, has the engine
+decode it, draws it small on a canvas (444 x 666 at most), keeps that
+as a JPEG in IndexedDB, and shows it from a blob: address. USED:
+IndexedDB, canvas.toBlob, URL.createObjectURL of a Blob as an <img>'s
+source, FileReader, CSS object-fit and box-shadow - each in Chromium long before 68 AS REMEMBERED, NOT READ ANEW: the log
+is the judge. SEEN on the owner's TV (Chromium 108; his log of 00:33 - a start after
+the first; "Well, they're obviously cached"):
+- A PACKAGED APP HAS IndexedDB AND KEEPS IT ACROSS STARTS: "covers: 56
+  from the kept ones, 2 read and made small".
+- THE ENGINE DECODES A blob: PICTURE and gives the canvas back: no
+  cover failed.
+- A COVER READ AND MADE SMALL: 1750 ms each for those two (which
+  server and how large: not in the log). The first start's log was not
+  sent; the owner of it: "First read was a little slow but acceptable".
+- THE KEPT ONES ARE NOT AT ONCE: all were in at 8.1 s after the start;
+  less the two read (3.5 s) some 4 s for 56 - one IndexedDB read, one
+  blob and one drawing of the grid at a time. The owner, 00:36: "We can
+  worry about it later" (CLAUDE.md, "Later").
+- NOT SAID: how the grid looks and moves (he opened a book's box by OK
+  at 37 s; no complaint).
+
+### 9g. The reader 0.0.9 (01:11, 2026-12-13): the page - SEEN
+
+Zip 09 opens a book: its directory and package again (2 - 3 calls),
+its contents, then the chapter at its kept place - the XHTML and the
+SMIL read, inflated and made into blocks and clips by the reader's own
+code, the blocks drawn as one element a word. The owner's log (three
+of his own books opened, Creator's - from the Pi 5 and the Mac) and
+his word, 01:16: "Text is legible but size will help" (zip 10: the
+page's menu's Reading > Text size).
+- A BOOK'S PACKAGE AND CONTENTS: 87 - 199 ms and 37 - 72 ms (69 - 83
+  entries, 27 - 39 chapters).
+- A CHAPTER, read + made, then drawn - it grows with its words:
+  782 clips: 214 ms, drawn 93 ms; 3366: 754 + 401; 4249: 710 + 475;
+  5240: 994 + 605; 6840: 1709 + 758; 12 985 clips (an XHTML of 436 KB,
+  a SMIL of 2 MB, 545 paragraphs): 2196 + 1518 - 3.7 s from the key to
+  the page. The calls themselves are 11 - 135 ms; the time is the TV's
+  engine: the blocks (to 757 ms), the clips (to 661 ms), the text
+  decoded (to 307 ms), the drawing. The thread was given back all
+  through (37 times in the largest).
+- A HELD ARROW REPEATS ON A PAGE ("key: 40 held"), and carried the
+  reading over three chapters' ends. Back is key 461, `key` "GoBack".
+- The page's menu and Settings from it; Back to the library ("closed
+  ... at 0%", "at 3%"); every chapter's clips "found in the text".
+- THE KEPT COVERS: 54 in at 4.7 s with nothing to read (9f's "some 4
+  s", now measured).
+- NOT SAID: whether the text's move is smooth.
+- THE TEXT SIZE (0.0.10; no log sent): the owner, 01:30: "The default
+  size was fine but my eyes are bad so wanted it larger" - 32 px stays
+  the default; the row is his way to more.
+
+### 9h. The reader 0.0.11 (03:15, 2026-12-13): the sound and the lit word - SEEN AND HEARD
+
+Zip 11 plays a book: the ONE <audio> element given the signed /slice
+address of the audio where it lies in the book, sought to the clip,
+the word of each clip lit by the element's time RECKONED between its
+0.2 s steps (src/Sound.ts). The owner's log (ten minutes of "Children
+of the Fleet" from the Pi 5) and his words, 03:26 - 03:39:
+- IT PLAYS, AND THE WORD IS WITH THE VOICE: "The sync seems good -
+  possibly not as good as others (but it is a new book I'm less used
+  to)". No number to change yet; a longer listen is his.
+- THE FIRST SOUND: 1638 ms and 1119 ms after the address was given
+  (the index 1623 / 1101 ms) - a 157 MB .m4b of 41 868 s, from the Pi
+  5, at a kept place (the seek made when the index is here).
+- IT PLAYED UNBROKEN FOR NINE MINUTES (the chapter's 27 s to 566 s),
+  no "waiting", no "stalled", no ERROR.
+- A CHAPTER BY 33 / 34 (now both seen: `key` "PageUp" / "PageDown" -
+  which buttons: not said): the sound again 2.5 - 3.2 s after the key
+  (the chapter read 0.9 - 1.4 s, drawn 0.4 - 0.85 s, the seek 0.5 -
+  0.75 s).
+- THE ONE SESSION HELD: seeks at 594 - 602 s after the only proofs; no
+  "another session".
+- HIS REMOTE HAS NO PLAY / PAUSE (he, of it); A BLUETOOTH HEADSET'S
+  PLAY / PAUSE BUTTON DID NOTHING ("The BT headset has pause play but
+  nothing happens") - and no "key: N - first seen" came with it: the
+  TV gave the page no key for it. Zip 12 tries the engine's media
+  session (9i).
+- THE SCREEN SAVER: "comes on if you're just sitting in the menu or
+  other do-nothing activity" (he); over a playing page: not said yet.
+- A BOOK BEING COPIED ONTO THE Pi ZERO was tried at every list for ten
+  minutes (one read of its tail each - two of them 11 s from the busy
+  server; its other books' details 0.5 - 1.8 s each then, against 0.13
+  - 0.38 s in 9e). Zip 12: such a book waits until it has stopped
+  changing.
+- THE PAGE'S MENU: Text size is under Reading (he looked for it, then
+  "Found it") - the first row is now Play / Pause.
+
+### 9i. The reader 0.0.12: a headset's button - NOTHING SEEN ON THE TV YET
+
+A Bluetooth headset's Play / Pause reached the page as no key (9h).
+The other way an engine hands such a button to a page is its MEDIA
+SESSION (navigator.mediaSession's action handlers - in Chromium since
+73 as remembered, NOT READ ANEW; nothing of LG's says a TV app gets a
+headset's button by it). 0.0.12 asks it for play, pause and stop, and
+takes keys 415 / 19 / 413 / 179 should they come. TO PROBE, the log:
+- "page: the engine's media session is asked for play, pause, stop" or
+  "this engine has no media session" at the start;
+- at the headset's button: "page: pause asked for by the media session
+  ("pause")", or "... by key N", or NOTHING - then the TV keeps the
+  button to itself and only the menu's row pauses.

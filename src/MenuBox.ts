@@ -23,9 +23,8 @@ import {openLinkPanel} from './LinkPanel';
 import {log} from './Log';
 import {logGoesTo, sayEnd, sendLogTo} from './LogSend';
 import {openPad} from './PadBox';
-import {Book} from './Servers';
 import {load} from './Store';
-import {closeLayer, Item, Layer, make, openLayer} from './Ui';
+import {closeLayer, Item, KEY, Layer, make, openLayer} from './Ui';
 import {VERSION} from './Version';
 
 /** A row of a menu. */
@@ -40,6 +39,24 @@ interface Row {
   more?: boolean;
   /** What choosing it does (none = it is faint and cannot be chosen). */
   run?: () => void;
+  /**
+   * A row that holds a value (Text size): Left / Right on it step the
+   * value down / up, OK steps it up; the new value's words come back and
+   * show between "<" and ">". Such a row needs no `run`.
+   */
+  step?: (by: number) => string;
+}
+
+/** What the page's menu sets, the page's to do (Page.ts opens the menu with them). */
+export interface PageRows {
+  /** Whether the book plays now. */
+  playing: () => boolean;
+  /** Plays, or pauses. */
+  togglePlay: () => void;
+  /** The text size's words now ("32 pt"). */
+  textSize: () => string;
+  /** Steps the text size down (-1) or up (1); its words after. */
+  stepTextSize: (by: number) => string;
 }
 
 /**
@@ -56,15 +73,34 @@ function openRows(title: string, rows: Row[], first: string): Layer {
   const list = make('div', 'rows');
   const about = make('div', 'boxabout');
   const items: Item[][] = rows.map((row): Item[] => {
-    const el = make('div', 'row' + (row.run ? '' : ' dim'));
-    const value = (row.value || '') + (row.more ? '  >' : '');
+    const el = make('div', 'row' + (row.run || row.step ? '' : ' dim'));
+    const value = row.step ? '<  ' + (row.value || '') + '  >' : (row.value || '') + (row.more ? '  >' : '');
+    const valueEl = make('span', 'value', value);
     if (value) {
-      el.appendChild(make('span', 'value', value));
+      el.appendChild(valueEl);
     }
     el.appendChild(document.createTextNode(row.label));
     list.appendChild(el);
-    return [{key: row.label, el: el, run: row.run}];
+    // (a value's row: OK is a step up)
+    const step = row.step;
+    const run = step ? (): void => {
+      valueEl.textContent = '<  ' + step(1) + '  >';
+    } : row.run;
+    return [{key: row.label, el: el, run: run}];
   });
+  // Left / Right on a value's row step it
+  menu.onKey = (code: number): boolean => {
+    const at = menu.chosen();
+    const row = at ? rows.filter((r) => r.label === at.key)[0] : null;
+    if (!at || !row || !row.step || (code !== KEY.LEFT && code !== KEY.RIGHT)) {
+      return false;
+    }
+    const valueEl = at.el.querySelector('.value');
+    if (valueEl) {
+      valueEl.textContent = '<  ' + row.step(code === KEY.RIGHT ? 1 : -1) + '  >';
+    }
+    return true;
+  };
   // Shows the chosen row's line under the rows.
   const say = (): void => {
     const at = menu.chosen();
@@ -156,19 +192,84 @@ function openAbout(tv: string): void {
 }
 
 /**
+ * The rows every menu ends with: Settings, About, Exit.
+ * @param tv the TV's own words for itself, for About.
+ * @returns the rows.
+ */
+function commonRows(tv: string): Row[] {
+  return [
+    {label: 'Settings', more: true, run: openSettings},
+    {label: 'About', run: () => openAbout(tv)},
+    {
+      label: 'Exit', run: () => {
+        log('menu: Exit');
+        // the computer that takes the log is told first, then the reader ends
+        void sayEnd().then(() => window.close());
+      }
+    }
+  ];
+}
+
+/**
+ * Reading (reader-menu.md, "Submenu: Reading": Speed, Text size, Reading
+ * mode, Follow reading, Network while reading) - of them, what can do
+ * something yet: Text size.
+ * @param page what the rows set.
+ */
+function openReading(page: PageRows): void {
+  log('menu: Reading');
+  openRows('Reading', [
+    {label: 'Text size', value: page.textSize(), about: 'Left / Right: smaller / larger', step: page.stepTextSize}
+  ], '');
+}
+
+/**
+ * Opens the page's menu (reader-menu.md, "Page - in order"): of its rows
+ * - Play, Contents, Reading, Highlighting, Settings, About, Exit - those
+ * that can do something yet: Play (Pause while it plays - a TV's row: LG's
+ * remote has no key for it; the row chosen when the menu opens, so OK, OK
+ * is play / pause), Reading, Settings, About, Exit. Back closes it: the
+ * book again.
+ * @param title the open book's title (the menu's).
+ * @param tv the TV's own words for itself, for About.
+ * @param page what the rows set.
+ */
+export function openPageMenu(title: string, tv: string, page: PageRows): void {
+  const play = page.playing() ? 'Pause' : 'Play';
+  let menu: Layer | null = null;
+  const rows: Row[] = [
+    {
+      label: play, run: () => {
+        if (menu) {
+          closeLayer(menu);
+        }
+        log('menu: ' + play);
+        page.togglePlay();
+      }
+    },
+    {label: 'Reading', more: true, run: () => openReading(page)}
+  ];
+  log('menu: the page\'s, of "' + title + '"');
+  for (const row of commonRows(tv)) {
+    rows.push(row);
+  }
+  menu = openRows(title || 'Menu', rows, play);
+}
+
+/**
  * Opens the library's menu - its own rows (the Menu button), or a book's
  * (OK held on it): the book's title the menu's, Open book first when it
  * can be opened now, then the library's rows.
- * @param book the book the menu is for (null = the library's own menu).
+ * @param book the title of the book the menu is for (null = the library's own menu).
  * @param canOpen whether that book can be opened now.
  * @param open opens that book.
  * @param tv the TV's own words for itself, for About.
  */
-export function openMenu(book: Book | null, canOpen: boolean, open: () => void, tv: string): void {
+export function openMenu(book: string | null, canOpen: boolean, open: () => void, tv: string): void {
   const rows: Row[] = [];
   let menu: Layer | null = null;
-  log('menu: ' + (book ? 'of "' + book.title + '"' + (canOpen ? '' : ' (unavailable)') : 'the library\'s'));
-  if (book && canOpen) {
+  log('menu: ' + (book !== null ? 'of "' + book + '"' + (canOpen ? '' : ' (unavailable)') : 'the library\'s'));
+  if (book !== null && canOpen) {
     rows.push({
       label: 'Open book', run: () => {
         if (menu) {
@@ -179,15 +280,9 @@ export function openMenu(book: Book | null, canOpen: boolean, open: () => void, 
     });
   }
   rows.push({label: 'Select library', value: 'Private', more: true, run: openSelectLibrary});
-  rows.push({label: 'Settings', more: true, run: openSettings});
-  rows.push({label: 'About', run: () => openAbout(tv)});
-  rows.push({
-    label: 'Exit', run: () => {
-      log('menu: Exit');
-      // the computer that takes the log is told first, then the reader ends
-      void sayEnd().then(() => window.close());
-    }
-  });
-  menu = openRows(book ? book.title + (canOpen ? '' : ' - unavailable') : 'Menu', rows,
-    book && canOpen ? 'Open book' : 'Select library');
+  for (const row of commonRows(tv)) {
+    rows.push(row);
+  }
+  menu = openRows(book !== null ? book + (canOpen ? '' : ' - unavailable') : 'Menu', rows,
+    book !== null && canOpen ? 'Open book' : 'Select library');
 }
