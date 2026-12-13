@@ -912,6 +912,9 @@ var Probe = (function () {
       Store.set('readerPlaces', '');
       Store.set('readerOpened', '');
       Store.set('readerTextSize', '');
+      Store.set('readerHighlight', '');
+      Store.set('readerBedMarks', '');
+      Store.set('readerAwakeTest', '');
       try {
         window.indexedDB.deleteDatabase('reader');
       } catch (e) {

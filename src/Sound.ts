@@ -59,8 +59,10 @@ const NONE: SoundState = {
 
 /** The book's sound. */
 export class Sound {
-  /** The one element (made at the first use, kept for the reader's life). */
-  private audio: HTMLAudioElement | null = null;
+  /** The one element (made at the first use, kept until the other kind is asked for). */
+  private audio: HTMLMediaElement | null = null;
+  /** The kind of element: false an <audio>, true a <video> the size of the screen behind the page (Awake.ts's test). */
+  private video = false;
   /** The address given to it ('' when none). */
   private address = '';
   /** A time to go to once the file has its metadata (-1 = none). */
@@ -122,28 +124,43 @@ export class Sound {
    * The element, made at its first use with its listeners.
    * @returns it.
    */
-  private element(): HTMLAudioElement {
+  private element(): HTMLMediaElement {
     if (this.audio) {
       return this.audio;
     }
-    const audio = document.createElement('audio');
+    const audio: HTMLMediaElement = document.createElement(this.video ? 'video' : 'audio');
     this.audio = audio;
     audio.preload = 'auto';
-    document.body.appendChild(audio);
+    if (this.video) {
+      // the size of the screen, under everything (the page is drawn over it)
+      audio.className = 'soundvideo';
+      document.body.insertBefore(audio, document.body.firstChild);
+    } else {
+      document.body.appendChild(audio);
+    }
+    log('sound: the player is a <' + (this.video ? 'video' : 'audio') + '> element');
+    // Listens to this element - for as long as it is the one in use (an element let go says things too).
+    const on = (name: string, heard: () => void): void => {
+      audio.addEventListener(name, () => {
+        if (this.audio === audio) {
+          heard();
+        }
+      });
+    };
     // Two decimals of a time.
     const at = (): string => (Number(audio.currentTime) || 0).toFixed(2);
-    audio.addEventListener('loadedmetadata', () => {
+    on('loadedmetadata', () => {
       log('sound: its index is here after ' + (Date.now() - this.began) + ' ms - ' +
         (Number(audio.duration) || 0).toFixed(0) + ' s of sound');
       this.seekNow();
     });
     for (const name of ['loadedmetadata', 'playing', 'pause', 'seeked', 'ended', 'timeupdate']) {
-      audio.addEventListener(name, () => this.update());
+      on(name, () => this.update());
     }
-    audio.addEventListener('seeking', () => {
+    on('seeking', () => {
       this.moving = false;
     });
-    audio.addEventListener('playing', () => {
+    on('playing', () => {
       if (!this.saidFirst) {
         this.saidFirst = true;
         log('sound: the first sound ' + (Date.now() - this.began) + ' ms after its address was given, at ' + at() + ' s');
@@ -152,18 +169,18 @@ export class Sound {
       }
       this.watch(true);
     });
-    audio.addEventListener('pause', () => {
+    on('pause', () => {
       log('sound: the player paused at ' + at() + ' s');
       this.watch(false);
     });
     for (const name of ['ended', 'waiting', 'stalled']) {
-      audio.addEventListener(name, () => {
+      on(name, () => {
         if (this.address) {
           log('sound: ' + name + ' at ' + at() + ' s');
         }
       });
     }
-    audio.addEventListener('error', () => {
+    on('error', () => {
       // (an element whose address was taken away says "error" too: not one)
       if (!this.address) {
         return;
@@ -349,6 +366,33 @@ export class Sound {
     audio.src = url;
     audio.load();
     this.setRate(rate);
+  }
+
+  /**
+   * The kind of element the sound is played by, from the next address on:
+   * the one there is let go when it is the other kind (ONE media element
+   * at any time). Asked for while nothing is loaded.
+   * @param video true = a <video> the size of the screen, false = an <audio>.
+   */
+  useVideo(video: boolean): void {
+    if (video === this.video) {
+      return;
+    }
+    this.video = video;
+    const old = this.audio;
+    if (old) {
+      this.audio = null;
+      try {
+        old.pause();
+        old.removeAttribute('src');
+        old.load();
+      } catch (e) {
+        // (it is let go whatever it says)
+      }
+      if (old.parentNode) {
+        old.parentNode.removeChild(old);
+      }
+    }
   }
 
   /** Pauses. */

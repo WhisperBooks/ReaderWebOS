@@ -30,9 +30,15 @@ the covers are kept there between starts). A BOOK OPENS ON ITS PAGE
 (zip 09, run on the TV), at the place it was left - its text, stepped
 through by paragraph and by sentence; the text's size is set in the
 page's menu (zip 10). SINCE ZIP 11 (not run on a TV yet) THE BOOK IS
-READ ALOUD, the word being spoken lit. Still to come: the book's
-contents and the other rows of its menu, the Public library
-(`CLAUDE.md`, "Next"). THERE IS NO READING SPEED: this TV plays any
+READ ALOUD, the word being spoken lit (run on the TV: it plays, and a
+Bluetooth headset's Play / Pause works; it read for eight hours
+unbroken). The page's menu has the book's Contents and what is lit
+(zip 13). SINCE ZIP 14 (not run on a TV yet): BEDTIME - every button
+only marks the place, for whoever falls asleep listening - and Recall.
+Still to come: the Public library (`CLAUDE.md`, "Next"). THE TV'S
+SCREEN SAVER comes over a page after 30 minutes without a key (the
+sound goes on; any key brings the page back): LG gives an app no way
+to stop it - Settings has a test of two tries. THERE IS NO READING SPEED: this TV plays any
 speed but its own without sound.
 
 **The probe (zips 01 - 03)** is still in the package, behind the
@@ -215,17 +221,38 @@ and `notes/reader-menu.md`).
   shows while the first sound is on its way (a long book's can take
   some seconds). **OK** opens the page's menu with **Pause** (or
   **Play**) chosen - so OK, OK pauses or plays: LG's remote has no Play
-  key. (A remote, keyboard or headset that does send Play / Pause is
-  taken too - whether the TV hands a Bluetooth headset's button to the
-  reader is not known yet.) **Up / Down**: the paragraph before / after (held: it goes on;
+  key. A BLUETOOTH HEADSET'S PLAY / PAUSE BUTTON WORKS (a remote or
+  keyboard that sends Play / Pause is taken too). **Up / Down**: the paragraph before / after (held: it goes on;
   past a chapter's top or foot, into the chapter before / after).
   **Left / Right**: the sentence before / after - Left first goes to
   the start of the sentence being read. Playing, the reading goes on
   from there; paused, the place moves, its paragraph marked by a bar at
   the left, and Play starts from it. **Back**: the library, the book's
   cover still chosen. A key that sends 33 / 34: the chapter before /
-  after. The menu's other rows: **Reading > Text size** (Left / Right
-  on its row: smaller / larger, 8 to 68; kept), Settings, About, Exit.
+  after. THE MENU'S OTHER ROWS: **Contents** - the book's chapters,
+  the one being read chosen; OK on one goes there (a long list scrolls
+  with the choice). **Reading > Text size** (Left / Right on its row:
+  smaller / larger, 8 to 68; kept). **Highlighting** - what is lit as
+  the book is read: *Highlight* Word, Phrase, Sentence or Off (nothing
+  lit; the page still follows); *Highlight type* All or Trailing (only
+  up to the word being read); *Highlight word* On or Off (the word in
+  its own colour) - Left / Right on a row change it, the page behind
+  shows it at once, kept. **Settings > Controls** says what each key
+  does. Then About, Exit.
+- **Bedtime** (the page's menu: **Reading > Reading mode > Bedtime**) -
+  for listening in bed. The book plays as normal and EVERY BUTTON ONLY
+  MARKS THE PLACE: an arrow, Back, a short OK, a headset's Play /
+  Pause - nothing pauses, nothing moves, so a press half asleep does no
+  harm, and the last press says where you still were. The top left
+  shows "Bedtime" and when the place was last marked. Presses within 2
+  minutes move the same bookmark; later ones make a new one; the newest
+  20 of the book are kept. **OK HELD** opens the menu - Reading mode,
+  About, Exit - and only choosing another mode there (Normal) leaves
+  Bedtime. **Recall**, in the same list, shows the bookmarks, the
+  newest first, each with its time and chapter: OK on one goes there
+  and plays. Choosing Bedtime again starts its bookmarks anew. The mode
+  is never kept: a book opened is Normal. (Learning, the third mode of
+  the other readers, is not in this one yet.)
   The pointer's wheel moves the text by hand while paused; a click does
   nothing. At the top right the chapter's name; at the foot the title
   and authors, how far through the book, the time. THE PLACE IS KEPT as
@@ -351,7 +378,7 @@ list: its path there, size and date, its title, authors and identifier,
 where its cover is, and a small copy of that cover (forgotten when the
 BookManager no longer lists the book or is no longer paired); and of
 each book opened: where it was left and when it was last opened; and
-the text size. It calls only the BookManagers on
+the text size, what is lit, and Bedtime's bookmarks. It calls only the BookManagers on
 your network (and, looking for them, every address of the TV's own
 network on port 47821), the Public library when the probe's row is
 chosen, and the computer you typed for the log - which it asks once at

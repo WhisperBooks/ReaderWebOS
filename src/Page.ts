@@ -13,7 +13,8 @@
 //                  past a chapter's top or foot, the chapter before / after
 //   Left / Right   the sentence before / the next one
 //   OK             the page's menu - Play / Pause its first row, chosen
-//                  (LG's remote has no Play key): OK, OK plays or pauses
+//                  (LG's remote has no Play key): OK, OK plays or pauses;
+//                  then Contents, Reading, Highlighting, Settings ...
 //   Back           the library the book was opened from
 //   33 / 34        the chapter before / after (a keyboard's Page Up / Down)
 //   Play, Pause, Stop, Play/Pause (415, 19, 413, 179) - should a remote,
@@ -22,13 +23,30 @@
 //                  the page nothing - 0.0.11). The engine's MEDIA SESSION
 //                  is asked for play and pause too: the other way such a
 //                  button may come (NOT KNOWN to work on a TV).
+//
+// READING MODE (the menu's Reading > Reading mode; Epubunum's notes/
+// ui-design-3.md 6b; never kept - a book opened is Normal). BEDTIME: the
+// book plays as normal and EVERY BUTTON IS ONLY A "STILL AWAKE" MARK
+// (Bedtime.ts) - an arrow, Back, a short OK, the pointer's click, a
+// headset's Play / Pause: nothing pauses, nothing moves. OK HELD 0.7 s is
+// the menu - Reading mode, About, Exit - and no mark; only a change of
+// the mode there leaves Bedtime. Bedtime chosen starts the book when it
+// is paused. RECALL lists the marks; one chosen is gone to and played.
+// The top left says "Bedtime" and when the place was last marked - the
+// only sign a press was taken (the page is not darkened: the owner).
+//
 // The pointer: a click does nothing on a page; its wheel moves the text by
 // hand while the book is paused, until the next step.
 //
 // THE SOUND (Sound.ts, Book.ts): a book plays by itself when it is opened,
 // from its place (ui-design-2 3a). While it plays the word being spoken
 // is lit, the text moves AT ONCE to keep its line (no glide - 3c), the
-// cursor's bar is off. "Starting the sound" shows while the player has
+// cursor's bar is off. WHAT IS LIT is the menu's Highlighting (reader-
+// menu.md): Highlight - Word (the word alone), Phrase (the words between
+// two commas, semicolons, colons or dashes), Sentence, or Off (nothing;
+// the page still follows the reading); Highlight type - All, or Trailing
+// (only up to the word); Highlight word - the word in its own colour or
+// not. Kept. "Starting the sound" shows while the player has
 // been asked and no sound has come (a long book's first sound took the TV
 // up to 11 s - notes/webOS.md 9b). The reader left for another app (the
 // page hidden) pauses, and stays paused. A sound the player cannot play
@@ -40,6 +58,8 @@
 // ...", "Reading ...") shows in a box once it has lasted 0.4 s
 // (ui-design-1, "Opening shows what it is doing" - ReaderVega's way).
 
+import {awakeTest, onAwakeTest} from './Awake';
+import {beginBedtime, marksOf, press} from './Bedtime';
 import {Book, BookState} from './Book';
 import {readAt} from './Books';
 import {openBox} from './Box';
@@ -49,7 +69,7 @@ import {openPageMenu} from './MenuBox';
 import {Book as Copy, onServersChanged, shownName, sliceOf} from './Servers';
 import {Entry} from './Shelf';
 import {Sound} from './Sound';
-import {closeLayer, KEY, Layer, make, openLayer} from './Ui';
+import {closeLayer, closeOver, KEY, Layer, make, onTop, openLayer} from './Ui';
 
 /** Where the lit word's line is kept on the screen: this far down the text's window. */
 const READ_LINE = 0.35;
@@ -67,6 +87,12 @@ const TEXT_PX = [8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 36, 40, 44, 
 const KEY_TEXT_SIZE = 'readerTextSize';
 /** A new text size is drawn once Left / Right have rested this long, ms (every word is laid out again). */
 const SIZE_WAIT_MS = 350;
+/** The name the highlighting is kept under (a JSON object). */
+const KEY_HIGHLIGHT = 'readerHighlight';
+/** Highlight's values, in the menu's order. */
+const HIGHLIGHTS = ['Word', 'Phrase', 'Sentence', 'Off'];
+/** A word that ends a phrase: a comma, semicolon, colon or dash at its end (a closing quote or bracket may follow). */
+const PHRASE_END = /[,;:\u2013\u2014][)\]"'\u2019\u201d]*\s*$/;
 
 /** The sound. */
 const sound = new Sound();
@@ -78,6 +104,20 @@ let copy: Copy | null = null;
 let session = '';
 /** What the box over the page says now ('' = no box). */
 let waitWords = '';
+/** Bedtime is on (never kept: a book opened is Normal). */
+let bedtime = false;
+/** OK is down in Bedtime: where the reading was when it came down (null = it is not, or its hold was the menu). */
+let okDown: {chapter: number; id: string; clip: number} | null = null;
+/** The timer that makes OK down a hold (0 = none). */
+let okTimer = 0;
+/** OK held this long in Bedtime is the menu, ms (the Delphi reader's 700). */
+const OK_HELD_MS = 700;
+/** The reading mode and the last mark, top left. */
+let modeEl: HTMLElement;
+/** The screen saver test's frame (Awake.ts: Colour). */
+let frameEl: HTMLElement;
+/** The frame's colour, a hue in degrees. */
+let hue = 0;
 /** The page's layer. */
 const layer = new Layer('page');
 /** Whether the page is open. */
@@ -130,6 +170,66 @@ let waitTimer = 0;
 let textPx = PARA_PX;
 /** The timer of a new text size's drawing (0 = none). */
 let sizeTimer = 0;
+/** What is lit: Highlight (one of HIGHLIGHTS), Highlight type (true = Trailing), Highlight word (true = On). */
+const high = {mode: 'Sentence', trailing: false, word: true};
+
+/**
+ * Keeps the highlighting and shows the page by it.
+ */
+function highChanged(): void {
+  try {
+    window.localStorage.setItem(KEY_HIGHLIGHT, JSON.stringify(high));
+  } catch (e) {
+    // (not kept: this run only)
+  }
+  log('page: highlight ' + high.mode + ', ' + (high.trailing ? 'Trailing' : 'All') + ', the word ' +
+    (high.word ? 'On' : 'Off'));
+  show(book.current);
+}
+
+/**
+ * Steps Highlight (it stops at its ends).
+ * @param by -1 or 1.
+ * @returns its value now.
+ */
+function stepHighlight(by: number): string {
+  const at = Math.max(0, Math.min(HIGHLIGHTS.indexOf(high.mode) + by, HIGHLIGHTS.length - 1));
+  if (HIGHLIGHTS[at] !== high.mode) {
+    high.mode = HIGHLIGHTS[at];
+    highChanged();
+  }
+  return high.mode;
+}
+
+/**
+ * The words shaded: the sentence's, cut to what Highlight and Highlight
+ * type ask for.
+ * @param sentence the sentence's words, in order.
+ * @returns the words to shade.
+ */
+function shaded(sentence: HTMLElement[]): HTMLElement[] {
+  if (high.mode === 'Word' || high.mode === 'Off' || !sentence.length) {
+    return [];
+  }
+  const lit = litParts.length ? litParts[0].parentElement : null;
+  const at = lit ? sentence.indexOf(lit as HTMLElement) : -1;
+  let from = 0;
+  let to = sentence.length - 1;
+  if (high.mode === 'Phrase' && at >= 0) {
+    from = at;
+    while (from > 0 && !PHRASE_END.test(sentence[from - 1].textContent || '')) {
+      from--;
+    }
+    to = at;
+    while (to < sentence.length - 1 && !PHRASE_END.test(sentence[to].textContent || '')) {
+      to++;
+    }
+  }
+  if (high.trailing && at >= 0) {
+    to = Math.min(to, at);
+  }
+  return sentence.slice(from, to + 1);
+}
 
 /**
  * Steps the text size (the page's menu's Reading > Text size): kept at
@@ -325,6 +425,7 @@ function show(s: BookState): void {
   problemEl.style.display = s.problem ? 'block' : 'none';
   viewEl.style.display = s.problem ? 'none' : 'block';
   wait();
+  awake();
   // while it plays the text moves at once; paused, it glides
   if (textEl.classList.contains('playing') !== s.playing) {
     textEl.classList.toggle('playing', s.playing);
@@ -339,14 +440,22 @@ function show(s: BookState): void {
     parts.forEach((el) => el.classList.add('lit'));
     litParts = parts;
   }
-  const words: HTMLElement[] = [];
+  // (the word in its own colour: always with Word, never with Off, else as Highlight word says)
+  const colour = high.mode === 'Word' || (high.mode !== 'Off' && high.word);
+  if (textEl.classList.contains('nolit') === colour) {
+    textEl.classList.toggle('nolit', !colour);
+  }
+  const sentence: HTMLElement[] = [];
   if (s.litUnit) {
     for (const id of s.litUnit.split(' ')) {
       for (const el of wordsOf['$' + id] || []) {
-        words.push(el);
+        if (sentence[sentence.length - 1] !== el) {
+          sentence.push(el);
+        }
       }
     }
   }
+  const words = shaded(sentence);
   if (words.length !== unitWords.length || words[0] !== unitWords[0] ||
       words[words.length - 1] !== unitWords[unitWords.length - 1]) {
     unitWords.forEach((el) => el.classList.remove('unit'));
@@ -367,6 +476,148 @@ function show(s: BookState): void {
 }
 
 /**
+ * Two digits of a number.
+ * @param n the number.
+ * @returns it, with a 0 before a single digit.
+ */
+function two(n: number): string {
+  return (n < 10 ? '0' : '') + n;
+}
+
+/**
+ * A time as a bookmark shows it: HH:MM:SS, with its day before it when it
+ * is not today.
+ * @param at ms since 1970.
+ * @returns the words.
+ */
+function whenWords(at: number): string {
+  const d = new Date(at);
+  const today = new Date();
+  const time = two(d.getHours()) + ':' + two(d.getMinutes()) + ':' + two(d.getSeconds());
+  if (d.getFullYear() === today.getFullYear() && d.getMonth() === today.getMonth() && d.getDate() === today.getDate()) {
+    return time;
+  }
+  return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()] + ' ' + d.getDate() + ' ' +
+    ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()] + ', ' + time;
+}
+
+/**
+ * The top left: nothing in Normal; in Bedtime "Bedtime" and when the
+ * place was last marked.
+ */
+function showMode(): void {
+  const last = bedtime ? marksOf(book.identityNow)[0] : null;
+  modeEl.textContent = !bedtime ? '' : 'Bedtime' + (last ? ' - marked ' + whenWords(last.at) : '');
+}
+
+/**
+ * A button pressed in Bedtime: the place marked (Bedtime.ts), nothing else.
+ * @param by what was pressed, for the log.
+ * @param place where the reading was at the press (not given: where it is now).
+ */
+function mark(by: string, place?: {chapter: number; id: string; clip: number}): void {
+  const s = book.current;
+  const at = place || book.placeNow();
+  if (!isOpen || s.busy || s.problem || !book.identityNow) {
+    return;
+  }
+  press(book.identityNow, {chapter: at.chapter, id: at.id, at: Date.now(), where: s.chapterTitle}, by, at.clip);
+  showMode();
+}
+
+/**
+ * Sets the reading mode (the menu's): every menu over the page closes.
+ * Bedtime: its bookmarks begin anew, and the book plays.
+ * @param mode 'Normal' or 'Bedtime'.
+ */
+function setMode(mode: string): void {
+  closeOver(layer);
+  window.clearTimeout(okTimer);
+  okTimer = 0;
+  okDown = null;
+  if ((mode === 'Bedtime') === bedtime) {
+    return;
+  }
+  bedtime = mode === 'Bedtime';
+  log('page: reading mode ' + mode + (bedtime ? ' - every button only marks the place; OK held is the menu' : ''));
+  if (bedtime) {
+    beginBedtime(book.identityNow);
+    if (!book.current.playing && !book.current.busy) {
+      book.togglePlay();
+    }
+  }
+  showMode();
+}
+
+/**
+ * Recall: a bookmark gone to and played (Bedtime, when it is on, stays on).
+ * @param index which, the newest 0.
+ */
+function recall(index: number): void {
+  const found = marksOf(book.identityNow)[index];
+  closeOver(layer);
+  if (!found) {
+    return;
+  }
+  void book.goTo({title: 'the bookmark of ' + whenWords(found.at), level: 0, chapter: found.chapter,
+    fragment: found.id}).then(() => {
+    if (isOpen && !book.current.playing && !book.current.busy) {
+      book.togglePlay();
+    }
+  });
+}
+
+/**
+ * Opens the page's menu (in Bedtime: its three rows).
+ */
+function menu(): void {
+  openPageMenu(book.current.title, tvWords, {
+    mode: () => bedtime ? 'Bedtime' : 'Normal',
+    setMode: setMode,
+    marks: () => marksOf(book.identityNow).map((m) => ({when: whenWords(m.at), where: m.where})),
+    recall: recall,
+    playing: () => book.current.playing,
+    togglePlay: () => book.togglePlay(),
+    contents: () => book.current.contents,
+    entryNow: () => book.entryNow(),
+    goTo: (index: number) => {
+      const item = book.current.contents[index];
+      if (item) {
+        void book.goTo(item);
+      }
+    },
+    textSize: () => textPx + ' pt',
+    stepTextSize: stepTextSize,
+    highlight: () => high.mode,
+    stepHighlight: stepHighlight,
+    highlightType: () => high.trailing ? 'Trailing' : 'All',
+    stepHighlightType: (by: number) => {
+      if (high.trailing !== by > 0) {
+        high.trailing = by > 0;
+        highChanged();
+      }
+      return high.trailing ? 'Trailing' : 'All';
+    },
+    highlightWord: () => high.word ? 'On' : 'Off',
+    stepHighlightWord: (by: number) => {
+      if (high.word !== by > 0) {
+        high.word = by > 0;
+        highChanged();
+      }
+      return high.word ? 'On' : 'Off';
+    }
+  });
+}
+
+/**
+ * The screen saver test (Awake.ts): Colour - the frame shows while a book
+ * plays; Video - the sound's element is a <video> from the next book on.
+ */
+function awake(): void {
+  frameEl.style.display = awakeTest() === 'Colour' && isOpen && book.current.playing ? 'block' : 'none';
+}
+
+/**
  * Play or pause asked for from outside the menu: a key of a remote, a
  * keyboard or a headset, or the engine's media session. Said in the log
  * (which way it came is a finding), done when it is not so already.
@@ -374,6 +625,11 @@ function show(s: BookState): void {
  * @param by how it came.
  */
 function asked(what: 'play' | 'pause', by: string): void {
+  if (isOpen && bedtime) {
+    // in Bedtime a headset's button is a mark like any other: nothing pauses
+    mark('a headset\'s or a remote\'s ' + what + ' (' + by + ')');
+    return;
+  }
   log('page: ' + what + ' asked for by ' + by + (isOpen ? '' : ' - no book is open'));
   if (isOpen && !book.current.busy && book.current.playing !== (what === 'play')) {
     book.togglePlay();
@@ -418,7 +674,13 @@ function close(): void {
   log('page: closed - "' + s.title + '" at ' + Math.floor(s.progress * 100) + '%');
   isOpen = false;
   copy = null;
+  bedtime = false;
+  window.clearTimeout(okTimer);
+  okTimer = 0;
+  okDown = null;
+  showMode();
   wait();
+  awake();
   void book.close();
   closeLayer(layer);
   drawn = null;
@@ -448,6 +710,13 @@ export function openBook(entry: Entry, closed: () => void): void {
   copy = from;
   session = from.server.session;
   isOpen = true;
+  bedtime = false;
+  showMode();
+  // the screen saver test's Video: the sound's element is of that kind from this book on
+  sound.useVideo(awakeTest() === 'Video');
+  if (awakeTest() !== 'Off') {
+    log('page: the screen saver test is ' + awakeTest());
+  }
   whenClosed = closed;
   whereEl.textContent = '';
   footLeft.textContent = entry.title + (entry.author ? ' - ' + entry.author : '');
@@ -477,6 +746,9 @@ export function startPage(tv: string): void {
   footMiddle = make('div', 'footmiddle');
   footRight = make('div', 'footright');
   fillEl = make('div', 'pagefill');
+  modeEl = make('div', 'pagemode');
+  frameEl = make('div', 'awakeframe');
+  top.appendChild(modeEl);
   top.appendChild(whereEl);
   viewEl.appendChild(textEl);
   track.appendChild(fillEl);
@@ -489,8 +761,28 @@ export function startPage(tv: string): void {
   layer.root.appendChild(track);
   layer.root.appendChild(foot);
   layer.root.appendChild(waitEl);
+  layer.root.appendChild(frameEl);
   layer.onBack = close;
   layer.onKey = (code: number, e: KeyboardEvent): boolean => {
+    if (bedtime) {
+      // EVERY KEY IS ONLY A MARK - Back too; OK waits for its coming up (held: the menu, no mark); a Play /
+      // Pause key is the listener's below (one mark, not two)
+      if (code === KEY.OK) {
+        if (!e.repeat && !okTimer) {
+          okDown = book.placeNow();
+          okTimer = window.setTimeout(() => {
+            okTimer = 0;
+            okDown = null;
+            log('page: OK held ' + OK_HELD_MS + ' ms in Bedtime - the menu, no bookmark');
+            menu();
+          }, OK_HELD_MS);
+        }
+      } else if (!e.repeat && code !== KEY.PLAY && code !== KEY.PAUSE && code !== KEY.STOP &&
+          code !== KEY.PLAY_PAUSE) {
+        mark('key ' + code);
+      }
+      return true;
+    }
     switch (code) {
       case KEY.UP:
         book.move(-1);
@@ -513,12 +805,7 @@ export function startPage(tv: string): void {
       case KEY.OK:
         // (a held OK is one press)
         if (!e.repeat) {
-          openPageMenu(book.current.title, tvWords, {
-            playing: () => book.current.playing,
-            togglePlay: () => book.togglePlay(),
-            textSize: () => textPx + ' pt',
-            stepTextSize: stepTextSize
-          });
+          menu();
         }
         return true;
       default:
@@ -550,6 +837,24 @@ export function startPage(tv: string): void {
     // (no storage: the page's own size)
   }
   textEl.style.fontSize = textPx + 'px';
+  // the highlighting kept (what is not one of its values is left as the page's own)
+  try {
+    const kept: unknown = JSON.parse(window.localStorage.getItem(KEY_HIGHLIGHT) || '{}');
+    if (kept && typeof kept === 'object') {
+      const k = kept as {mode?: unknown; trailing?: unknown; word?: unknown};
+      if (typeof k.mode === 'string' && HIGHLIGHTS.indexOf(k.mode) >= 0) {
+        high.mode = k.mode;
+      }
+      if (typeof k.trailing === 'boolean') {
+        high.trailing = k.trailing;
+      }
+      if (typeof k.word === 'boolean') {
+        high.word = k.word;
+      }
+    }
+  } catch (e) {
+    // (no storage, or not JSON: the page's own)
+  }
   book.loadOpened();
   book.listen(show);
   // the sound's own changes: only the box follows them here (the book follows the rest)
@@ -576,6 +881,31 @@ export function startPage(tv: string): void {
     }
   });
   takeMediaSession();
+  // OK come up in Bedtime before its hold: a mark, at the place it came down
+  document.addEventListener('keyup', (e: KeyboardEvent) => {
+    if (e.keyCode === KEY.OK && okTimer) {
+      window.clearTimeout(okTimer);
+      okTimer = 0;
+      if (bedtime && okDown && onTop(layer)) {
+        mark('OK', okDown);
+      }
+      okDown = null;
+    }
+  });
+  // the pointer's click on a page in Bedtime: a mark
+  layer.root.addEventListener('click', () => {
+    if (bedtime) {
+      mark('the pointer\'s click');
+    }
+  });
+  // the screen saver test: its frame's colour moves a little every second while it shows
+  onAwakeTest(awake);
+  setInterval(() => {
+    if (frameEl.style.display === 'block') {
+      hue = (hue + 1) % 360;
+      frameEl.style.borderColor = 'hsl(' + hue + ', 60%, 30%)';
+    }
+  }, 1000);
   // a Play / Pause key, whatever is on top of the page (its menu too)
   document.addEventListener('keydown', (e: KeyboardEvent) => {
     const code = e.keyCode;

@@ -83,7 +83,10 @@ never written a webapp for it").
   server that has proved is NOT asked to prove again while it answers
   (each proof is a new session, the server keeps a caller's newest
   four, and a playing book's /slice address holds one) - src/Servers.ts's
-  check. A /slice ADDRESS IS NEVER LOGGED (it holds a proof). Every screen works by the
+  check. A /slice ADDRESS IS NEVER LOGGED (it holds a proof).
+- A KEY'S DOING CHANGED IN Library.ts OR Page.ts IS CHANGED IN
+  MenuBox.ts's openControls (Settings > Controls) AND IN THE README IN
+  THE SAME ZIP. Every screen works by the
   5-way keys AND by the pointer; a held key is one press where a press
   acts (OK, Back). The choice stands where the next press is wanted
   (the first book once there are books; OK once a code's six digits
@@ -111,7 +114,7 @@ never written a webapp for it").
 - No absolute paths, user names, machine names or addresses of the
   owner's network in tracked files.
 
-## What the workspace can do (and did for zips 01 - 05, 07 - 11)
+## What the workspace can do (and did for zips 01 - 05, 07 - 14)
 
 - `npm run check` (tools/check.js): the compiler, the build, the built
   script as ES2018, the probe's seven as ES5 (acorn), nothing newer
@@ -169,7 +172,24 @@ never written a webapp for it").
   s (the true time kept aside to judge the lit word by); a player's
   error: an "error" event dispatched on the element. NOT THERE: a
   sound too large for Chrome to have whole (a server killed under a
-  2 MB sound is not heard: it plays on from memory).
+  2 MB sound is not heard: it plays on from memory). ZIPS 12 - 14'S: a
+  file GROWING on the server (written longer every 6 s by the test)
+  for a book being copied; a contents list of 41 entries (a book of 40
+  two-paragraph chapters); A MEDIA KEY or a held OK: keydown events
+  dispatched on `document` with the keyCode (19, 415, 179; 13 with
+  `repeat: true` every 80 ms, then a keyup); TWO MINUTES LATER without
+  waiting: an init script that wraps Date.now with an offset the test
+  moves on (Bedtime's 2 minutes; the log's stamps move with it); what
+  the test reads back: `.pagemode`, `.lit`, `.w.unit`, the element
+  `audio,video` (its `paused`, `currentTime`), localStorage's
+  "readerBedMarks".
+- THE TEST SCRIPTS ARE A SESSION'S OWN (never in the repository, gone
+  with the session): a small Python driver over Playwright (start
+  Chrome with a kept profile so pairings, details and covers stay; the
+  page's `Reader.log()` read back; keys pressed; screenshots LOOKED AT
+  - a wrong class name and a row out of its window were both found by
+  the eye, not by a number), the books' maker, one script a question.
+  A new session writes them again from this section; half an hour.
 - PACKAGING: `npm i @webos-tools/cli`, then `npm run pack` with its
   .bin on the PATH.
 - A stand-in Creator (a few lines of Python answering /info with
@@ -191,42 +211,92 @@ never written a webapp for it").
 - NOT there: a TV, its engine, its player (CHROME PLAYS EVERY SPEED
   WITH SOUND - the TV does not), its remote, its Luna bus, Chromium 68.
 
-## Where it stands (2026-12-13 03:55, zip 12 delivered - NOT RUN ON THE TV YET)
+## Where it stands (2026-12-13 17:30, zip 15 - A HANDOVER)
 
-ZIP 11 RAN ON THE TV AND IS HEARD (his log of 03:15 and his words;
-notes/webOS.md 9h): the book plays, "the sync seems good - possibly
-not as good as others (but it is a new book I'm less used to)", nine
-minutes unbroken, the one session held. He is LISTENING TO A BOOK
-through Bluetooth headphones, lying down - "the best way to test
-properly": what he says after is the finding (the sync over time, the
-screen saver over a playing page). WHAT WAS WRONG, 03:39: "The BT
-headset has pause play but nothing happens" - ZIP 12 IS A TRY AT THAT
-(the engine's media session, and media keys) and the mend of what his
-log showed (a book being copied was tried at every list). He did not
-say "next": the page's menu's other rows are still Next 2.
-WHAT THE APP IS NOW: the library a grid of covers (Library.ts,
-Covers.ts, Shelf.ts, Books.ts); OK on a cover opens the book (Page.ts
-over Book.ts - ReaderVega's Book nearly whole - and Sound.ts, the one
-<audio> element): IT PLAYS BY ITSELF from its place, the word spoken
-lit; Up / Down a paragraph, Left / Right a sentence, OK the page's
-menu (Play / Pause chosen first; Reading > Text size; Settings, About,
-Exit), Back the library; the place kept by the book's identity.
+THE READER READS BOOKS ALOUD ON THE TV. In one day (zips 07 - 14) it
+went from a list of file names to: a grid of covers, a book opened on
+its page at its kept place, read aloud with the word lit, its menu
+(Contents, Text size, Highlighting, Reading mode), Bedtime with Recall.
+EVERYTHING UP TO ZIP 13 HAS RUN ON HIS TV and what it said is in
+notes/webOS.md 9e - 9j; ZIP 14 IS DELIVERED AND NOT RUN (9k). He asked
+for this handover at 17:05, right after zip 14 - he said nothing of 14.
 
-UP TO ZIP 06 EVERYTHING HAD RUN ON THE TV (zip 04
-22:38 - 23:15, zip 05 23:31 - 23:36; notes/webOS.md 9c, 9d): the bundle
+WHAT THE APP IS, by its files (src/, one bundle by `npm run build`):
+- main.ts - the start. Servers.ts - the BookManagers kept, found, each
+  proved ONCE and then asked whether it is there (one session a
+  server), its books every 20 s. Link.ts, Sha256.ts, Http.ts - link 2.
+  Store.ts, Tv.ts, Log.ts, LogSend.ts.
+- Books.ts - each listed book's package read once by /book calls and
+  kept (localStorage "readerBooks"); a book not whole waits. Shelf.ts -
+  one entry a book across servers. Covers.ts - each cover read, made
+  small, kept (IndexedDB). Epub.ts, Zip.ts, Inflate.ts, Xml.ts,
+  Slice.ts - ReaderVega's, an EPUB read by ranges.
+- Library.ts - the grid, the title line, the first loading's box.
+  LinkPanel.ts, PadBox.ts, Box.ts - pairing. Ui.ts - layers, keys, the
+  pointer. MenuBox.ts - EVERY MENU (the library's, a book's, the
+  page's and its submenus, Settings, Controls).
+- Book.ts - an open book (ReaderVega's, nearly whole): chapters, clips,
+  the place, the sound's steering. Sound.ts - the ONE media element,
+  its time reckoned between the TV's 0.2 s steps. Page.ts - the page:
+  the text drawn, the lit word, the keys, the text size, what is lit,
+  Bedtime. Bedtime.ts - its bookmarks. Awake.ts - the screen saver
+  test's value.
+WHAT IS KEPT ON THE TV (all forgotten by the probe's "Forget
+everything kept"): localStorage "reader" (the id, the servers, the
+log's computer), "readerBooks", "readerPlaces", "readerOpened",
+"readerTextSize", "readerHighlight", "readerBedMarks",
+"readerAwakeTest"; IndexedDB "reader" / "covers".
+
+WHAT THE TV HAS SAID OF THE READER, shortest (each in notes/webOS.md):
+67 books' details in 7.2 s the first time, none after (9e); covers
+kept by IndexedDB, 4 - 5 s to fill the grid at a start (9f, "Later");
+a chapter read and drawn in 1 - 3.7 s by its words (9g); the sound's
+first 1 - 1.6 s from the Pi 5, 8.1 s from the Pi Zero (a 1.1 GB .m4b);
+"the sync seems good - possibly not as good as others (but it is a new
+book I'm less used to)"; 7 h 55 min unbroken, one session (9h, 9j); a
+headset's Pause / Play are KEYS 19 / 415 (9j); THE SCREEN SAVER COMES
+30 MINUTES TO THE SECOND AFTER THE LAST KEY over a playing page, no
+setting, LG gives an app no call (9j).
+
+WHAT HE IS IN THE MIDDLE OF, AND WHAT WAITS FOR HIS WORD:
+- ZIP 14 TO RUN: Bedtime for a night (the headset's button as the
+  "still awake" mark - what he asked for, 16:53), Recall in the
+  morning; the SCREEN SAVER TEST - Colour (his idea, 16:56), then
+  Video - each 30 minutes with a book playing and no key.
+- HE SAID "WAIT" (12:52) to a real silent video behind the page as a
+  way round the screen saver. Zip 14's "Video" is NOT that (the book's
+  own sound through a <video> element, still one media element) - he
+  was told so. If neither try works, the silent video is only at his
+  word.
+- KEY 424, once, from the headset: "possibly = volume up" - not
+  confirmed; the reader ignores it.
+- NOT ANSWERED: whether OK on a page should play / pause at once (it
+  opens the menu with Play / Pause chosen: OK, OK) - "Open".
+- OWED AT HIS WORD: Epubunum's notes/WebOS.md ("later ... after the
+  reader is nearer final", 16:11) - "Owed".
+HE PUSHED ZIPS 07 - 12 AS ONE COMMIT ("12", 856753c): it is zip 12's
+tree to the byte. 13, 14 and this one: look (`git fetch`) - the first
+thing a new session does, with the clone the rules ask for.
+
+HOW HE WORKS (learnt today, beyond the rules): he sends the log and a
+line; "next" is the next step as "Next" has it; a remark that
+something would help ("size will help", "Reading modes would be nice
+...") IS a request - built at once as a small zip of its own; he says
+when to wait ("Wait", "We can worry about it later") and that is kept
+to; he corrects a wrong guess in a few words ("The bad one will have
+been done with an earlier builder") - then the work-around comes OUT.
+He tests for real: a night's listening with a headset. He reads the
+summary, not the notes: what is his to decide goes in the summary,
+once, plainly.
+
+UP TO ZIP 06 (the day before; notes/webOS.md 9c, 9d): the bundle
 runs; the probe's pairing stayed; ALL THREE of his BookManagers paired
 from the TV (two of them once updated - an old server's code shows
-nowhere, "Owed"); 67 books in one list; every start proves and lists
-within 0.45 s; the log comes to his computer by itself; the menu where
-the other readers have it ("All seems OK"); a held arrow repeats (0.5 s
-to the first); OK held on a book opens its menu ("works"); Exit ends
-`npm run tv`. How the screens LOOK he has not said, nor complained.
-The rest of the app, as zip 05 left it: the library's menu (Select
-library, Settings, About, Exit; a book's by OK held); the link panel
-"Private library" (Select library > Private chosen again), the pad.
-No book opens yet. The probe is `probe.html`, a row of Settings.
-ZIP 06 IS PUSHED (origin/main "6 handover", 23:38); whether 07 - 12
-are: look (`git fetch`).
+nowhere, "Owed"); every start proves and lists within 0.45 s; the log
+comes to his computer by itself; the menu where the other readers
+have it ("All seems OK"); a held arrow repeats (0.5 s to the first);
+OK held on a book opens its menu ("works"); Exit ends `npm run tv`.
+The probe is `probe.html`, a row of Settings.
 
 THE PROBE HAS RUN THREE TIMES ON THE OWNER'S TV, an LG 43QNED756RA
 (0.0.1 at 17:37, 0.0.2 at 19:24, 0.0.3 at 22:15): notes/webOS.md 9, 9a
@@ -250,10 +320,10 @@ and 9b have every finding. In short, what the reader is built on:
   key by the volume's), and a pointer with a wheel; no media or colour
   key has come from it. The page stands still while hidden;
   `webOSRelaunch` when it comes back.
-NOT YET SAID: how fast a held key repeats after its first 0.5 s; when the screen saver comes (none in
-7 minutes); a sound with its index first from BookManager (is the index
-the wait?); whether the sound returns at once when a speed goes back to
-1; anything of an older TV.
+NOT YET SAID: how fast a held key repeats after its first 0.5 s; a
+sound with its index first from BookManager (is the index the wait?);
+whether the sound returns at once when a speed goes back to 1; what
+powers the TV off hours into a book (9j); anything of an older TV.
 
 THE OWNER'S SET-UP: Windows, PowerShell, the repository in
 C:\src\ReaderWebOS, Node 22.24, LG's tools 3.2.6 (global), the TV
@@ -266,28 +336,28 @@ on him, nothing that takes the sound over.
 
 ## Next, in this order
 
-1. FIRST WHAT HE SAYS AFTER HIS LISTEN, and the log of 0.0.12: the
-   headset's button ("asked for by the media session" / "by key N" /
-   nothing - notes/webOS.md 9i); the sync over a long reading - A LIT
-   WORD EVENLY LATE OR EARLY is one number: an offset added to the time
-   in Sound.update (Bluetooth headphones add a delay of their own: the
-   word then runs AHEAD of what is heard - the same number, and then
-   perhaps a row for it); the screen saver over a playing page (if it
-   comes: LG's pages FIRST for what keeps it away - nothing from
-   memory).
-2. AT HIS "next": ZIP 13 = (e) THE PAGE'S MENU'S OTHER ROWS, by
-   reader-menu.md's "Page - in order" and ui-design-3 6 (READ FIRST):
-   Contents (Book.goTo, Book.entryNow are there; the list SCROLLS -
-   MenuBox's rows do not yet: a book has 27 - 39 entries), Reading's
-   other rows that can do something (Follow reading ...; NO SPEED -
-   "Open"), Highlighting (Highlight, Highlight type, Highlight word -
-   the page's two classes "lit" and "unit"), Settings > Controls (what
-   the remote's keys do on a page and in the library - a change to a
-   key changes that page in the same zip). THEN the library's own for
-   a book read: the book read last DOUBLE at the top left (ui-design-1
-   3.3 - Covers.ts's small pictures are already its size; Book.openedAt
-   has the times), the order's row (Recent / Title / Author - 3.8),
-   "Show unavailable books?" (1.6a) - Settings > Look and Feel.
+1. FIRST THE LOG OF 0.0.14 AND WHAT HE SAYS: the screen saver test's
+   two tries - each 30 minutes with no key, a book playing: did the
+   screen sleep? (Video: did the sound play at all through a <video>
+   element - "sound: ERROR" if not; notes/webOS.md 9k); a night in
+   Bedtime - the "bedtime:" lines, OK held found half asleep, Recall
+   in the morning. IF NEITHER TRY KEEPS THE SCREEN ON: say so plainly;
+   what is left is a real silent video behind the page, which he said
+   to WAIT on (12:52) and which is a second media element (LG: not
+   supported - notes/webOS.md 5) - only at his word. THE SYNC: "seems
+   good"; a lit word evenly late or early is one number in
+   Sound.update (Bluetooth headphones add their own delay).
+2. AT HIS "next": ZIP 15 - THE LIBRARY'S OWN FOR A BOOK READ: the book
+   read last DOUBLE at the top left (ui-design-1 3.3 - Covers.ts's
+   small pictures are already its size; Book.openedAt has the times),
+   back from a book: that cover chosen (it is), the order (Recent /
+   Title / Author - 3.8; ui-design-3 6b moved it to SETTINGS for every
+   reader), "Show unavailable books?" (1.6a) - Settings > Look and
+   Feel: reader-menu.md first. LEARNING (the third reading mode: learn
+   to read) is faint in Reading mode's list - what it is in the Delphi
+   reader (grep LearnToRead in uMain.pas, ui-design-3 6) before a word
+   of it here; ask him whether a TV wants it. Reading's other rows
+   (Follow reading, Network while reading) when they can do something.
 3. Code-only linking (Link-protocol 6b) - the link site called from
    the page (by https; no cross-origin rule on this TV).
 4. The Public library's books and sound in the reader (its route plays
@@ -337,23 +407,37 @@ on him, nothing that takes the sound over.
   protected, no EPUB) is still a row, under its file's name, as zips
   04 - 06 listed everything; OK on it says why. Left out instead:
   his to say (fpcBookManager's Proposal A is the server's side of it).
-- OF TWO COPIES THAT CAN BOTH BE READ the one shown is the first by
-  its BookManager's name (the Delphi reader takes the one read last -
-  nothing is read here yet).
+- OF TWO COPIES THAT CAN BOTH BE READ the one shown - and opened - is
+  the one that names its author, then the first by its BookManager's
+  name (the Delphi reader takes the one read last; here the place is
+  the book's, so either copy opens at it - but the Pi Zero's first
+  sound is 8 s and the Pi 5's 1 s: the quicker server first would be a
+  reason of its own. His to say).
+- IN BEDTIME THE TOP LEFT SAYS "Bedtime - marked HH:MM:SS" (zip 14):
+  not in ui-design-3 6b ("nothing else happens"; "don't darken - just
+  leave alone") - added as the only sign a press was taken. Out, if he
+  says so.
+- BEDTIME CHOSEN STARTS A PAUSED BOOK (zip 14): 6b has the book
+  "play as normal" and no button to start it in Bedtime; mine.
+- LEARNING, the third reading mode, is a faint row (zip 14): whether a
+  TV wants it - ask before building.
 
 - READING SPEED ON LG: playbackRate is silent there (notes/webOS.md 5,
   9b). Either the LG reader has no speed, or another way is probed
   first - none tried: `preservesPitch = false`, a `<video>` element,
   Media Source Extensions, the sound decoded by the page and played
   through Web Audio (the page then stretches it itself: the largest of
-  them). Told him 22:27; his to say before (d)'s speed.
+  them). Told him 22:27; the reader has NO speed row (README says so);
+  his to say if he wants one probed.
 - Back on the first screen: the readers' rule or LG's (notes/webOS.md 3).
 - The app's id `com.epubunum.reader` (the other readers') and its title
   "epubunum" - both cannot change once published.
 - The first sound of a book whose .m4b has its index at the end (up to
   11.2 s from the Zero for 15.7 hours): Creator could write the sound
   with its index first - Epubunum's, not this repository's. Likely the
-  wait, not shown (no such sound played from BookManager yet).
+  wait, not shown. SEEN IN THE READER (9j): 8.1 s from the Pi Zero for
+  a 1.1 GB .m4b, 1 - 1.6 s from the Pi 5 for a 157 MB one - the server
+  and the size both in it.
 - A log sent to BookManager and shown by its admin program (he asked
   19:21 "Can we use bookmanager in pc to see log?"; told: not in the
   link today - a proposal if he wants one). Since zip 04 the reader's
@@ -362,6 +446,18 @@ on him, nothing that takes the sound over.
 
 ## Owed to other repositories' notes
 
+- Epubunum, A NEW notes/WebOS.md beside its notes/Vega.md (the owner,
+  2026-12-13 16:11: "it seems wise it also have a WebOS.md - this can
+  come later though after the reader is nearer final"): Vega.md's
+  shape (what it is, which devices, his, the decision, the tools,
+  Developer Mode, connecting, what a reader needs, sources), drawn
+  from this repository's notes/webOS.md. A zip for Epubunum, at his
+  word.
+- fpcBookManager: the Pi Zero, while books were being copied onto it,
+  once answered a signed /book with HTTP 401 "not paired - pair with
+  this BookManager ..." and was right a minute later (notes/webOS.md
+  9j; the reader's log of 0.0.12 at 2004 s) - the settings read while
+  they were being written?
 - Epubunum, notes/OtherPlatforms.md: its map (LG TVs: WhisperBooks/
   ReaderWebOS, the probe run, the reader begun - since zip 07 it reads
   its books by ReaderVega's Zip / Inflate / Xml / Epub, one entry a
@@ -1040,4 +1136,131 @@ app/js/version.js, src/Page.ts, src/Books.ts, src/Ui.ts.
 - NOT KNOWN UNTIL THE TV (notes/webOS.md 9i): whether the headset's
   button comes at all - the log's line at the press, or none.
 
-Last number used: 12
+## Zip 13 (on top of zip 12): the page's menu - Contents, Highlighting, Settings > Controls; menus that scroll
+
+NO PACKAGE CHANGE.
+
+Files: README.md, CLAUDE.md, notes/webOS.md, app/appinfo.json,
+app/js/version.js, app/js/probe.js, app/css/reader.css, src/MenuBox.ts,
+src/Page.ts.
+- "Headset play/pause work" (03:50): notes/webOS.md 9i.
+- MenuBox.ts: A MENU SCROLLS - 11 rows show; with more the list moves
+  just enough to keep the chosen row in view, the wheel a row; a row
+  has its own key where words may repeat, a level (set in), and a
+  value's row can be FADED by another row's value (its steps then do
+  nothing). The page's menu, reader-menu.md's order: Play / Pause,
+  Contents > (not in a book without contents), Reading >, Highlighting
+  >, Settings >, About, Exit. CONTENTS: every entry, set in by its
+  level, the one being read chosen ("here") in the middle of what
+  shows; OK goes there (Book.goTo) and closes both menus.
+  HIGHLIGHTING: Highlight, Highlight type, Highlight word - the last
+  two faint with Word or Off. SETTINGS > CONTROLS: what each key does
+  in the library and on a page (11 rows, read not chosen; the rule
+  above keeps it true).
+- Page.ts: WHAT IS LIT. Highlight Sentence (as it was), Phrase (the
+  sentence's words between two words ending in a comma, semicolon,
+  colon or dash - a closing quote may follow), Word (the word alone,
+  in its colour), Off (nothing; the page still follows). Highlight
+  type Trailing: the shading stops at the word. Highlight word Off:
+  the word not in its own colour (the class "nolit" on the text). Kept
+  ("readerHighlight", checked when read), shown at once behind the
+  menu. The probe's "Forget everything kept" forgets it.
+- SEEN HERE (Chrome 158 headless, a spoken test book of 41 contents
+  entries): `npm run check` all right. The page's menu: Pause,
+  Contents, Reading, Highlighting, Settings, About, Exit. Contents: 41
+  rows, the entry being read chosen in the middle; Down to the last,
+  Up to the first: the chosen row always whole in the list's window;
+  the wheel a row; OK on "Chapter 9": both menus closed, chapter 9
+  read aloud; Contents again: "here" at Chapter 9. Highlighting:
+  Sentence / All / On as the page was; Phrase: fewer words shaded;
+  Trailing: only up to the word; the word Off: no colour of its own;
+  Word: nothing shaded, the two rows under it faint and their steps
+  nothing; Off: nothing lit, the page still moving. Controls: its 11
+  rows whole in the box, from the library's menu and the page's. The
+  library's menus, Select library (Public still faint), a book's menu
+  as before. `npm run pack` made com.epubunum.reader_0.0.13_all.ipk.
+- NOT KNOWN UNTIL THE TV: how his own books' contents read (27 - 37
+  entries, Creator's levels); a held arrow down a long contents list;
+  whether the highlighting's change can be SEEN behind the menu's
+  shade - the menu's box lies over the middle of the page and the
+  shade is dark: if not, his to say (the box could stand aside, or
+  the shade lighten, while Highlighting is open).
+
+## Zip 14 (on top of zip 13): Bedtime and Recall; the screen saver test; a copying book waits longer; two logs written up
+
+NO PACKAGE CHANGE.
+
+Files: README.md, CLAUDE.md, notes/webOS.md, app/appinfo.json,
+app/js/version.js, app/js/probe.js, app/css/reader.css, src/Awake.ts
+(new), src/Bedtime.ts (new), src/Book.ts, Books.ts, MenuBox.ts,
+Page.ts, Sound.ts.
+- THE LOGS OF 0.0.12 (the night) AND 0.0.13, the screen saver's 30
+  minutes, LG's words on it: notes/webOS.md 9j.
+- Bedtime.ts: the bookmarks as the Delphi reader's since 0.0.708 - the
+  current one moved by a press less than 2 minutes after it was BEGUN,
+  else a new one; the newest 20 of a book, by its identity
+  ("readerBedMarks", checked when read; 40 books' kept); Bedtime chosen
+  resets the book's and begins with no current one.
+- Page.ts: READING MODE (never kept). Bedtime: every key on the page -
+  arrows, Back, 33 / 34, a headset's or a remote's 19 / 415 / 413 /
+  179, the pointer's click - is only a mark; OK waits for its coming
+  up (a mark at the place it came DOWN), HELD 700 ms it is the menu
+  and no mark; Bedtime chosen plays the book when it is paused; the
+  top left says "Bedtime - marked HH:MM:SS". Recall: Book.goTo to the
+  mark's chapter and text, played. THE SCREEN SAVER TEST: Colour - a
+  frame of 8 px round the screen while a book plays, a degree of hue a
+  second; Video - Sound.useVideo at a book's opening.
+- Sound.ts: the one element may be a <video> the size of the screen
+  under everything (class "soundvideo"); the other kind's element is
+  let go first; an element let go is no longer listened to.
+- Awake.ts: the test's value, kept ("readerAwakeTest").
+- MenuBox.ts: Reading > Reading mode > Normal, Learning (faint: not in
+  this version), Bedtime, Recall - N bookmarks > its list (time,
+  chapter). IN BEDTIME THE MENU IS Reading mode, About, Exit. Settings
+  > Screen saver test (a value's row). Controls: 14 rows that can be
+  chosen (so the list scrolls) and do nothing; Bedtime's keys in it.
+- Book.ts: identityNow, placeNow (the text and clip being read).
+  Books.ts: a book that was not whole waits 25 s of unchanged listing,
+  then 50, 100 ... 300 s each time it is still not whole.
+- The probe's "Forget everything kept" forgets the bookmarks and the
+  test.
+- SEEN HERE (Chrome 158 headless, the page's clock moved on by
+  script): `npm run check` all right. Reading mode's list, Down from
+  Normal skipping Learning; Bedtime chosen: playing, "Bedtime" top
+  left. Down, Right, Back, 33: the page still open, still playing, the
+  place not moved, ONE bookmark moved four times; key 19: still
+  playing, the same bookmark moved; 2 minutes later key 415: a second
+  bookmark; a short OK: a third, no menu; OK held with its repeats:
+  the menu (Reading mode, About, Exit), no bookmark, and its coming up
+  none either; Back from the menu: Bedtime goes on; a click: a mark.
+  Recall: four rows, the newest first, time and chapter; the oldest
+  chosen: the sound 11 s back, playing, Bedtime still on. Normal
+  chosen: key 19 pauses again, Back closes the book. The book opened
+  again: Normal, Recall still "4 bookmarks". THE TEST: Colour - the
+  frame shown while playing, its colour moving, gone when paused;
+  Video (set from the page's Settings, the book opened again): "the
+  player is a <video> element", the sound and the lit word as before,
+  pause and play; Off: an <audio> again. `npm run pack` made
+  com.epubunum.reader_0.0.14_all.ipk.
+- NOT KNOWN UNTIL THE TV (notes/webOS.md 9k): whether either try keeps
+  the screen saver away - and whether his TV's player plays the sound
+  through a <video> element at all; whether OK held is told from a
+  short OK on his remote in Bedtime, and found half asleep; a night's
+  bookmarks and the morning's Recall.
+
+## Zip 15 (on top of zip 14): a handover - notes only
+
+NO PACKAGE CHANGE. No code changed: the version's number only.
+
+Files: CLAUDE.md, app/appinfo.json, app/js/version.js.
+- The owner, 17:05: "OK, write session handover".
+- This file: "Where it stands" written anew as a handover (the app by
+  its files, what is kept, what the TV has said, what he is in the
+  middle of, how he works); the test rig of zips 12 - 14 and that the
+  scripts are a session's own; "Open" brought up to date (which copy
+  is opened, Bedtime's top-left words, Bedtime starting a paused book,
+  Learning, the speed, the first sound as seen).
+- NOT KNOWN UNTIL THE TV: nothing new - 0.0.15 is 0.0.14 with another
+  number; zip 14's list stands.
+
+Last number used: 15

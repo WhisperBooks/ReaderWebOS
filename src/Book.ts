@@ -1121,6 +1121,40 @@ export class Book {
   }
 
   /**
+   * The text the reading is at: the text lit, else the first clip on the
+   * cursor's block, else that block's first id.
+   * @returns the id ('' = none).
+   */
+  private placeId(): string {
+    const s = this.state;
+    if (s.litId) {
+      return s.litId;
+    }
+    const clip = this.clips.find((c) => this.blockOf.get(c.textId) === s.cursor);
+    if (clip) {
+      return clip.textId;
+    }
+    const block = s.blocks[s.cursor];
+    return block?.segments.find((g) => g.ids.length)?.ids[0] ?? '';
+  }
+
+  /**
+   * The open book's identity (what its place and its bookmarks are kept by).
+   * @returns it ('' = no book is open).
+   */
+  get identityNow(): string {
+    return this.identity;
+  }
+
+  /**
+   * Where the reading is now (a Bedtime bookmark is this).
+   * @returns the chapter, the text's id, and the clip being read counted from 1 (0 = none).
+   */
+  placeNow(): {chapter: number; id: string; clip: number} {
+    return {chapter: this.state.chapter, id: this.placeId(), clip: this.litIndex + 1};
+  }
+
+  /**
    * Keeps the open book's place: its chapter and the text lit, else the
    * first clip on the cursor's block, else that block's first id.
    * @param force now (else at most every SAVE_EVERY_MS).
@@ -1135,16 +1169,7 @@ export class Book {
       return;
     }
     this.savedAt = now;
-    let id = s.litId;
-    if (!id) {
-      const clip = this.clips.find((c) => this.blockOf.get(c.textId) === s.cursor);
-      if (clip) {
-        id = clip.textId;
-      } else {
-        const block = s.blocks[s.cursor];
-        id = block?.segments.find((g) => g.ids.length)?.ids[0] ?? '';
-      }
-    }
+    const id = this.placeId();
     const before = this.places[this.identity];
     if (before && before.chapter === s.chapter && before.id === id) {
       return;

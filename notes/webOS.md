@@ -5,7 +5,8 @@ TV said (sections 9 - 9d, and "SEEN" in the sections it answers); zip
 07 what its book reading asks of a TV, and what the TV said (9e); zip
 08 what its covers ask, and what the TV said (9f); zip 09 what its
 page asks, and what the TV said (9g); zip 11 what its sound asks, and what the TV said (9h); zip 12 a
-headset's button (9i). Nothing here
+headset's button (9i); a night's reading and the screen saver (9j); zip
+14's tries at it (9k). Nothing here
 is from memory: each point is from LG's own developer pages
 (webostv.developer.lge.com, read 2026-12-12 - "Sources" at the end),
 from a third party (said so), seen in this repository's own checks
@@ -623,7 +624,7 @@ of the Fleet" from the Pi 5) and his words, 03:26 - 03:39:
 - THE PAGE'S MENU: Text size is under Reading (he looked for it, then
   "Found it") - the first row is now Play / Pause.
 
-### 9i. The reader 0.0.12: a headset's button - NOTHING SEEN ON THE TV YET
+### 9i. The reader 0.0.12 (03:50, 2026-12-13): a headset's button - IT WORKS (which way: not known)
 
 A Bluetooth headset's Play / Pause reached the page as no key (9h).
 The other way an engine hands such a button to a page is its MEDIA
@@ -636,3 +637,79 @@ takes keys 415 / 19 / 413 / 179 should they come. TO PROBE, the log:
 - at the headset's button: "page: pause asked for by the media session
   ("pause")", or "... by key N", or NOTHING - then the TV keeps the
   button to itself and only the menu's row pauses.
+- SEEN: the owner, 03:50: "Yeah, headset play/pause work - this will
+  be handy for 'bedtime mode'". A BLUETOOTH HEADSET'S PLAY / PAUSE
+  REACHES A PACKAGED APP on this TV since 0.0.12 asked for it. No log
+  of that run was sent: WHETHER IT CAME BY THE MEDIA SESSION OR AS A
+  KEY IS NOT KNOWN - the next log with a press says ("page: pause
+  asked for by ..."). In 0.0.11 the same button gave the page no
+  keydown, so the media session is the likelier.
+
+### 9j. A night's reading (0.0.12, 03:49 - 11:45) and the screen saver (0.0.13, 16:13) - SEEN, 2026-12-13
+
+The owner's two logs and his words (12:46 - 16:53).
+- A HEADSET'S BUTTONS COME AS KEYS, not by the media session (which is
+  there and was asked: no line of it ever came): Pause is keyCode 19
+  (`key` ""), Play is 415 (`key` "Unidentified") - LG's numbers for a
+  conventional remote's keys (section 3). A third, 424 (`key`
+  "Unidentified"), 12 minutes in: "possibly = volume up" (he) - the
+  reader leaves it alone.
+- 7 h 55 min UNBROKEN from the Pi 5 (a 157 MB .m4b): fourteen chapter
+  ends, each "the next read while the sound plays on" and "read on
+  without a seek" 3.2 - 3.7 s later (the page behind by that much, then
+  with the voice again); one "stalled" with no gap; no ERROR; ONE
+  SESSION for the whole night. He was asleep for most of it: the last
+  key at 12 minutes, the place eight hours on - what Bedtime is for.
+- "SCREEN DID SLEEP AT SOME POINT - THEN TV POWERED OFF" (he, of that
+  night). Timed, 0.0.13, 16:15:30: THE SCREEN SAVER CAME 30 MINUTES TO
+  THE SECOND after the last key, over a page being read aloud, "but
+  there is no way to control it" (no setting on this TV). The sound
+  goes on under it (the log runs on; a key brings the page back). What
+  powered the TV off, hours later, is not known (a setting of its own;
+  the log simply ends).
+- LG ON IT (read 2026-12-13): webostv.developer.lge.com/develop/guides/
+  screensaver - the screensaver starts when there is no user action
+  for a certain time; "one exception is that while video is being
+  played in full screen, the screensaver does not appear". LG's staff
+  on forum.webostv.developer.lge.com (the threads "Keep screen on,
+  prevent screensaver/blackout", "Deactivate screen saber on Smart
+  TVs", "How to programmatically stop ... screen server"): no API for
+  an app to stop it; the user's own on/off was only on non-OLED TVs of
+  webOS 5.0 or lower; since 6.0 no option. A third party (not LG, of a
+  2024 OLED): Settings > General > System > Additional Settings >
+  Screen Saver Settings, a standby time - NOT on the owner's TV by his
+  word.
+- FROM THE Pi ZERO (0.0.13, "Harry Potter and the Goblet of Fire", an
+  .m4b of 1140.6 MB, 75 302 s): the index 8083 ms, THE FIRST SOUND 8134
+  ms after the address was given ("stalled at 0.00 s" on the way), then
+  half an hour unbroken; a chapter's end as from the Pi 5. Once the
+  reader sought by itself, half a second back (1275 s: "from clip
+  2982") - a clip that begins before the one before it ends: the book's
+  timing, heard as a half-second said twice at most.
+- THE BOOKS' DETAILS while the Pi Zero was being filled (0.0.12): each
+  new book 0.4 - 8 s; a book still being copied was tried about every
+  half minute though it should wait (zip 14: the wait doubles); once
+  the Zero answered /book with HTTP 401 "not paired" and was right
+  again a minute later - the reader kept the pairing (fpcBookManager's
+  to look at).
+- THE MAC'S ADDRESS CHANGED (192.168.1.70 -> .164) between two starts
+  and it was found and proved at the new one with no word from him.
+
+### 9k. The reader 0.0.14: Bedtime, and two tries at the screen saver - NOTHING SEEN ON THE TV YET
+
+TO PROBE:
+- BEDTIME by the remote and the headset: the log's "bedtime:" lines
+  (each press: a new bookmark, or the current one moved); that OK HELD
+  0.7 s is told from a short OK on this remote (OK repeats when held -
+  9e - and the hold is by the clock from its first coming down); that
+  the headset's 19 / 415 mark and do not pause; Recall in the morning.
+- THE SCREEN SAVER TEST (Settings > Screen saver test; each try is 30
+  minutes with no key, a book playing). COLOUR - the owner's idea: a
+  frame round the whole screen, its colour moving a degree of hue a
+  second. LG's forum has a web app's changing page NOT keeping it away
+  (a third party's report there), so this is the long shot. VIDEO: the
+  book's sound played by a <video> element the size of the screen,
+  under the page - still one media element; the .m4b has no picture.
+  WHETHER THE TV'S PLAYER PLAYS AN AUDIO FILE IN A <video> AT ALL is
+  itself not known: "sound: the player is a <video> element", then the
+  first sound - or an ERROR.

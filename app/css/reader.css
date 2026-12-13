@@ -283,6 +283,12 @@ html, body {
   color: #b9c3d3;
 }
 
+/* a long list's window: the rows move in it */
+.rowswindow {
+  position: relative;
+  overflow: hidden;
+}
+
 .box .rows .row:last-child {
   margin-bottom: 0;
 }
@@ -368,6 +374,35 @@ html, body {
   text-overflow: ellipsis;
 }
 
+/* the reading mode and its last mark, top left (the chapter's name is at the right of the same line) */
+.pagemode {
+  float: left;
+  color: #b9965a;
+}
+
+/* the screen saver test's frame: round the whole screen, its colour moved by the page's script */
+.awakeframe {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1904px;
+  height: 1064px;
+  border: 8px solid #303030;
+  pointer-events: none;
+  display: none;
+}
+
+/* the screen saver test's video element: the size of the screen, under everything */
+.soundvideo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  z-index: -1;
+  background: #000000;
+}
+
 /* the text's window, and the text that moves in it */
 .pageview {
   position: absolute;
@@ -439,6 +474,12 @@ html, body {
 .lit {
   background: #6b5310;
   color: #ffd700;
+}
+
+/* Highlight word Off (and Highlight Off): the word being read is not in its own colour */
+.nolit .lit {
+  background: none;
+  color: inherit;
 }
 
 .pageproblem {

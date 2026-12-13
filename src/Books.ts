@@ -86,8 +86,14 @@ const BLOCK = 524288;
 const RETRY_MS = 60000;
 /** A problem a book is kept with when the server has not the whole of it. */
 const NOT_WHOLE = 'not a ZIP';
-/** A book that was not whole is tried again once it has been listed the same for this long, ms. */
+/**
+ * A book that was not whole is tried again once it has been listed the same for this long, ms - doubled each
+ * time it is still not whole (a copy onto a Pi Zero pauses for longer than a list or two: the owner's log of
+ * 0.0.12 - tried every half minute still), to STILL_MOST_MS.
+ */
 const STILL_MS = 25000;
+/** The longest such wait, ms. */
+const STILL_MOST_MS = 300000;
 /** The most characters kept of a title, an author, an identifier, a path. */
 const TEXT_MOST = 300;
 
@@ -116,7 +122,7 @@ let refused = false;
 /** When a book may be tried again, by its key (ms). */
 const later: Record<string, number> = {};
 /** A book that was not whole, as it was last listed, and since when it is listed so (by its key). */
-const still: Record<string, {size: number; modified: string; since: number}> = {};
+const still: Record<string, {size: number; modified: string; since: number; tries: number}> = {};
 /** When a server's books may be tried again, by its id (ms). */
 const serverLater: Record<string, number> = {};
 /** The books said to be passed over, by key + size (each once a run). */
@@ -398,6 +404,7 @@ async function readOne(book: Book): Promise<'' | 'book' | 'server'> {
       meta.coverType = '';
       meta.coverHow = '';
     }
+    delete still[key];
     log('books: "' + tidy(book.name) + '" of "' + shownName(book.server) + '" ' +
       (meta.title ? 'is "' + tidy(meta.title) + '"' : 'has no title') +
       (meta.authors.length ? ' by ' + tidy(meta.authors.join(', ')) : '') + ' - ' + calls + ' call(s), ' +
@@ -414,8 +421,12 @@ async function readOne(book: Book): Promise<'' | 'book' | 'server'> {
     }
     const why = tidy(e instanceof Error ? e.message : String(e));
     if (why.indexOf('not a ZIP') === 0) {
-      // not whole on the server (still being copied, a failed transfer): passed over, said once
+      // not whole on the server (still being copied, a failed transfer): passed over, said once - and when
+      // it had been waited for already, the next wait is twice as long
       meta.problem = NOT_WHOLE;
+      if (still[key]) {
+        still[key].tries++;
+      }
       if (!said[key]) {
         said[key] = true;
         log('books: "' + tidy(book.name) + '" of "' + shownName(book.server) + '" is ' + why +
@@ -447,10 +458,10 @@ function settled(book: Book, now: number): boolean {
   }
   const seen = still[key];
   if (!seen || seen.size !== book.size || seen.modified !== book.modified) {
-    still[key] = {size: book.size, modified: book.modified, since: now};
+    still[key] = {size: book.size, modified: book.modified, since: now, tries: seen ? seen.tries : 0};
     return false;
   }
-  return now - seen.since >= STILL_MS;
+  return now - seen.since >= Math.min(STILL_MS * Math.pow(2, seen.tries), STILL_MOST_MS);
 }
 
 /**
