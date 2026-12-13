@@ -282,7 +282,7 @@ function openSettings(): void {
     {label: 'Controls', about: 'What the remote\'s keys do', more: true, run: openControls},
     {
       label: 'Screen saver test', value: awakeTest(), step: stepAwakeTest,
-      about: 'Colour, or Video (from the next book opened): then 30 minutes with no key'
+      about: 'Colour, Video or Silent video (from the next book opened): then 30 minutes with no key'
     },
     {label: 'Send the log to a computer', value: logGoesTo() ? 'going to ' + logGoesTo() : '', run: sendLog},
     {

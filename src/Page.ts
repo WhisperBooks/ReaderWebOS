@@ -58,7 +58,7 @@
 // ...", "Reading ...") shows in a box once it has lasted 0.4 s
 // (ui-design-1, "Opening shows what it is doing" - ReaderVega's way).
 
-import {awakeTest, onAwakeTest} from './Awake';
+import {awakeTest, onAwakeTest, silentVideo, watchIdle} from './Awake';
 import {beginBedtime, marksOf, press} from './Bedtime';
 import {Book, BookState} from './Book';
 import {readAt} from './Books';
@@ -611,10 +611,14 @@ function menu(): void {
 
 /**
  * The screen saver test (Awake.ts): Colour - the frame shows while a book
- * plays; Video - the sound's element is a <video> from the next book on.
+ * plays; Video - the sound's element is a <video> from the next book on;
+ * Silent video - a muted video plays under the page while a book plays.
  */
 function awake(): void {
   frameEl.style.display = awakeTest() === 'Colour' && isOpen && book.current.playing ? 'block' : 'none';
+  // (by the player's own state: 0.0.16 asked while the book's sound was still loading, and the play was cut short)
+  silentVideo(layer.root, awakeTest() !== 'Silent video' || !isOpen ? 'off' :
+    book.current.playing && sound.current.playing ? 'playing' : 'paused');
 }
 
 /**
@@ -900,6 +904,7 @@ export function startPage(tv: string): void {
   });
   // the screen saver test: its frame's colour moves a little every second while it shows
   onAwakeTest(awake);
+  watchIdle(() => isOpen && book.current.playing);
   setInterval(() => {
     if (frameEl.style.display === 'block') {
       hue = (hue + 1) % 360;

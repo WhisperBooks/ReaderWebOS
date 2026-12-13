@@ -713,3 +713,80 @@ TO PROBE:
   WHETHER THE TV'S PLAYER PLAYS AN AUDIO FILE IN A <video> AT ALL is
   itself not known: "sound: the player is a <video> element", then the
   first sound - or an ERROR.
+
+### 9l. The reader 0.0.15 (17:11 - 18:26, 2026-12-13): Colour and Video - NEITHER KEPT THE SCREEN SAVER AWAY
+
+The owner, 18:29: "Neither attempt at stopping screensaver worked".
+- COLOUR (a book from the Pi Zero, 17:12:18 - 17:43:06): the frame
+  shown while playing; the screen saver came as before (the last key
+  the page saw 17:12:16; closed 50 s after the 30 minutes).
+- VIDEO (17:43:37 - 18:26:31, "Order of the Phoenix" from the Pi Zero,
+  792.1 MB): THE TV'S PLAYER PLAYS AN .m4b THROUGH A <video> ELEMENT -
+  "stalled at 0.00 s", the index after 6028 ms, the first sound after
+  6049 ms, then unbroken; a chapter's end at 18:24:44 ("the next read
+  while the sound plays on", "read on without a seek"). The screen
+  saver came all the same - "maybe 5 mins before I exited" (he: about
+  18:21). THE SOUND WENT ON UNDER IT: the chapter's end three minutes
+  later is the sound's own time reaching it, and no "the player paused"
+  came at all (Sound.ts says every pause).
+- THE VOLUME'S KEYS, of the TV's remote and of the Bluetooth one (he
+  pressed both, up and down, at the start of the book): NOT ONE CAME TO
+  THE PAGE (no key line, no media session line) - the TV keeps them.
+  Whether they count as a key for the screen saver's 30 minutes: not
+  seen. The last key the page saw was 17:43:37, so the saver was due
+  about 18:13:37 - his "about 18:21" is his reckoning, not timed
+  (zip 16 says in the log when the 30 minutes are up).
+
+### 9m. The reader 0.0.16: the silent video - NOTHING SEEN ON THE TV YET
+
+TO PROBE (Settings > Screen saver test > Silent video; a book opened
+after; 30 minutes with no key): A REAL VIDEO - app/media/awake.mp4,
+1920 x 1080 H.264 (Main, 4.0, 25 fps, 10 s, no sound track, 22 KB) in
+the page's colour #1e1e1e - muted and looping as the page's bottom-
+most thing, while the book's sound plays by its <audio>. A SECOND
+MEDIA ELEMENT (section 5: LG has two at once unsupported). The log:
+"awake: the silent video plays", "loops", "paused", an ERROR or "would
+not play"; and "awake: N minutes without a key or the pointer ... the
+screen saver is due". THE QUESTIONS: does the screen saver stay away
+past that line; does the book's sound go on when the video starts (a
+"sound: the player paused" right after "awake: the silent video
+plays", or silence heard, is the TV's one-player rule); is the page
+the same to the eye.
+
+### 9n. The reader 0.0.16 (18:46 - 19:20, 2026-12-13): THE SILENT VIDEO NEVER PLAYED - the test did not happen
+
+The owner, 19:18: "Screen saver just cut in with video test"; 19:44,
+with the log: "Sorry - something else broke".
+- THE VIDEO WAS MADE, ASKED TO PLAY (40.58 s, as the book's sound was
+  given its address and before its index came - 6 s from the Pi Zero),
+  "waiting", then PAUSED 90 ms after the <audio>'s address - not by
+  the reader as far as the code goes (the book wished to play
+  throughout) - and play() said "AbortError: The play() request was
+  interrupted because the media paused". 0.0.16 took that for a refusal
+  and never asked again: no frame of it played. THE TV SEEMS TO PAUSE
+  ONE MEDIA ELEMENT WHEN ANOTHER IS GIVEN AN ADDRESS (section 5's one
+  at a time) - not proved: 0.0.16 did not say whose pause it was.
+  Zip 17 says it ("NOT BY THE READER"), starts the video only once
+  the book's sound plays, and asks again.
+- THE BOOK'S SOUND WAS NOT TOUCHED: 30 minutes unbroken. "the screen
+  saver is due" at 1840 s (19:17:03) - he saw it at 19:18: THE LINE IS
+  RIGHT, the 30 minutes are from the last key the page saw.
+- 1950 s (19:18:53), 110 s after the saver: "sound: paused by the
+  system", "page: hidden" - 6.7 s - "page: shown again", "played by
+  the system" 2.7 s later. Something of the TV's own took the screen
+  (what - his to say: "something else broke"?). THE SYSTEM PLAYED IT
+  AGAIN BY ITSELF on coming back (ui-design-2 3c has a book left for
+  another app stay paused; the page's own pause on hiding did not come
+  in - the system had paused it first).
+- The book ("HP 3", one of three bad copies - every curly quote and
+  dash already U+FFFD in its source, 13 712 of them; to be replaced)
+  has its chapter 2's clips at 43 305 s, the .m4b's end.
+
+### 9o. The reader 0.0.17: the silent video again - NOTHING SEEN ON THE TV YET
+
+TO PROBE as 9m: "awake: the silent video plays" AFTER "sound: the
+first sound"; a pause not the reader's said "NOT BY THE READER" (and
+played again shortly, five times a book at most); does the screen
+saver stay away past "the screen saver is due"; does the book's sound
+go on ("sound: paused by the system" right after the video plays is
+the TV choosing one).

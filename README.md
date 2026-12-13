@@ -38,7 +38,7 @@ only marks the place, for whoever falls asleep listening - and Recall.
 Still to come: the Public library (`CLAUDE.md`, "Next"). THE TV'S
 SCREEN SAVER comes over a page after 30 minutes without a key (the
 sound goes on; any key brings the page back): LG gives an app no way
-to stop it - Settings has a test of two tries. THERE IS NO READING SPEED: this TV plays any
+to stop it - Settings has a test of three tries. THERE IS NO READING SPEED: this TV plays any
 speed but its own without sound.
 
 **The probe (zips 01 - 03)** is still in the package, behind the
@@ -295,8 +295,10 @@ and `notes/reader-menu.md`).
   typed on the pad that opens. The panel opens by itself while nothing
   is paired and closes by itself when a pairing is made; Done closes
   it and the menus.
-- **Settings**: Send the log to a computer, The probe - the two rows
-  for the making of the reader; the real ones come with what they set.
+- **Settings**: Controls, Screen saver test (Off, Colour, Video,
+  Silent video - from the next book opened; then 30 minutes with no
+  key), Send the log to a computer, The probe - rows for the making of
+  the reader; the real ones come with what they set.
 - **By itself**: every BookManager known is asked every 10 s (a paired
   one must PROVE the pairing before anything else is sent to it), its
   books every 20 s; the network is looked over at the first start, when

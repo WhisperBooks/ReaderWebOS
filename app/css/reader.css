@@ -356,6 +356,8 @@ html, body {
   height: 1080px;
   background: #1e1e1e;
   color: #d8d8d8;
+  /* its own stack: the screen saver test's silent video lies under its text, over its background */
+  z-index: 0;
 }
 
 /* the chapter's name, top right */
@@ -401,6 +403,19 @@ html, body {
   height: 1080px;
   z-index: -1;
   background: #000000;
+}
+
+/* the screen saver test's silent video: the size of the screen, the page's colour, under the page's text */
+.awakevideo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  z-index: -1;
+  background: #1e1e1e;
+  pointer-events: none;
+  display: none;
 }
 
 /* the text's window, and the text that moves in it */

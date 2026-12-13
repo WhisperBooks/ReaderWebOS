@@ -79,7 +79,9 @@ never written a webapp for it").
   ES5 scripts. CHECKED BEFORE A DELIVERY: `npm run check` says "all
   right", and the page has run in Chrome (below).
 - ONE media element (notes/webOS.md 5) - src/Sound.ts's, for the
-  reader's life. ONE SESSION PER SERVER (zip 11, Link-protocol 12b): a
+  reader's life. THE ONE EXCEPTION, AT THE OWNER'S WORD (18:35, "Lets
+  try your silent video in background then"): the screen saver test's
+  Silent video (src/Awake.ts), only while that try is chosen. ONE SESSION PER SERVER (zip 11, Link-protocol 12b): a
   server that has proved is NOT asked to prove again while it answers
   (each proof is a new session, the server keeps a caller's newest
   four, and a playing book's /slice address holds one) - src/Servers.ts's
@@ -336,7 +338,13 @@ on him, nothing that takes the sound over.
 
 ## Next, in this order
 
-1. FIRST THE LOG OF 0.0.14 AND WHAT HE SAYS: the screen saver test's
+0. FIRST THE LOG OF 0.0.17 (zip 17 - 0.0.16'S VIDEO NEVER PLAYED, 9n): THE SILENT VIDEO - did the
+   screen saver stay away past "the screen saver is due"; did the book's
+   sound play on beside it (notes/webOS.md 9m). IF IT FAILS TOO, OR
+   STOPS THE SOUND: say so plainly - the TV keeps its screen saver.
+   0.0.15's (Colour, Video) is written up (9l); Bedtime's night still
+   to come.
+1. (0.0.15'S LOG READ - 9l - Colour and Video failed) THE LOG OF 0.0.14 AND WHAT HE SAYS: the screen saver test's
    two tries - each 30 minutes with no key, a book playing: did the
    screen sleep? (Video: did the sound play at all through a <video>
    element - "sound: ERROR" if not; notes/webOS.md 9k); a night in
@@ -445,6 +453,12 @@ on him, nothing that takes the sound over.
 - This repository has no licence file (as the others).
 
 ## Owed to other repositories' notes
+
+- Epubunum, THE DELPHI READER: it CRASHES on Down Arrow on a book's
+  page (the owner, 19:04, 2026-12-13: "Delphi player has issues with
+  Down Arrow - played without issue" otherwise; found on "HP 3
+  Prisoner of Azkaban"). Steps beyond that: his to give. (The same
+  book's U+FFFD are its source's, not Creator's - nothing owed.)
 
 - Epubunum, A NEW notes/WebOS.md beside its notes/Vega.md (the owner,
   2026-12-13 16:11: "it seems wise it also have a WebOS.md - this can
@@ -1263,4 +1277,71 @@ Files: CLAUDE.md, app/appinfo.json, app/js/version.js.
 - NOT KNOWN UNTIL THE TV: nothing new - 0.0.15 is 0.0.14 with another
   number; zip 14's list stands.
 
-Last number used: 15
+## Zip 16 (on top of zip 15): the screen saver test's Silent video; 0.0.15's log written up
+
+NO PACKAGE CHANGE.
+
+Files: README.md, CLAUDE.md, notes/webOS.md, app/appinfo.json,
+app/js/version.js, app/css/reader.css, app/media/awake.mp4 (new),
+src/Awake.ts, MenuBox.ts, Page.ts.
+- THE LOG OF 0.0.15 and his words (18:29): Colour and Video both
+  failed; the <video> element plays the .m4b; the sound went on under
+  the screen saver; the volume's keys never reach the page -
+  notes/webOS.md 9l.
+- Awake.ts: a fourth try, SILENT VIDEO - app/media/awake.mp4 (the
+  ffmpeg line is in Awake.ts's head), a muted looping <video> the size
+  of the screen, the page's bottom-most child, played while a book
+  plays, paused while it is paused, hidden when no book is open; its
+  events in the log ("awake: the silent video ..."; the loop's wrap
+  said once). With any try on, "awake: N minutes without a key or the
+  pointer ... the screen saver is due" once, while a book plays.
+- Page.ts: awake() drives it; watchIdle. reader.css: .page has
+  z-index 0 (its own stack), .awakevideo under its text. MenuBox.ts:
+  the row's words.
+- SEEN HERE (Chrome 158 headless, bookmanagerd 0.0.74, a two-chapter
+  spoken test book): `npm run check` all right. Silent video: "the
+  player is a <audio> element", the video playing beside it (both
+  clocks moving, video 1920 wide, muted, under the page); key 19 pauses
+  both, 415 plays both; Back: the video gone with the page; the book
+  opened again: one video, playing; the loop said once in 35 s; the
+  page's clock moved 31 minutes on: the "due" line once; the page the
+  same to the eye (looked at). Off: one <audio>; Video: one <video>;
+  Colour: the frame - as before.
+- NOT KNOWN UNTIL THE TV (notes/webOS.md 9m): whether the screen saver
+  stays away; whether the TV lets the book's sound play on beside a
+  second media element; whether the volume's keys reset the TV's 30
+  minutes.
+
+## Zip 17 (on top of zip 16): the silent video waits for the sound and is asked again; 0.0.16's log written up
+
+NO PACKAGE CHANGE.
+
+Files: CLAUDE.md, notes/webOS.md, app/appinfo.json, app/js/version.js,
+src/Awake.ts, src/Page.ts.
+- THE LOG OF 0.0.16 (notes/webOS.md 9n): the silent video was paused
+  90 ms after the book's <audio> was given its address, its play() cut
+  short (AbortError), and 0.0.16 gave it up - NO FRAME PLAYED; the
+  screen saver came as due ("the screen saver is due" was right to the
+  minute). Something of the TV's hid the page 6.7 s at 19:18:53.
+- Page.ts: the video is asked to play only while the book's sound
+  PLAYS (Sound.current.playing), not while it loads. Awake.ts: a play
+  cut short is asked again 10 s on; a pause not the reader's is said
+  "NOT BY THE READER" and played again; five of them a book and it is
+  given up.
+- A NUMBER NOT DELIVERED BEFORE: none - the encoding work of 19:05 (a
+  decoder that honours a chapter's declared encoding, Windows-1252 when
+  it is plainly not UTF-8, strict UTF-8) was DROPPED when his chapter
+  proved to hold U+FFFD itself; strict UTF-8 is a hardening for later,
+  at his word.
+- SEEN HERE (Chrome 158 headless, bookmanagerd 0.0.74): `npm run
+  check` all right; the video plays after the first sound; with an
+  init script pausing the video 90 ms after any <audio>.load() (the
+  TV as 0.0.16 saw it) the video still plays (it starts after); the
+  video paused from outside six times: "NOT BY THE READER (n of 5)",
+  played again each time, the fifth given up; key 19 / 415 pause and
+  play both.
+- NOT KNOWN UNTIL THE TV (notes/webOS.md 9o): whether the TV lets the
+  video play beside the book's sound at all; whether a playing video
+  keeps the screen saver away.
+
+Last number used: 17
