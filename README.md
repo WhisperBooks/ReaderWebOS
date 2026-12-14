@@ -184,7 +184,8 @@ already.)
 FROM THEN ON the reader remembers the computer: at every start it asks
 it once, and when it listens, every line of the log goes there as it is
 written - printed in that window and written to `reader.txt` (not
-tracked; a new start begins the file anew). When nothing listens,
+tracked). A new start begins the file anew AND KEEPS THE LAST ONE in
+`logs/` as `reader-<its start>.txt` (the newest 50; zip 22). When nothing listens,
 nothing is sent. So nothing has to be waiting before the TV is started:
 `npm run tv` listens by itself, and `npm run log` (only the listening)
 can be started before or after the reader.
@@ -306,8 +307,12 @@ and `notes/reader-menu.md`).
   by default; Left / Right: while a book plays, every 28 minutes
   without a key, a pause of about a second just after a sentence's end
   for a video in the page's colour - the screen looks the same - which
-  holds off the TV's screen saver); Send the log to a computer, The
-  probe - rows for the making of the reader.
+  holds off the TV's screen saver); **Refresh video** (FOR THE MAKING,
+  zip 21: Hidden - under the whole page, nothing seen, the default - or
+  Shown - under the text, where its grey may look different to the
+  page's); **Refresh length** (FOR THE MAKING, zip 23: how long the
+  video plays - 1 s, the default, 0.5 s, 0.2 s or 2 frames); Send the
+  log to a computer, The probe - rows for the making of the reader.
 - **The page's menu > Test the screen refresh** (FOR THE MAKING, out
   when tuned): the refresh at the next sentence's end now - the clock
   at the foot's right counts down to it ("Refresh in 3 s",

@@ -10,10 +10,16 @@
 // has to be waiting before the TV is started - and ends when the reader
 // is left by its menu's Exit (this one goes on listening).
 //
+// A NEW START KEEPS THE LAST LOG (zip 22 - the owner, 2026-12-14: "it
+// created a new log when I switched on TV this morning - bye,bye
+// overnight log as no rotation"): the reader.txt there is moved into
+// logs/ as reader-<its start, YYYY-MM-DD_hh-mm-ss>.txt before the new
+// one is written; the newest 50 are kept there.
+//
 // The PROBE's log (its own "Send the log to a computer") comes whole, in
 // one piece: it is written to probe.txt and only said here.
 //
-// Neither file is tracked. It answers anybody on the network who calls it
+// None of these files is tracked. It answers anybody on the network who calls it
 // and keeps nothing else: run it while a log is wanted. Ctrl+C ends it.
 
 'use strict';
@@ -30,6 +36,60 @@ const READER_FILE = 'reader.txt';
 const PROBE_FILE = 'probe.txt';
 /** The most of a body kept. */
 const MOST = 4 * 1024 * 1024;
+/** The folder the reader's earlier logs are kept in. */
+const OLD_DIR = 'logs';
+/** How many earlier logs are kept there (the oldest go). */
+const OLD_MOST = 50;
+
+/**
+ * Two digits.
+ * @param {number} n a number below 100.
+ * @returns {string} it, with a 0 before one digit.
+ */
+function two(n) {
+  return (n < 10 ? '0' : '') + n;
+}
+
+/**
+ * Moves the reader's last log into logs/ (a new start is about to
+ * write over it), named by the start its "started:" line gives - or the
+ * file's own time - and lets the oldest go past OLD_MOST.
+ * @returns {string} where it went ('' when there was none).
+ */
+function keepLast() {
+  let text;
+  let stat;
+  try {
+    stat = fs.statSync(READER_FILE);
+    if (!stat.size) {
+      return '';
+    }
+    text = fs.readFileSync(READER_FILE, 'utf8').slice(0, 2000);
+  } catch (e) {
+    return '';
+  }
+  const m = /started: ([^\n(]+)/.exec(text);
+  let when = m ? new Date(m[1].trim()) : new Date(NaN);
+  if (isNaN(when.getTime())) {
+    when = stat.mtime;
+  }
+  const name = 'reader-' + when.getFullYear() + '-' + two(when.getMonth() + 1) + '-' + two(when.getDate()) + '_' +
+    two(when.getHours()) + '-' + two(when.getMinutes()) + '-' + two(when.getSeconds());
+  try {
+    fs.mkdirSync(OLD_DIR, {recursive: true});
+    let to = OLD_DIR + '/' + name + '.txt';
+    for (let n = 2; fs.existsSync(to); n++) {
+      to = OLD_DIR + '/' + name + '-' + n + '.txt';
+    }
+    fs.renameSync(READER_FILE, to);
+    const old = fs.readdirSync(OLD_DIR).filter((f) => /^reader-.*\.txt$/.test(f)).sort();
+    old.slice(0, Math.max(0, old.length - OLD_MOST)).forEach((f) => fs.unlinkSync(OLD_DIR + '/' + f));
+    return to;
+  } catch (e) {
+    console.log(clock() + '  (the last log could not be kept: ' + e.message + ')');
+    return '';
+  }
+}
 
 /**
  * This computer's IPv4 addresses on its networks.
@@ -74,8 +134,10 @@ function take(request, body, size) {
   }
   // the reader's: the lines after those it sent before; at=0 is a new log
   if (at[1] === '0') {
+    const kept = keepLast();
     fs.writeFileSync(READER_FILE, body);
-    console.log(clock() + '  ---- the reader at ' + request.socket.remoteAddress + ' begins its log -> ' + READER_FILE);
+    console.log(clock() + '  ---- the reader at ' + request.socket.remoteAddress + ' begins its log -> ' + READER_FILE +
+      (kept ? ' (the last one kept as ' + kept + ')' : ''));
   } else {
     fs.appendFileSync(READER_FILE, body);
   }

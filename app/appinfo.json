@@ -1,6 +1,6 @@
 {
   "id": "com.epubunum.reader",
-  "version": "0.0.20",
+  "version": "0.0.23",
   "vendor": "WhisperBooks",
   "type": "web",
   "main": "index.html",

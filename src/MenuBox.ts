@@ -23,7 +23,7 @@ import {openLinkPanel} from './LinkPanel';
 import {log} from './Log';
 import {logGoesTo, sayEnd, sendLogTo} from './LogSend';
 import {openPad} from './PadBox';
-import {keepScreen, stepKeepScreen} from './ScreenOn';
+import {keepScreen, refreshLength, refreshVideo, stepKeepScreen, stepRefreshLength, stepRefreshVideo} from './ScreenOn';
 import {load} from './Store';
 import {closeLayer, Item, KEY, Layer, make, openLayer} from './Ui';
 import {VERSION} from './Version';
@@ -285,6 +285,16 @@ function openSettings(): void {
     {
       label: 'Keep the screen on', value: keepScreen(), step: stepKeepScreen,
       about: 'While a book plays, every 28 minutes without a key: a pause of about a second at a sentence\'s end for a video that holds off the TV\'s screen saver'
+    },
+    {
+      // FOR THE MAKING (zip 21): out once one of them is known to work
+      label: 'Refresh video', value: refreshVideo(), step: stepRefreshVideo,
+      about: 'Hidden under the page (nothing seen), or Shown under the text (its colour may differ)'
+    },
+    {
+      // FOR THE MAKING (zip 23): out once the shortest that works is known
+      label: 'Refresh length', value: refreshLength(), step: stepRefreshLength,
+      about: 'How long the refresh\'s video plays: 1 s, 0.5 s, 0.2 s or 2 frames'
     },
     {label: 'Send the log to a computer', value: logGoesTo() ? 'going to ' + logGoesTo() : '', run: sendLog},
     {

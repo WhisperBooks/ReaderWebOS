@@ -382,7 +382,7 @@ html, body {
   color: #b9965a;
 }
 
-/* Keep the screen on's video (ScreenOn.ts): the size of the screen, the page's colour, under the page's text */
+/* Keep the screen on's video (ScreenOn.ts): the size of the screen, the page's colour; in the page: under its text (Shown), in the body: under the whole page (Hidden) */
 .screenvideo {
   position: absolute;
   left: 0;

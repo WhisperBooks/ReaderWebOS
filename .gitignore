@@ -13,3 +13,4 @@ app/js/reader.js
 app/js/reader.js.map
 # the reader's log, taken off the TV
 reader.txt
+logs/

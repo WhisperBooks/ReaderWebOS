@@ -36,14 +36,20 @@ import {log} from './Log';
 const SRC = 'media/screen.mp4';
 /** The name the setting is kept under. */
 const KEY = 'readerKeepScreen';
+/** The name "Refresh video" is kept under (zip 21, for the making). */
+const KEY_SHOWN = 'readerRefreshVideo';
 /** Time without a key before a refresh (the TV's is 30 minutes). */
 const DUE_MS = 28 * 60 * 1000;
 /** How far ahead a sentence's end is looked for, seconds. */
 const SENTENCE_MOST_S = 20;
 /** How far past the sentence's last clip the book is paused, seconds (the next word lit: played again from it). */
 const PAST_END_S = 0.08;
-/** How long the video plays. */
-const PLAY_MS = 1000;
+/** The lengths the video may play (zip 23, for the making - "We know one sec works but what about a frame or two?"). */
+const LENGTHS = ['1 s', '0.5 s', '0.2 s', '2 frames'];
+/** Each length's time, ms ("2 frames": the most waited if the frames are not counted - 25 fps). */
+const LENGTH_MS = [1000, 500, 200, 80];
+/** The name "Refresh length" is kept under. */
+const KEY_LENGTH = 'readerRefreshLength';
 /** The longest wait for the video to play before the book goes on without it. */
 const VIDEO_MOST_MS = 6000;
 /** The longest wait for the book's sound to come back before it is said. */
@@ -75,6 +81,14 @@ export interface ScreenHost {
 
 /** The setting (null = not read yet). */
 let on: boolean | null = null;
+/** Whether the video is shown under the page's text (false: hidden under the whole page; null = not read yet). */
+let shown: boolean | null = null;
+/** The length's index in LENGTHS (-1 = not read yet). */
+let lengthAt = -1;
+/** Frames shown since the video began to play (counted by requestVideoFrameCallback where there is one). */
+let frames = 0;
+/** Which refresh it is (a frame's callback left over from an earlier one is not counted). */
+let refreshNo = 0;
 /** The page's lending (null = not started). */
 let host: ScreenHost | null = null;
 /** The video element, made at the first refresh. */
@@ -140,8 +154,115 @@ export function stepKeepScreen(by: number): string {
 }
 
 /**
+ * Where the refresh's video is (zip 21 - the owner, 23:52: "The test
+ * shows the background colour change - it's noticable but not a
+ * show-stopper"): the TV puts video through its own picture processing,
+ * so the page's grey in a video is not the page's grey on the screen.
+ * HIDDEN (the default): under the whole page - its background over it,
+ * nothing seen; whether the TV still counts it as full-screen playback
+ * is the question. SHOWN: under the page's text, over its background
+ * (zip 19's, which reset the count on his TV). For the making.
+ * @returns 'Hidden' or 'Shown'.
+ */
+export function refreshVideo(): string {
+  if (shown === null) {
+    shown = false;
+    try {
+      shown = window.localStorage.getItem(KEY_SHOWN) === 'Shown';
+    } catch (e) {
+      // (no storage: Hidden)
+    }
+  }
+  return shown ? 'Shown' : 'Hidden';
+}
+
+/**
+ * Steps "Refresh video" (Left / Right on its row) and keeps it.
+ * @param by -1 (Hidden) or 1 (Shown).
+ * @returns the value now.
+ */
+export function stepRefreshVideo(by: number): string {
+  const next = by > 0;
+  if (next !== (refreshVideo() === 'Shown')) {
+    shown = next;
+    try {
+      window.localStorage.setItem(KEY_SHOWN, next ? 'Shown' : 'Hidden');
+    } catch (e) {
+      // (not kept: this run only)
+    }
+    log('screen: the refresh video - ' + (next ? 'Shown' : 'Hidden'));
+  }
+  return refreshVideo();
+}
+
+/**
+ * How long the refresh's video plays (for the making - zip 23: LG resets
+ * the count "when a fullscreen video playback starts"; is a start enough?).
+ * @returns one of LENGTHS ('1 s' unless set).
+ */
+export function refreshLength(): string {
+  if (lengthAt < 0) {
+    lengthAt = 0;
+    try {
+      const kept = LENGTHS.indexOf(window.localStorage.getItem(KEY_LENGTH) || '');
+      lengthAt = kept >= 0 ? kept : 0;
+    } catch (e) {
+      // (no storage: 1 s)
+    }
+  }
+  return LENGTHS[lengthAt];
+}
+
+/**
+ * Steps "Refresh length" (Left / Right on its row) and keeps it.
+ * @param by -1 (longer) or 1 (shorter).
+ * @returns the length now.
+ */
+export function stepRefreshLength(by: number): string {
+  refreshLength();
+  const next = Math.max(0, Math.min(LENGTHS.length - 1, lengthAt + (by > 0 ? 1 : -1)));
+  if (next !== lengthAt) {
+    lengthAt = next;
+    try {
+      window.localStorage.setItem(KEY_LENGTH, LENGTHS[next]);
+    } catch (e) {
+      // (not kept: this run only)
+    }
+    log('screen: the refresh length - ' + LENGTHS[next]);
+  }
+  return LENGTHS[lengthAt];
+}
+
+/**
+ * Counts the video's frames as they are shown (requestVideoFrameCallback,
+ * Chromium 83 and later - not on Chromium 68: the time alone then), and
+ * ends the play at the second when the length is "2 frames".
+ * @param v the video.
+ */
+function countFrames(v: HTMLVideoElement): void {
+  const ask = (v as unknown as {requestVideoFrameCallback?: (fn: () => void) => number}).requestVideoFrameCallback;
+  if (typeof ask !== 'function') {
+    return;
+  }
+  const mine = refreshNo;
+  // One frame shown: counted, the next asked for while the video is this refresh's.
+  const shownOne = (): void => {
+    if (step !== 'video' || mine !== refreshNo) {
+      return;
+    }
+    frames++;
+    if (refreshLength() === '2 frames' && frames >= 2) {
+      end('');
+      return;
+    }
+    ask.call(v, shownOne);
+  };
+  ask.call(v, shownOne);
+}
+
+/**
  * The video element, made once with its listeners (muted, the size of
- * the screen, under the page's text).
+ * the screen; where it lies is refreshVideo's).
  * @returns it.
  */
 function element(): HTMLVideoElement {
@@ -159,8 +280,10 @@ function element(): HTMLVideoElement {
   v.addEventListener('playing', () => {
     if (step === 'video' && !playedAt) {
       playedAt = Date.now();
-      log('screen: the video plays ' + (playedAt - pausedAt) + ' ms after the book paused');
-      endTimer = window.setTimeout(() => end(''), PLAY_MS);
+      log('screen: the video plays ' + (playedAt - pausedAt) + ' ms after the book paused (' + refreshVideo() + ', ' +
+        refreshLength() + ')');
+      // (2 frames: ended by their count where they are counted, by the time at the most)
+      endTimer = window.setTimeout(() => end(''), LENGTH_MS[LENGTHS.indexOf(refreshLength())]);
     }
   });
   v.addEventListener('pause', () => {
@@ -217,13 +340,18 @@ function begin(): void {
   stepAt = Date.now();
   pausedAt = stepAt;
   playedAt = 0;
+  frames = 0;
+  refreshNo++;
   host.pause();
   const v = element();
-  if (v.parentNode !== host.root) {
-    host.root.insertBefore(v, host.root.firstChild);
+  // Shown: the page's bottom-most child (over its background); Hidden: the body's, under the whole page
+  const parent = refreshVideo() === 'Shown' ? host.root : document.body;
+  if (v.parentNode !== parent) {
+    parent.insertBefore(v, parent.firstChild);
   }
   v.style.display = 'block';
   v.src = SRC;
+  countFrames(v);
   let promise: Promise<void> | undefined;
   try {
     promise = v.play();
@@ -249,6 +377,19 @@ function end(why: string): void {
   window.clearTimeout(endTimer);
   endTimer = 0;
   const v = video;
+  // the frames the engine says it showed (getVideoPlaybackQuality), and those counted - before the video is let go
+  let shownFrames = '';
+  if (v && typeof v.getVideoPlaybackQuality === 'function') {
+    try {
+      const q = v.getVideoPlaybackQuality();
+      shownFrames = ', ' + (q.totalVideoFrames - q.droppedVideoFrames) + ' frames shown by the engine\'s count';
+    } catch (e) {
+      // (not said)
+    }
+  }
+  if (frames) {
+    shownFrames += ', ' + frames + ' counted as shown';
+  }
   if (v) {
     try {
       if (!v.paused) {
@@ -267,7 +408,7 @@ function end(why: string): void {
   if (why) {
     log('screen: ' + why + ' - the book goes on');
   } else {
-    log('screen: the video let go after ' + (Date.now() - playedAt) + ' ms of play');
+    log('screen: the video let go after ' + (Date.now() - playedAt) + ' ms of play' + shownFrames);
   }
   if (host && host.open()) {
     step = 'back';

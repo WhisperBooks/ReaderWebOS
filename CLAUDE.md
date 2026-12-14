@@ -277,6 +277,9 @@ it, no index read again (9r); the TV is a 2023 43QNED756RA on webOS TV
 (9q).
 
 WHAT HE IS IN THE MIDDLE OF, AND WHAT WAITS FOR HIS WORD:
+- ZIP 21 TO RUN (on 20): the refresh's video HIDDEN under the page -
+  does it still reset the count? (9t). Zip 20's test row showed the
+  video's grey differ from the page's on his TV.
 - ZIP 20 TO RUN: Keep the screen on as tuned - where the pause falls
   (just after a full stop, the next sentence from its first word?), the
   gap (Chrome: 1.1 s), the page's menu > Test the screen refresh and
@@ -387,7 +390,13 @@ on him, nothing that takes the sound over.
    row's countdown; "tv: settings" - refused, or keys: a timeout to
    read? (then the 28 minutes could come from it). WHEN HE CALLS IT
    TUNED: Test the screen refresh OUT. An OLED's try (preferredType 2):
-   whoever has one.
+   whoever has one. ZIP 21 FIRST (9t): a 35-minute run with Refresh
+   video HIDDEN - no screen saver: Hidden stays and the row comes OUT
+   (and askScreenSettings: "Access denied", 9u); THEN zip 23's lengths,
+   one 35-minute run each, the shortest first (9v) - the shortest that
+   works becomes the length, the row OUT;
+   the saver came: back to Shown (the grey differs, "not a
+   show-stopper") and the row OUT.
 1. Bedtime's night and Recall (zip 14, never run - 9k): the
    "bedtime:" lines, OK held told from a short OK, Recall in the
    morning. THE SYNC: "seems good"; a lit word evenly late or early is
@@ -1511,4 +1520,77 @@ main.ts.
   "Next" put in order (0.0.20's log, Bedtime's night, the library),
   "Owed" (the supporters' shelf for Epubunum's supporter-packs.md).
 
-Last number used: 20
+## Zip 21 (on top of zip 20): the refresh's video hidden under the page (the grey differed)
+
+NO PACKAGE CHANGE.
+
+Files: README.md, CLAUDE.md, notes/webOS.md, app/appinfo.json,
+app/js/version.js, app/css/reader.css (a comment), src/ScreenOn.ts,
+MenuBox.ts.
+- The owner, 23:52, of zip 20's test row: "The test shows the
+  background colour change - it's noticable but not a show-stopper.
+  Could we possibly make the colour the same as background?" - the TV's
+  picture processing, not the value (notes/webOS.md 9t).
+- ScreenOn.ts refreshVideo / stepRefreshVideo ("readerRefreshVideo",
+  Hidden by default): Hidden - the video the body's first child (under
+  the page's stack, its background over it); Shown - the page's
+  bottom-most child (as before). The log says which. MenuBox: Settings
+  > Refresh video (FOR THE MAKING).
+- SEEN HERE (Chrome 158 headless): `npm run check` all right; the test
+  row with Hidden: the video playing in the BODY, the gap 1.1 s; the
+  row set Shown: the video in the page, the gap 1.1 s; the Settings
+  row "< Hidden >" with its words (looked at).
+- NOT KNOWN UNTIL THE TV: whether a hidden video resets the screen
+  saver's count (a 35-minute run); whether the grey is then unseen.
+
+## Zip 22 (on top of zip 21): logcatch keeps the last log; the night and the settings' refusal written up
+
+NO PACKAGE CHANGE.
+
+Files: README.md, CLAUDE.md, notes/webOS.md, .gitignore, tools/
+logcatch.js, app/appinfo.json, app/js/version.js.
+- The owner, 09:37 - 09:39 (2026-12-14): "Full night without
+  screensaver - next test is hidden video"; "it created a new log when
+  I switched on TV this morning - bye,bye overnight log as no rotation".
+- logcatch.js keepLast: before a new start's log is written, the
+  reader.txt there is moved to logs/reader-<its "started:" time,
+  YYYY-MM-DD_hh-mm-ss>.txt (the file's own time if no such line; -2,
+  -3 ... if the name is taken), the newest 50 kept; said in the window.
+  .gitignore: logs/.
+- notes/webOS.md 9u: the night (0.0.20, no screen saver, its log lost);
+  the settings service "Access denied" for all three categories - the
+  timeout cannot be read: the 28 minutes stay; askScreenSettings to come
+  OUT with the test row.
+- SEEN HERE: `npm run check` all right; logcatch on a port, three
+  starts POSTed (at=0, then a later line each): logs/ held the first two
+  by their start times, reader.txt the third whole.
+- NOT KNOWN UNTIL HIS COMPUTER RUNS IT: nothing new (Node's own
+  rename / mkdir on Windows).
+
+## Zip 23 (on top of zip 22): Refresh length - is a frame or two enough?
+
+NO PACKAGE CHANGE.
+
+Files: README.md, CLAUDE.md, notes/webOS.md, app/appinfo.json,
+app/js/version.js, src/ScreenOn.ts, MenuBox.ts.
+- The owner, 09:57: "Actually there is one other thing to test here.
+  Making the hidden video shorter. We know one sec works but what about
+  a frame or two?" - notes/webOS.md 9v. He was told to install it only
+  after the hidden-video run (begun 09:53:45, its verdict about 10:26).
+- ScreenOn.ts refreshLength / stepRefreshLength ("readerRefreshLength",
+  '1 s' unless set; 1 s, 0.5 s, 0.2 s, 2 frames); countFrames: frames
+  counted by requestVideoFrameCallback where the engine has it (a
+  callback of an earlier refresh not counted - refreshNo), "2 frames"
+  ended at the second counted, 80 ms at the most; end() logs the
+  engine's getVideoPlaybackQuality count and the count. MenuBox:
+  Settings > Refresh length (FOR THE MAKING).
+- SEEN HERE (Chrome 158 headless): `npm run check` all right (the
+  callback felt for, not assumed: Chromium 68 clean); 1 s: the gap 1.1
+  s, 26 frames counted; 0.5 s: 0.6 s, 13; 2 frames, three in a run: 2
+  counted each, let go 19 - 34 ms after the start, the gap 0.10 s (a
+  first try counted an earlier refresh's frames too - mended by
+  refreshNo, then seen right).
+- NOT KNOWN UNTIL THE TV: whether 2 frames (or 0.2, 0.5 s) still resets
+  the count; the gap there (its start 0.45 - 1.3 s).
+
+Last number used: 23

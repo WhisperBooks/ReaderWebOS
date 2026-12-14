@@ -880,3 +880,53 @@ screen-ish values: CAN THE TIMEOUT BE READ?); appinfo.json
 "screenSaverProperties": {"preferredType": 2} - OLED only by LG's page,
 nothing on his LCD expected (does the packager or the TV say anything
 of it?).
+
+### 9t. The reader 0.0.20's test row - THE VIDEO'S GREY IS NOT THE PAGE'S (seen, 23:52) - and zip 21
+
+- The owner, 23:52: "The test shows the background colour change -
+  it's noticable but not a show-stopper. Could we possibly make the
+  colour the same as background?" The clip is #1e1e1e to the byte (it
+  decodes to 30,30,30) and Chrome shows no change: THE TV PUTS VIDEO
+  THROUGH ITS OWN PICTURE PROCESSING (its picture mode), not the app's
+  graphics' - the same value does not look the same, and would change
+  with the picture mode. Not mended by a number.
+- ZIP 21: "Refresh video" (Settings, for the making) - HIDDEN, the
+  default: the video under the WHOLE page (the body's first child, z
+  -1 under the page's stack), the page's background over it - nothing
+  seen. SHOWN: as 0.0.19 / 0.0.20 (under the text). TO PROBE: DOES A
+  HIDDEN VIDEO STILL RESET THE SAVER'S COUNT? (a run of 35 minutes
+  without a key, a book playing; LG's FAQ says "occupies 100% of the
+  viewport" - whether covered counts is not written).
+
+### 9u. The reader 0.0.20, a night (2026-12-13 / 14) - and the settings service: Access denied
+
+- The owner, 09:37: "Full night without screensaver" - 0.0.20's Keep
+  the screen on, overnight. ITS LOG IS LOST: the TV switched on in the
+  morning started the reader anew and logcatch wrote over reader.txt
+  ("bye,bye overnight log as no rotation") - zip 22 keeps the last one.
+- THE SETTINGS SERVICE REFUSES: getSystemSettings for "general",
+  "option" and "picture" without keys - each "Access denied" (0.45 -
+  1.17 s after the start). THE SCREEN SAVER'S TIMEOUT CANNOT BE READ
+  by a Developer Mode app holding "systemconfig.query": the 28 minutes
+  stay; an OLED rests on preferredType 2. askScreenSettings comes out
+  with the test row.
+- The TV's address was 192.168.1.240 this morning (192.168.1.234 the
+  day before: DHCP).
+
+### 9v. The reader 0.0.23: how short may the refresh's video be? - NOTHING SEEN ON THE TV YET
+
+- The owner, 09:57 (during the hidden-video run begun 09:53:45): "We
+  know one sec works but what about a frame or two?" LG: the count is
+  reset "when a fullscreen video playback starts" - a start may be all.
+- ZIP 23: Settings > Refresh length - 1 s (the default; what 0.0.19
+  - 0.0.20 played), 0.5 s, 0.2 s, 2 frames (ended by
+  requestVideoFrameCallback's count of two shown - Chromium 83 and
+  later, his 108; on 68 by 80 ms). The log: "the video plays ... (Hidden
+  | Shown, <length>)", "let go after N ms of play, F frames shown by the
+  engine's count, C counted as shown".
+- CHROME HERE: 1 s - the gap 1.1 s; 0.5 s - 0.6 s; 2 frames - 0.10 s
+  (the video let go 19 - 34 ms after it began). On his TV the video's
+  start was 0.45 s warm, 1.3 s cold (9r): 2 frames there would be about
+  0.5 s of gap.
+- TO PROBE, ONE 35-MINUTE RUN A LENGTH, the shortest first: 2 frames -
+  no screen saver: done; else 0.2 s, 0.5 s.
