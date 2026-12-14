@@ -23,6 +23,7 @@ export interface Choice {
  */
 export function openBox(title: string, text: string, choices: Choice[]): Layer {
   const layer = new Layer('shade');
+  layer.wrap = true;
   const box = make('div', 'box');
   const list = make('div', 'rows');
   // Closes the box, then does an answer.

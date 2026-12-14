@@ -14,7 +14,8 @@ import {startLogSending} from './LogSend';
 import {selfTest} from './Sha256';
 import {onServersChanged, startServers, theServers, tryAddress} from './Servers';
 import {isAddress, load} from './Store';
-import {askScreenSettings, askTv} from './Tv';
+import {applyTheme, themeName, themesRevision} from './Themes';
+import {askTv} from './Tv';
 import {listenForKeys} from './Ui';
 import {VERSION} from './Version';
 
@@ -30,6 +31,8 @@ async function start(): Promise<void> {
   log('ReaderWebOS ' + VERSION);
   log('started: ' + new Date().toString());
   log('engine: ' + navigator.userAgent);
+  applyTheme();
+  log('theme: ' + themeName() + ' (themes revision ' + themesRevision() + ')');
   const wrong = selfTest();
   if (wrong) {
     log('hashes: WRONG - ' + wrong + ': link 2 cannot be spoken here');
@@ -61,8 +64,6 @@ async function start(): Promise<void> {
   const words = tv.model ? tv.model + (tv.sdk ? ', webOS ' + tv.sdk : '') : '';
   setTvWords(words);
   startPage(words);
-  // (zip 20: whether the screen saver's timeout can be read - only logged)
-  void askScreenSettings();
   startServers(tv.address);
   startBooks();
   // a computer has no TV to tell the network: the page's address may name a BookManager (?bm=10.0.0.20:47821)

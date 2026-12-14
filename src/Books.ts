@@ -46,6 +46,10 @@ export interface BookMeta {
   authors: string[];
   /** dc:identifier ('' = none). */
   identifier: string;
+  /** dc:date's year (0 = none; -1 = kept by a version that did not read it: read again - zip 29). */
+  year: number;
+  /** dc:subject, the first - often a genre ('' = none). */
+  genre: string;
   /** Why it cannot be read ('' = it can; 'not a ZIP' = not whole on the server). */
   problem: string;
   /** The cover's path in the book ('' = none). */
@@ -184,6 +188,7 @@ function metaOf(o: unknown): BookMeta | null {
   }
   return {
     size: m.size, modified: fit(m.modified), title: fit(m.title), authors: authors, identifier: fit(m.identifier),
+    year: typeof m.year === 'number' && m.year >= 0 && m.year < 10000 ? Math.floor(m.year) : -1, genre: fit(m.genre),
     problem: fit(m.problem), coverPath: fit(m.coverPath), coverType: fit(m.coverType), coverHow: fit(m.coverHow),
     coverOffset: count(m.coverOffset), coverLength: count(m.coverLength), coverSize: count(m.coverSize),
     coverMethod: m.coverMethod === 8 ? 8 : 0
@@ -360,6 +365,17 @@ export function keepCoverPlace(book: Book, place: CoverPlace | null): void {
 }
 
 /**
+ * The year in a date (the Delphi reader's YearOf): its first four digits
+ * together - "2007-01-01", "c. 1898" ...
+ * @param date the date.
+ * @returns the year (0 = none).
+ */
+function yearOf(date: string): number {
+  const m = /\d{4}/.exec(date);
+  return m ? Number(m[0]) : 0;
+}
+
+/**
  * Reads one book's package and keeps what it says.
  * @param book the book.
  * @returns '' when something was kept of it (its details, or its problem);
@@ -370,7 +386,8 @@ async function readOne(book: Book): Promise<'' | 'book' | 'server'> {
   const started = Date.now();
   const slicer = new Slicer();
   const meta: BookMeta = {
-    size: book.size, modified: book.modified, title: '', authors: [], identifier: '', problem: '', coverPath: '',
+    size: book.size, modified: book.modified, title: '', authors: [], identifier: '', year: 0, genre: '', problem: '',
+    coverPath: '',
     coverType: '', coverHow: '', coverOffset: 0, coverLength: 0, coverSize: 0, coverMethod: 0
   };
   let calls = 0;
@@ -383,6 +400,8 @@ async function readOne(book: Book): Promise<'' | 'book' | 'server'> {
     meta.title = fit(pkg.title);
     meta.authors = pkg.authors.map(fit).filter((a) => !!a);
     meta.identifier = fit(pkg.identifier);
+    meta.year = yearOf(pkg.date);
+    meta.genre = fit(pkg.subject);
     meta.coverPath = pkg.coverPath.length <= TEXT_MOST ? pkg.coverPath : '';
     meta.coverType = meta.coverPath ? fit(pkg.coverType) : '';
     meta.coverHow = meta.coverPath ? pkg.coverHow : '';
@@ -475,8 +494,13 @@ function wanted(server: Server): Book[] {
   if (server.state !== 'books' || (serverLater[server.id] || 0) > now) {
     return [];
   }
-  return server.books.filter((b) => !detailsOf(b) && (later[keyOf(b)] || 0) <= now && settled(b, now)).sort((a, b) =>
-    a.name.toLowerCase() < b.name.toLowerCase() ? -1 : a.name.toLowerCase() > b.name.toLowerCase() ? 1 : 0);
+  // (zip 29: a book kept by a version that read no year and genre is read again - after the books not read at all)
+  const fresh = (b: Book): number => detailsOf(b) ? 1 : 0;
+  return server.books.filter((b) => {
+    const meta = detailsOf(b);
+    return (!meta || (meta.year < 0 && !meta.problem)) && (later[keyOf(b)] || 0) <= now && settled(b, now);
+  }).sort((a, b) => fresh(a) - fresh(b) ||
+    (a.name.toLowerCase() < b.name.toLowerCase() ? -1 : a.name.toLowerCase() > b.name.toLowerCase() ? 1 : 0));
 }
 
 /**

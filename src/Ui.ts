@@ -75,6 +75,8 @@ export class Layer {
   onClosed: (() => void) | null = null;
   /** Told when the choice has moved to another item. */
   onChoice: (() => void) | null = null;
+  /** Whether Up on the first row goes to the last and Down on the last to the first (a menu's, zip 33). */
+  wrap = false;
 
   /**
    * Makes a layer.
@@ -104,7 +106,8 @@ export class Layer {
     this.rows = rows;
     let kept = false;
     rows.forEach((row, r) => row.forEach((item, c) => {
-      if (was && item.key === was.key && item.run) {
+      // (its first place, an item in more than one)
+      if (!kept && was && item.key === was.key && item.run) {
         this.r = r;
         this.c = c;
         kept = true;
@@ -165,8 +168,10 @@ export class Layer {
    * Marks the chosen item's element (class "focus") and no other.
    */
   private show(): void {
-    this.rows.forEach((row, r) => row.forEach((item, c) => {
-      const on = r === this.r && c === this.c && !!item.run;
+    // (by the item, not its place: an item in more than one place - the library's larger cover - framed once)
+    const chosen = this.chosen();
+    this.rows.forEach((row) => row.forEach((item) => {
+      const on = item === chosen && !!item.run;
       if (item.el.classList.contains('focus') !== on) {
         item.el.classList.toggle('focus', on);
       }
@@ -210,17 +215,21 @@ export class Layer {
 
   /**
    * Moves the choice by the arrows: up and down to the next row that has
-   * an item to choose (the nearest place in it), left and right within
+   * an item to choose (the nearest place in it; a layer that wraps goes
+   * round from the last to the first and back), left and right within
    * the row.
    * @param dr rows, down positive.
    * @param dc places, right positive.
+   * @param held whether it is a held key's repeat (one does not wrap: a list held down stops at its end).
    * @returns whether it moved.
    */
-  move(dr: number, dc: number): boolean {
+  move(dr: number, dc: number, held = false): boolean {
+    // (an item in more than one place - the library's larger cover, zip 29: its other places are passed over)
+    const now = this.chosen();
     if (dc) {
       const row = this.rows[this.r] || [];
       for (let c = this.c + dc; c >= 0 && c < row.length; c += dc) {
-        if (row[c].run) {
+        if (row[c].run && row[c] !== now) {
           this.choose(this.r, c);
           return true;
         }
@@ -235,9 +244,22 @@ export class Layer {
           best = c;
         }
       });
-      if (best >= 0) {
+      if (best >= 0 && row[best] !== now) {
         this.choose(r, best);
         return true;
+      }
+    }
+    // (a menu wraps round: past its last row to its first, above its first to its last - the owner, 2026-12-14
+    // 17:25: "The menus should wrap around"); a fresh press only - a key held stops at the end)
+    if (this.wrap && !held) {
+      for (let r = dr > 0 ? 0 : this.rows.length - 1; r !== this.r; r += dr) {
+        const row = this.rows[r];
+        for (let c = 0; c < row.length; c++) {
+          if (row[c].run && row[c] !== now) {
+            this.choose(r, c);
+            return true;
+          }
+        }
       }
     }
     return false;
@@ -378,9 +400,9 @@ export function listenForKeys(onAny: (code: number, e: KeyboardEvent) => void): 
     if (layer.onKey && layer.onKey(code, e)) {
       // (the layer's own)
     } else if (code === KEY.UP) {
-      layer.move(-1, 0);
+      layer.move(-1, 0, e.repeat);
     } else if (code === KEY.DOWN) {
-      layer.move(1, 0);
+      layer.move(1, 0, e.repeat);
     } else if (code === KEY.LEFT) {
       layer.move(0, -1);
     } else if (code === KEY.RIGHT) {

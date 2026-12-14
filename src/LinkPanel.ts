@@ -138,6 +138,7 @@ export function openLinkPanel(): void {
   }
   log('panel: Private library opened');
   panel = new Layer('shade');
+  panel.wrap = true;
   const box = make('div', 'box');
   box.appendChild(make('div', 'boxtitle', 'Private library'));
   box.appendChild(make('div', 'rows'));

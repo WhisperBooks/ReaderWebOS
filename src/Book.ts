@@ -18,6 +18,7 @@
 //   problem said, not with the next chapter tried and the next (each its
 //   own 15 s).
 
+import {endsSentence} from './Sentence';
 import {
   audioType,
   Block,
@@ -669,20 +670,20 @@ export class Book {
   }
 
   /**
-   * Each clip's sentence: a sentence ends after ".", "!" or "?" (quotes and
-   * brackets after it allowed), or at its block's end.
+   * Each clip's sentence: a sentence ends where Sentence.endsSentence
+   * says (zip 26: Epubunum's EpubEndsSentence - its abbreviations and
+   * initials - and a full stop before a lower-case word ends nothing), or
+   * at its block's end.
    * @param texts each clip's text and what follows it up to the next clip.
    */
   private makeSentences(texts: string[]): void {
     this.sentenceOf = [];
     let start = 0;
     for (let i = 0; i < this.clips.length; i++) {
-      const trimmed = texts[i].replace(/[\s"'\u2019\u201d)\]]+$/, '');
-      const last = trimmed.slice(-1);
       const blockEnds =
         i + 1 >= this.clips.length ||
         this.blockOf.get(this.clips[i + 1].textId) !== this.blockOf.get(this.clips[i].textId);
-      if (blockEnds || (last !== '' && '.!?'.includes(last))) {
+      if (blockEnds || endsSentence(texts[i], texts[i + 1])) {
         for (let k = start; k <= i; k++) {
           this.sentenceOf[k] = [start, i];
         }
@@ -910,13 +911,20 @@ export class Book {
   }
 
   /**
-   * The end of the next clip that ends a sentence, ahead of the sound
-   * (Keep the screen on, zip 20: the book is paused there).
-   * @param endsSentence whether the text a clip reads ends a sentence (by its id).
+   * Where to pause at the next sentence's end, ahead of the sound, and
+   * the clip to go on from (Keep the screen on, zip 20). ZIP 25: IN THE
+   * SILENCE after the sentence's last clip (0.15 s past its end, but
+   * before the next clip's start), the reading then going on from the
+   * next sentence's first clip BY ITS INDEX (resumeAt) - zip 24 paused
+   * 0.15 s into that clip and went on from the word lit: on the TV
+   * (its clock in 0.2 s steps) the word after it was lit, and the first
+   * word mostly not heard.
+   * ZIP 26: a sentence's last clip by the sentences' own reckoning
+   * (makeSentences - the one rule, Sentence.ts), no longer the page's.
    * @param most how far ahead it is looked for, seconds.
-   * @returns that clip's end in the audio, seconds - or -1 when none so near (or in another file).
+   * @returns the moment in the audio and the clip to go on from (-1: as Play would) - null when no sentence ends so near (or in another file).
    */
-  nextSentenceEnd(endsSentence: (textId: string) => boolean, most: number): number {
+  nextSentencePause(most: number): {at: number; next: number} | null {
     const now = this.sound.current.time;
     const url = this.sound.url;
     for (let i = Math.max(0, this.litIndex >= 0 ? this.litIndex : this.clipIndex); i < this.clips.length; i++) {
@@ -924,11 +932,31 @@ export class Book {
       if (clip.begin - now > most || this.audioUrls.get(clip.audio) !== url) {
         break;
       }
-      if (clip.end > now + 0.25 && endsSentence(clip.textId)) {
-        return clip.end;
+      if (clip.end > now + 0.25 && this.sentenceOf[i] && this.sentenceOf[i][1] === i) {
+        const next = this.clips[i + 1];
+        if (next && this.audioUrls.get(next.audio) === url && next.begin >= clip.end - 0.01 && next.begin - clip.end < 3) {
+          return {at: Math.max(clip.end, Math.min(clip.end + 0.15, next.begin - 0.02)), next: i + 1};
+        }
+        return {at: clip.end + 0.15, next: -1};
       }
     }
-    return -1;
+    return null;
+  }
+
+  /**
+   * Plays from a clip of the chapter (Keep the screen on's refresh: the
+   * next sentence's first word); a clip not of it - as Play would.
+   * @param index the clip.
+   */
+  resumeAt(index: number): void {
+    if (this.state.busy || this.state.playing) {
+      return;
+    }
+    if (index >= 0 && index < this.clips.length) {
+      this.startClip(index);
+    } else {
+      this.play();
+    }
   }
 
   /**

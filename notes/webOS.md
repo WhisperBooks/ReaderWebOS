@@ -930,3 +930,61 @@ of it?).
   0.5 s of gap.
 - TO PROBE, ONE 35-MINUTE RUN A LENGTH, the shortest first: 2 frames -
   no screen saver: done; else 0.2 s, 0.5 s.
+
+### 9w. The reader 0.0.22 (09:53 - 10:36, 2026-12-14): A HIDDEN VIDEO RESETS THE COUNT - seen
+
+- The owner, 10:49: "All good". The last key 09:53:34 (OK, the book
+  opened); the refresh 10:21:34 - the video HIDDEN under the whole page
+  ("(Hidden)"), 1145 ms to play (cold), 1046 ms played, the gap 2365
+  ms; the TV's 30 minutes were up 10:23:34 - NO SCREEN SAVER (the next
+  key 10:36:27, his menu). LG's "occupies 100% of the viewport" is the
+  element's size, not what is seen: THE VIDEO NEED NOT SHOW. The grey's
+  difference (9t) is gone.
+- THE SENTENCE'S END WAS FOUND (zip 20's whole word): "the next
+  sentence ends in 0.5 s", the test "in 1.1 s" - BUT THE LAST WORD WAS
+  PLAYED AGAIN: paused at 3531.18 s (its end + 0.08), the reading on
+  "from clip 4225 ... 3530.72 s" - a recording has a silence between
+  sentences; paused in it, the last word is still the one lit, and the
+  reading goes on from the word lit. Zip 24: paused 0.15 s INTO the
+  next sentence's first clip.
+- The test row's refresh (warm): the video 533 ms, the gap 1691 ms.
+
+### 9x. The reader 0.0.24 (11:00 - 11:42, 2026-12-14): 80 ms OF HIDDEN VIDEO RESETS THE COUNT - seen; the TV counts no frames
+
+- The owner, 11:42: "2 frames was OK". The last key 11:02:34 (OK, the
+  book opened - "Going Postal" from the Pi Zero); the refresh 11:30:34:
+  "(Hidden, 2 frames)", 672 ms to play, let go after 87 ms, THE GAP
+  843 ms; the TV's 30 minutes were up 11:32:34 - no screen saver.
+- THE TV COUNTS NO FRAMES: getVideoPlaybackQuality said 0 frames shown
+  (the 1 s test too), requestVideoFrameCallback never called - its
+  video is on the TV's own plane, out of the engine's sight. "2 frames"
+  ended by its 80 ms. SO: THE COUNT IS RESET BY THE PLAYBACK'S START;
+  80 ms is enough.
+- THE READING WENT ON ONE WORD LATE: paused 0.15 s into the next
+  sentence's first clip (zip 24), it went on from the word lit - on the
+  TV the word after (156.18 s paused, on from 156.31 s: a 0.19 s word
+  mostly unheard; 1835.85 / 1835.86 the same). The TV's clock steps 0.2
+  s. Zip 25: paused in the silence, on from the next sentence's first
+  clip BY ITS INDEX.
+- The gaps: the test (1 s, warm) 2072 ms - the video 992 ms to play;
+  the refresh (80 ms) 843 ms. The video's start is most of it.
+
+### 9y. The reader 0.0.25 - NOTHING SEEN ON THE TV YET
+
+Keep the screen on as it is meant to stay: 80 ms, hidden, paused in the
+silence after a sentence and on from the next sentence's first clip
+(Book.resumeAt). TO PROBE: no word played again, none lost ("sound:
+from clip N" the clip after the sentence's last); the gap (about 0.8 s
+expected). Then the test row comes OUT.
+
+### 9z. The reader 0.0.30: Speed with the pitch NOT kept - NOTHING SEEN ON THE TV YET
+
+9b: any playbackRate but 1 played no sound on his TV, the pitch kept
+(as the element keeps it by itself). Zip 30's Reading > Speed (0.5x -
+1.5x by 0.1, the Delphi reader's) sets preservesPitch (and
+webkitPreservesPitch where it is) FALSE away from 1x, true at 1x; the
+log: "sound: speed 1.2 (playbackRate reads 1.2, the pitch not kept)".
+TO PROBE: is there sound at 1.2x and 0.8x so (the voice higher /
+lower)? IF NOT: the TV plays no sound at any other speed whatever is
+asked - the Speed row comes OUT (Chrome here: the element took 1.2 and
+preservesPitch false).

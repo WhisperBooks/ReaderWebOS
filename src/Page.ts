@@ -61,7 +61,7 @@
 import {beginBedtime, marksOf, press} from './Bedtime';
 import {Book, BookState} from './Book';
 import {readAt} from './Books';
-import {screenTest, screenTick, startScreenOn} from './ScreenOn';
+import {screenTick, startScreenOn} from './ScreenOn';
 import {openBox} from './Box';
 import {Block} from './Epub';
 import {log} from './Log';
@@ -73,6 +73,14 @@ import {closeLayer, closeOver, KEY, Layer, make, onTop, openLayer} from './Ui';
 
 /** Where the lit word's line is kept on the screen: this far down the text's window. */
 const READ_LINE = 0.35;
+/** The speeds offered (Reading > Speed - the Delphi reader's 0.5 - 1.5 by 0.1; zip 30). */
+const SPEEDS = [0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5];
+/** Storage key of the speed. */
+const KEY_SPEED = 'readerSpeed';
+/** Storage key of Follow reading: "Scroll" or "Page turns" (zip 30). */
+const KEY_FOLLOW = 'readerFollow';
+/** Page turns: where the reading's line is put when the page is turned, a part of the window from its top. */
+const TURN_LINE = 0.04;
 /** Where the cursor's block is kept when no word is lit in it. */
 const BLOCK_LINE = 0.2;
 /** What the book is doing is shown after this much waiting, ms. */
@@ -116,10 +124,9 @@ const OK_HELD_MS = 700;
 let modeEl: HTMLElement;
 /** The page's layer. */
 const layer = new Layer('page');
-/** Words shown in the clock's place (Keep the screen on's test countdown; null = the clock). */
-let clockWords: string | null = null;
-/** A word that ends a sentence: its last character, closing marks after it (the page's word holds the full stop after it). */
-const SENTENCE_END = /[.!?\u2026]["'\u2019\u201d)\]]*\s*$/;
+/** The clip Keep the screen on's refresh goes on from (the next sentence's first; -1 = as Play would). */
+let resumeClip = -1;
+
 /** Whether the page is open. */
 let isOpen = false;
 /** Told when the page has closed. */
@@ -229,6 +236,63 @@ function shaded(sentence: HTMLElement[]): HTMLElement[] {
     to = Math.min(to, at);
   }
   return sentence.slice(from, to + 1);
+}
+
+/** The speed (1 = as recorded). */
+let speed = 1;
+/** Follow reading: "Scroll" (the reading's line kept where it is read) or "Page turns" (zip 30). */
+let followMode = 'Scroll';
+
+/**
+ * The speed's words.
+ * @returns "1.0x" and the like.
+ */
+function speedWords(): string {
+  return speed.toFixed(1) + 'x';
+}
+
+/**
+ * Steps the speed (Reading > Speed - zip 30): kept, set on the book at once.
+ * Away from 1 the pitch is not kept (Sound.setRate - this TV played no
+ * sound at another speed with it kept: notes/webOS.md 9b).
+ * @param by -1 slower, 1 faster.
+ * @returns the speed's words now.
+ */
+function stepSpeed(by: number): string {
+  let at = SPEEDS.indexOf(speed);
+  at = at < 0 ? SPEEDS.indexOf(1) : at;
+  const next = SPEEDS[Math.max(0, Math.min(at + (by > 0 ? 1 : -1), SPEEDS.length - 1))];
+  if (next !== speed) {
+    speed = next;
+    try {
+      window.localStorage.setItem(KEY_SPEED, String(speed));
+    } catch (e) {
+      // (not kept: this run only)
+    }
+    book.setRate(speed);
+  }
+  return speedWords();
+}
+
+/**
+ * Steps Follow reading (Reading > Follow reading - zip 30): Scroll or Page turns.
+ * @param by -1 or 1.
+ * @returns the value now.
+ */
+function stepFollow(by: number): string {
+  const next = by > 0 ? 'Page turns' : 'Scroll';
+  if (next !== followMode) {
+    followMode = next;
+    try {
+      window.localStorage.setItem(KEY_FOLLOW, followMode);
+    } catch (e) {
+      // (not kept: this run only)
+    }
+    log('page: follow reading - ' + followMode);
+    movedFor = '';
+    follow(book.current);
+  }
+  return followMode;
 }
 
 /**
@@ -359,11 +423,24 @@ function follow(s: BookState): void {
   }
   movedFor = key;
   const height = viewEl.clientHeight;
+  // what is followed: the lit word's line, else the cursor's block
+  const el = s.litBlock >= 0 && s.litBlock === s.cursor && litParts.length ? litParts[0] : blockEls[s.cursor] || null;
+  if (followMode === 'Page turns') {
+    // (zip 30) the page left still while the reading is on it, turned whole - the reading's line near its top -
+    // when the reading leaves it, up or down
+    if (el) {
+      const lineH = el === litParts[0] ? el.offsetHeight : Math.min(el.offsetHeight, height * 0.1);
+      if (el.offsetTop < scrolled || el.offsetTop + lineH > scrolled + height) {
+        moveTo(el.offsetTop - height * TURN_LINE);
+      }
+    }
+    return;
+  }
   let to = 0;
-  if (s.litBlock >= 0 && s.litBlock === s.cursor && litParts.length) {
-    to = litParts[0].offsetTop - height * READ_LINE;
-  } else if (blockEls[s.cursor]) {
-    to = blockEls[s.cursor].offsetTop - height * BLOCK_LINE;
+  if (el && el === litParts[0]) {
+    to = el.offsetTop - height * READ_LINE;
+  } else if (el) {
+    to = el.offsetTop - height * BLOCK_LINE;
   }
   moveTo(to);
 }
@@ -589,6 +666,10 @@ function menu(): void {
     },
     textSize: () => textPx + ' pt',
     stepTextSize: stepTextSize,
+    speed: speedWords,
+    stepSpeed: stepSpeed,
+    follow: () => followMode,
+    stepFollow: stepFollow,
     highlight: () => high.mode,
     stepHighlight: stepHighlight,
     highlightType: () => high.trailing ? 'Trailing' : 'All',
@@ -599,13 +680,6 @@ function menu(): void {
       }
       return high.trailing ? 'Trailing' : 'All';
     },
-    testRefresh: () => {
-      // (Keep the screen on's test, for the making: a book paused is played first)
-      if (isOpen && !book.current.playing && !book.current.busy) {
-        book.togglePlay();
-      }
-      screenTest();
-    },
     highlightWord: () => high.word ? 'On' : 'Off',
     stepHighlightWord: (by: number) => {
       if (high.word !== by > 0) {
@@ -615,30 +689,6 @@ function menu(): void {
       return high.word ? 'On' : 'Off';
     }
   });
-}
-
-/**
- * Whether the word a clip reads ends a sentence (Keep the screen on): the
- * page's whole word - Creator writes the full stop after the word's own
- * tag, and the page draws it in the same word - or the last word of its
- * block.
- * @param id the clip's text id.
- * @returns the answer.
- */
-function endsSentence(id: string): boolean {
-  const words = wordsOf['$' + id];
-  if (!words || !words.length) {
-    return false;
-  }
-  const word = words[words.length - 1];
-  if (SENTENCE_END.test(word.textContent || '')) {
-    return true;
-  }
-  let next = word.nextSibling;
-  while (next && next.nodeType === 3 && !(next.textContent || '').trim()) {
-    next = next.nextSibling;
-  }
-  return !next;
 }
 
 /**
@@ -746,6 +796,23 @@ export function openBook(entry: Entry, closed: () => void): void {
     (offset, length, type) => sliceOf(from, offset, length, type));
 }
 
+/** Whether "when each book was last opened" has been read (the library may ask before startPage). */
+let openedRead = false;
+
+/**
+ * When a book was last opened here (the library's Recent - zip 29).
+ * @param identity the book's identity (Shelf's Entry.identity, as Book.open makes it).
+ * @returns ms since 1970 (0 = never).
+ */
+export function lastOpened(identity: string): number {
+  if (!openedRead) {
+    book.loadOpened();
+  openedRead = true;
+    openedRead = true;
+  }
+  return book.openedAt(identity);
+}
+
 /**
  * Makes the page (once, at the reader's start).
  * @param tv the TV's own words for itself, for About.
@@ -786,14 +853,9 @@ export function startPage(tv: string): void {
     open: () => isOpen,
     soundTime: () => sound.current.time,
     nextEnd: (most: number) => {
-      const at = book.nextSentenceEnd(endsSentence, most);
-      return at < 0 ? -1 : Math.max(0, at - sound.current.time);
-    },
-    countdown: (words: string | null) => {
-      clockWords = words;
-      if (words !== null) {
-        footRight.textContent = words;
-      }
+      const p = book.nextSentencePause(most);
+      resumeClip = p ? p.next : -1;
+      return p ? Math.max(0, p.at - sound.current.time) : -1;
     },
     pause: () => {
       if (isOpen && book.current.playing && !book.current.busy) {
@@ -801,9 +863,11 @@ export function startPage(tv: string): void {
       }
     },
     resume: () => {
+      // (from the next sentence's first word by its clip - zip 25)
       if (isOpen && !book.current.playing && !book.current.busy) {
-        book.togglePlay();
+        book.resumeAt(resumeClip);
       }
+      resumeClip = -1;
     }
   });
   layer.onKey = (code: number, e: KeyboardEvent): boolean => {
@@ -866,9 +930,7 @@ export function startPage(tv: string): void {
   const tick = (): void => {
     const now = new Date();
     const two = (n: number): string => (n < 10 ? '0' : '') + n;
-    // (Keep the screen on's test: a countdown in its place till the refresh is done)
-    footRight.textContent = clockWords !== null ? clockWords :
-      two(now.getHours()) + ':' + two(now.getMinutes()) + ':' + two(now.getSeconds());
+    footRight.textContent = two(now.getHours()) + ':' + two(now.getMinutes()) + ':' + two(now.getSeconds());
   };
   setInterval(tick, 1000);
   tick();
@@ -882,6 +944,20 @@ export function startPage(tv: string): void {
     // (no storage: the page's own size)
   }
   textEl.style.fontSize = textPx + 'px';
+  // the speed and Follow reading kept (zip 30)
+  try {
+    const kept = Number(window.localStorage.getItem(KEY_SPEED));
+    if (SPEEDS.indexOf(kept) >= 0 && kept !== 1) {
+      speed = kept;
+      book.setRate(speed);
+      log('page: the speed kept - ' + speedWords());
+    }
+    if (window.localStorage.getItem(KEY_FOLLOW) === 'Page turns') {
+      followMode = 'Page turns';
+    }
+  } catch (e) {
+    // (no storage: 1x, Scroll)
+  }
   // the highlighting kept (what is not one of its values is left as the page's own)
   try {
     const kept: unknown = JSON.parse(window.localStorage.getItem(KEY_HIGHLIGHT) || '{}');

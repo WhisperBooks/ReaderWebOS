@@ -10,8 +10,19 @@
 // frame whole in view. A book without a cover - and every book until its
 // cover has come (Covers.ts) - has a made one: its title and author on a
 // plain colour. A book whose BookManager is away or unproved has
-// "Unavailable" over a dark shade. (The book read last, double size at
-// the top left - 3.3 - comes when books can be read.)
+// "Unavailable" over a dark shade.
+//
+// THE ORDER AND THE LOOK (zip 29 - Settings > Look and Feel, LibraryLook.ts;
+// ui-design-1 3.3 and 3.8, the Delphi reader's SortedRecent): the book read
+// last FIRST in every order - and, Current book larger On, twice the size
+// at the top left, two columns and two rows, the others beside it, then in
+// full rows; Recent - by when each was last opened here, those never opened
+// after by title; Title; Author (one key per author, surname first, then
+// title); Year (none last, then author, then title); Genre (the first
+// dc:subject, none last, then author, then title). Columns: Auto (8) or 3 -
+// 12, the covers' size from them. Show unavailable books Off leaves them
+// out. AT THE START the first cover is chosen - under Recent, the book read
+// last: "remember last book".
 //
 // The title line as every reader's (1, 3.7, 3.10, 3.12): "Library :
 // Private - 67 Books" - the count is of books, not of copies -, what is
@@ -34,22 +45,19 @@
 import {onBooksChanged, theReading} from './Books';
 import {openBox} from './Box';
 import {coverOf, onCoversChanged, pruneCovers, wantCovers} from './Covers';
+import {bigBook, columnCount, libraryOrder, onLibraryLook, showUnavailable} from './LibraryLook';
 import {log} from './Log';
 import {onCloseBoxes} from './LinkPanel';
 import {openMenu} from './MenuBox';
-import {openBook, pageOpen} from './Page';
+import {lastOpened, openBook, pageOpen} from './Page';
 import {onServersChanged, shownName, theBooks, theLook, theServers} from './Servers';
 import {Entry, theShelf} from './Shelf';
 import {closeLayer, closeOver, Item, KEY, Layer, make, onTop, openLayer} from './Ui';
 
-/** The columns of covers: 8 on a 16:9 screen (ui-design-1 3.2). */
-const COLS = 8;
 /** The gap between covers and round the grid (3.4). */
 const GAP = 16;
-/** A cover's space: 1 wide ... */
-const CELL_W = 222;
-/** ... by 1.5 high (3.4). */
-const CELL_H = 333;
+/** The size the made covers' words are set for: a cover 222 wide (8 columns) - they scale with the cover. */
+const BASE_W = 222;
 /** Where the grid begins under the title line. */
 const GRID_TOP = 116;
 /** The grid's height on the screen. */
@@ -58,6 +66,18 @@ const GRID_H = 1080 - GRID_TOP;
 const NEAR_ROWS = 4;
 /** The made covers' colours (a book without a cover: its title and author on a plain colour - 3.9). */
 const MADE = ['#7a3b2e', '#2e5a7a', '#3f6b3a', '#6a4a7c', '#7a6a2e', '#2e6f6a', '#7a2e55', '#4a4f7c'];
+
+/** Where a cover lies in the grid: its first row and column, how many of each it takes. */
+interface Place {
+  /** Its first row. */
+  row: number;
+  /** Its first column. */
+  col: number;
+  /** Rows it takes (2: the book read last, larger). */
+  rows: number;
+  /** Columns it takes. */
+  cols: number;
+}
 
 /** A cover in the grid. */
 interface Cell {
@@ -73,8 +93,16 @@ interface Cell {
 
 /** The screen. */
 const screen = new Layer('library');
-/** The books as last drawn. */
+/** The books as last drawn, in the library's order. */
 let books: Entry[] = [];
+/** Each book's place in the grid, as `books`. */
+let places: Place[] = [];
+/** The columns now (LibraryLook: Auto is 8). */
+let cols = 8;
+/** A cover's space now: its width ... */
+let cellW = 222;
+/** ... and height, 1.5 of it (3.4). */
+let cellH = 333;
 /** The covers, by their book's key. */
 let cells: Record<string, Cell> = {};
 /** How far the grid is scrolled, px. */
@@ -277,7 +305,96 @@ function hashOf(text: string): number {
  * @returns the count.
  */
 function rowCount(): number {
-  return Math.ceil(books.length / COLS);
+  let n = 0;
+  for (const p of places) {
+    n = Math.max(n, p.row + p.rows);
+  }
+  return n;
+}
+
+/**
+ * The library's order (ui-design-1 3.8; the Delphi reader's SortedRecent):
+ * the book read last first in every order, the rest as the order says;
+ * the same in it - as last opened. Show unavailable books Off: those
+ * that cannot be read now left out.
+ * @param shelf the shelf (by title).
+ * @returns the books to draw, in order.
+ */
+function ordered(shelf: Entry[]): Entry[] {
+  const shown = showUnavailable() === 'On' ? shelf : shelf.filter((b) => b.available);
+  const opened: Record<string, number> = {};
+  for (const b of shown) {
+    opened[b.key] = lastOpened(b.identity);
+  }
+  // Two texts compared without case.
+  const text = (x: string, y: string): number => {
+    const a = x.toLowerCase();
+    const b = y.toLowerCase();
+    return a < b ? -1 : a > b ? 1 : 0;
+  };
+  // Two keys compared, an empty one after the others (CompareSortKeys).
+  const keys = (x: string, y: string): number => (x === '') !== (y === '') ? (x === '' ? 1 : -1) : text(x, y);
+  const byTitle = (a: Entry, b: Entry): number => text(a.sort, b.sort) || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+  // Recent: the last opened first; those never opened after, by title
+  const recent = shown.slice().sort((a, b) => (opened[b.key] - opened[a.key]) || byTitle(a, b));
+  const order = libraryOrder();
+  if (order === 'Recent' || recent.length < 3) {
+    return recent;
+  }
+  const first = opened[recent[0].key] > 0 ? recent[0] : null;
+  const rest = first ? recent.slice(1) : recent.slice();
+  const at: Record<string, number> = {};
+  rest.forEach((b, i) => {
+    at[b.key] = i;
+  });
+  rest.sort((a, b) => {
+    let r = 0;
+    if (order === 'Author') {
+      r = keys(a.authorKey, b.authorKey);
+    } else if (order === 'Year') {
+      r = (a.year === 0) !== (b.year === 0) ? (a.year === 0 ? 1 : -1) : a.year - b.year;
+    } else if (order === 'Genre') {
+      r = keys(a.genre, b.genre);
+    }
+    // a year's or a genre's books by author; then by title; the same - as last opened
+    if (!r && (order === 'Year' || order === 'Genre')) {
+      r = keys(a.authorKey, b.authorKey);
+    }
+    return r || text(a.sort, b.sort) || at[a.key] - at[b.key];
+  });
+  return first ? [first].concat(rest) : rest;
+}
+
+/**
+ * The grid's places for this many books (3.3): Current book larger On,
+ * the first twice the size - two columns, two rows - at the top left,
+ * the others beside it in the first two rows, then in full rows. The
+ * covers' size from the columns (3.2, 3.4).
+ * @param n the books.
+ */
+function layout(n: number): void {
+  cols = columnCount();
+  cellW = Math.floor((1920 - GAP * (cols + 1)) / cols);
+  cellH = Math.round(cellW * 1.5);
+  const big = bigBook() === 'On' && n > 0 && cols >= 3;
+  places = [];
+  let row = 0;
+  let col = 0;
+  for (let i = 0; i < n; i++) {
+    if (i === 0 && big) {
+      places.push({row: 0, col: 0, rows: 2, cols: 2});
+      continue;
+    }
+    // (beside the larger cover in its two rows)
+    if (big && row < 2 && col < 2) {
+      col = 2;
+    }
+    places.push({row: row, col: col, rows: 1, cols: 1});
+    if (++col >= cols) {
+      col = 0;
+      row++;
+    }
+  }
 }
 
 /**
@@ -287,15 +404,15 @@ function rowCount(): number {
  * @param to how far, px.
  */
 function scrollTo(to: number): void {
-  const pitch = CELL_H + GAP;
+  const pitch = cellH + GAP;
   scrolled = Math.max(0, Math.min(to, GAP + rowCount() * pitch - GRID_H));
   innerEl.style.transform = 'translateY(' + (-scrolled) + 'px)';
   const first = Math.floor(scrolled / pitch);
   const last = Math.floor((scrolled + GRID_H) / pitch);
   books.forEach((book, i) => {
     const cell = cells[book.key];
-    const row = Math.floor(i / COLS);
-    const near = !!cell.picture && row >= first - NEAR_ROWS && row <= last + NEAR_ROWS;
+    const place = places[i];
+    const near = !!cell.picture && place.row + place.rows - 1 >= first - NEAR_ROWS && place.row <= last + NEAR_ROWS;
     if (near && !cell.img) {
       cell.img = document.createElement('img');
       cell.img.src = cell.picture;
@@ -312,14 +429,19 @@ function scrollTo(to: number): void {
  * frame in view (3.5); the Menu button chosen: nothing moves.
  */
 function reveal(): void {
-  if (screen.r < 1) {
+  const chosen = screen.chosen();
+  const i = chosen ? books.findIndex((b) => b.key === chosen.key) : -1;
+  if (screen.r < 1 || i < 0) {
     return;
   }
-  const top = (screen.r - 1) * (CELL_H + GAP);
+  // (the larger cover: its two rows)
+  const place = places[i];
+  const top = place.row * (cellH + GAP);
+  const height = place.rows * cellH + (place.rows - 1) * GAP;
   if (top < scrolled) {
     scrollTo(top);
-  } else if (top + CELL_H + 2 * GAP > scrolled + GRID_H) {
-    scrollTo(top + CELL_H + 2 * GAP - GRID_H);
+  } else if (top + height + 2 * GAP > scrolled + GRID_H) {
+    scrollTo(top + height + 2 * GAP - GRID_H);
   }
 }
 
@@ -369,25 +491,37 @@ function draw(): void {
     status.textContent = statusWords();
     return;
   }
-  const rows: Item[][] = [buttons];
   const none = !books.length;
   const before = cells;
-  books = theShelf();
+  books = ordered(theShelf());
+  layout(books.length);
   cells = {};
+  // the rows the keys move in, a place a column: the larger cover in each of its places (Ui.ts passes over it)
+  const grid: Item[][] = [];
   books.forEach((book, i) => {
     const cell = before[book.key] || {el: make('div', 'cover'), drawn: '', picture: '', img: null};
     cells[book.key] = cell;
     drawCell(cell, book);
-    cell.el.style.left = (GAP + (i % COLS) * (CELL_W + GAP)) + 'px';
-    cell.el.style.top = (GAP + Math.floor(i / COLS) * (CELL_H + GAP)) + 'px';
+    const place = places[i];
+    const w = place.cols * cellW + (place.cols - 1) * GAP;
+    cell.el.style.left = (GAP + place.col * (cellW + GAP)) + 'px';
+    cell.el.style.top = (GAP + place.row * (cellH + GAP)) + 'px';
+    cell.el.style.width = w + 'px';
+    cell.el.style.height = (place.rows * cellH + (place.rows - 1) * GAP) + 'px';
+    // (a made cover's words in ems of this: as large as the cover)
+    cell.el.style.fontSize = (w / BASE_W) + 'px';
     if (cell.el.parentNode !== innerEl) {
       innerEl.appendChild(cell.el);
     }
-    if (i % COLS === 0) {
-      rows.push([]);
+    const item: Item = {key: book.key, el: cell.el, run: () => thisBook(book), hold: () => menu(book)};
+    for (let r = place.row; r < place.row + place.rows; r++) {
+      grid[r] = grid[r] || [];
+      for (let c = place.col; c < place.col + place.cols; c++) {
+        grid[r][c] = item;
+      }
     }
-    rows[rows.length - 1].push({key: book.key, el: cell.el, run: () => thisBook(book), hold: () => menu(book)});
   });
+  const rows: Item[][] = [buttons].concat(grid.map((row) => row.filter((item) => !!item)));
   for (const key of Object.keys(before)) {
     if (!cells[key] && before[key].el.parentNode) {
       innerEl.removeChild(before[key].el);
@@ -407,9 +541,12 @@ function draw(): void {
   }
   scrollTo(scrolled);
   // the covers wanted: those on the screen first, then the rest in the library's order
-  const pitch = CELL_H + GAP;
-  const first = Math.floor(scrolled / pitch) * COLS;
-  const shown = books.slice(first, first + 3 * COLS).concat(books.slice(first + 3 * COLS), books.slice(0, first));
+  const pitch = cellH + GAP;
+  const firstRow = Math.floor(scrolled / pitch);
+  let first = places.findIndex((p) => p.row + p.rows - 1 >= firstRow);
+  first = first < 0 ? 0 : first;
+  const onScreen = Math.ceil(GRID_H / pitch) * cols;
+  const shown = books.slice(first, first + onScreen).concat(books.slice(first + onScreen), books.slice(0, first));
   wantCovers(shown.map((b) => b.book));
   // once every paired BookManager has listed: the kept covers of books no longer there are forgotten
   const paired = theServers().filter((s) => !!s.token);
@@ -496,7 +633,7 @@ export function openLibrary(): void {
   // the pointer: its wheel moves the grid a row; the cover under it is chosen where it is
   screen.onWheel = (down: boolean) => {
     byKey = false;
-    scrollTo(scrolled + (down ? 1 : -1) * (CELL_H + GAP));
+    scrollTo(scrolled + (down ? 1 : -1) * (cellH + GAP));
   };
   // (before the cover under it is chosen: "mouseover" comes first, and is caught on its way down)
   screen.root.addEventListener('mouseover', () => {
@@ -518,5 +655,10 @@ export function openLibrary(): void {
   // changes (the titles appear together when all are in - 1.6d)
   onBooksChanged(draw);
   onCoversChanged(draw);
+  // Look and Feel's library rows: drawn anew in the new order or shape, the choice kept on its book
+  onLibraryLook(() => {
+    byKey = true;
+    draw();
+  });
   draw();
 }

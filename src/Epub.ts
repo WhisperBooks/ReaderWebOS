@@ -48,6 +48,10 @@ export interface EpubPackage {
   authors: string[];
   /** dc:identifier, the unique one. */
   identifier: string;
+  /** dc:date, the first ('' = none) - the library's Year (zip 29). */
+  date: string;
+  /** dc:subject, the first ('' = none) - often a genre: the library's Genre (zip 29). */
+  subject: string;
   /** The manifest, by id. */
   items: Map<string, EpubItem>;
   /** The reading order: XHTML documents with their overlays. */
@@ -394,7 +398,7 @@ export async function readPackage(zip: EpubArchive, slicer: Slicer = new Slicer(
   }
   const folder = folderOf(opfPath);
   const pkg: EpubPackage = {
-    opfPath: opfPath, title: '', authors: [], identifier: '', items: new Map(), chapters: [], navPath: '',
+    opfPath: opfPath, title: '', authors: [], identifier: '', date: '', subject: '', items: new Map(), chapters: [], navPath: '',
     ncxPath: '', coverPath: '', coverType: '', coverHow: ''
   };
   const spine: string[] = [];
@@ -418,6 +422,19 @@ export async function readPackage(zip: EpubArchive, slicer: Slicer = new Slicer(
         case 'creator':
           reading = 'creator';
           text = '';
+          break;
+        // (zip 29: the library's Year and Genre - the first of each, as the Delphi reader takes them)
+        case 'date':
+          if (!pkg.date) {
+            reading = 'date';
+            text = '';
+          }
+          break;
+        case 'subject':
+          if (!pkg.subject) {
+            reading = 'subject';
+            text = '';
+          }
           break;
         case 'identifier':
           if (!pkg.identifier || (uniqueId && attrs.id === uniqueId)) {
@@ -469,6 +486,10 @@ export async function readPackage(zip: EpubArchive, slicer: Slicer = new Slicer(
           if (author && pkg.authors.length < 8) {
             pkg.authors.push(author);
           }
+        } else if (reading === 'date') {
+          pkg.date = v;
+        } else if (reading === 'subject') {
+          pkg.subject = v;
         } else {
           pkg.identifier = v;
         }
@@ -523,7 +544,8 @@ const SKIP_NAMES = new Set(['head', 'script', 'style', 'title']);
 export async function chapterBlocks(xhtml: string, slicer: Slicer = new Slicer()): Promise<Block[]> {
   const blocks: Block[] = [];
   const stack: {name: string; id: string; note: boolean}[] = [];
-  let raw: Segment[] = [];
+  /** The text as it comes, each with its ids; br = a <br> (zip 28: not a text that is only a newline). */
+  let raw: {text: string; ids: string[]; br?: boolean}[] = [];
   let kind: Block['kind'] = 'p';
   let level = 0;
   let skipping = 0;
@@ -544,7 +566,11 @@ export async function chapterBlocks(xhtml: string, slicer: Slicer = new Slicer()
     let lastSpace = true;
     for (const seg of raw) {
       let out = '';
-      if (seg.text === '\n') {
+      // ZIP 28: only a <br> is a line break - a text that is only a newline (a
+      // source wrapped between two words' tags: "...by</span>\n<span>the...")
+      // is white space like any other, made one space (lib/Epub.Layout.pas
+      // TWalker; Epubunum notes/broken-lines.md). It was taken for a <br>.
+      if (seg.br) {
         out = '\n';
         lastSpace = true;
       } else {
@@ -606,7 +632,7 @@ export async function chapterBlocks(xhtml: string, slicer: Slicer = new Slicer()
         }
       }
       if (name === 'br' && skipping === 0) {
-        raw.push({text: '\n', ids: ids()});
+        raw.push({text: '\n', ids: ids(), br: true});
       }
       stack.push({name, id: attrs.id || '', note});
     },

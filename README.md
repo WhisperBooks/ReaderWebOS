@@ -28,7 +28,8 @@ itself, are kept on the TV, and a book that several BookManagers have
 is ONE entry. THE LIBRARY IS A GRID OF COVERS (zip 08, run on the TV:
 the covers are kept there between starts). A BOOK OPENS ON ITS PAGE
 (zip 09, run on the TV), at the place it was left - its text, stepped
-through by paragraph and by sentence; the text's size is set in the
+through by paragraph and by sentence (paragraphs justified, as the
+other readers set them - zip 27); the text's size is set in the
 page's menu (zip 10). SINCE ZIP 11 (not run on a TV yet) THE BOOK IS
 READ ALOUD, the word being spoken lit (run on the TV: it plays, and a
 Bluetooth headset's Play / Pause works; it read for eight hours
@@ -41,11 +42,12 @@ sound goes on; any key brings the page back): LG gives an app no way
 to stop it - three tries (a moving frame, the sound as a video, a
 silent video beside it) all failed (zip 18). SINCE ZIP 19: Settings >
 KEEP THE SCREEN ON - every 28 minutes without a key, while a book
-plays, the book pauses at a sentence's end for a second of video (LG: a
-full-screen video starting resets the count), then plays on. SEEN ON
+plays, the book pauses at a sentence's end for 80 ms of video hidden
+under the page (LG: a full-screen video starting resets the count),
+then plays on from the next sentence. SEEN ON
 HIS TV (0.0.19): 84 minutes without a key, three refreshes, no screen
-saver. ON BY DEFAULT since zip 20; not reading - the screen saver as
-always. THERE IS NO READING SPEED: this TV plays any
+saver; hidden (0.0.22) and 80 ms long (0.0.24) seen to do as well.
+ON BY DEFAULT since zip 20; not reading - the screen saver as always. THERE IS NO READING SPEED: this TV plays any
 speed but its own without sound.
 
 **The probe (zips 01 - 03)** is still in the package, behind the
@@ -206,8 +208,16 @@ and `notes/reader-menu.md`).
 - **The library** is the first screen. Its title line: "Library :
   Private - 60 Books", the time, and the **Menu** button. Under it the
   books of every paired BookManager, one shelf, as COVERS IN A GRID: 8
-  to a row, about three rows on the screen, by title (a leading The / A
-  / An not counted). The chosen cover has a frame; the arrows move it
+  to a row, about three rows on the screen. ITS ORDER AND LOOK are
+  Settings > Look and Feel's (zip 29, as the other readers'): **Library
+  order** Recent (by when each was last opened here, those never
+  opened after, by title), Title (the default since zip 32; a leading
+  The / A / An not counted), Author (the first author, surname first), Year, Genre (the
+  book's first subject) - THE BOOK READ LAST FIRST IN EVERY ORDER, so it
+  is the cover chosen at the start; **Current book larger** (On: that
+  first cover twice the size, two columns and two rows at the top
+  left); **Columns** (Auto - 8 - or 3 to 12); **Show unavailable books**
+  (Off: left out). The chosen cover has a frame; the arrows move it
   and the grid follows, just enough to keep it whole in view; the
   pointer chooses the cover under it and its wheel moves the grid a
   row; a key that sends 33 or 34 (PageUp / PageDown) moves two rows. A
@@ -233,14 +243,22 @@ and `notes/reader-menu.md`).
   keyboard that sends Play / Pause is taken too). **Up / Down**: the paragraph before / after (held: it goes on;
   past a chapter's top or foot, into the chapter before / after).
   **Left / Right**: the sentence before / after - Left first goes to
-  the start of the sentence being read. Playing, the reading goes on
+  the start of the sentence being read. (A sentence ends as in the
+  other readers - Epubunum's EpubEndsSentence: not after Mr., Dr.,
+  St. and the like, nor an initial - and, since zip 26, not at a full
+  stop with a lower-case word after it: "to I.F. to American" is one
+  sentence. src/Sentence.ts.) Playing, the reading goes on
   from there; paused, the place moves, its paragraph marked by a bar at
   the left, and Play starts from it. **Back**: the library, the book's
   cover still chosen. A key that sends 33 / 34: the chapter before /
   after. THE MENU'S OTHER ROWS: **Contents** - the book's chapters,
   the one being read chosen; OK on one goes there (a long list scrolls
-  with the choice). **Reading > Text size** (Left / Right on its row:
-  smaller / larger, 8 to 68; kept). **Highlighting** - what is lit as
+  with the choice). **Reading** (zip 30 - all kept, Left / Right on a
+  row): *Speed* 0.5x to 1.5x (away from 1x the voice is higher or
+  lower: this TV played no sound at another speed with the pitch kept -
+  a probe); *Text size* smaller / larger, 8 to 68; *Reading mode*;
+  *Follow reading* Scroll (the line read kept in place) or Page turns
+  (the page still, turned whole when the reading leaves it). **Highlighting** - what is lit as
   the book is read: *Highlight* Word, Phrase, Sentence or Off (nothing
   lit; the page still follows); *Highlight type* All or Trailing (only
   up to the word being read); *Highlight word* On or Off (the word in
@@ -271,7 +289,9 @@ and `notes/reader-menu.md`).
 - **The menu** (Up from the first book, OK; or a click): Select library,
   Settings, About, Exit - a book's menu has Open book first. A submenu
   opens over the menu; Back steps back one level, to the row that
-  opened it.
+  opened it. Every menu (a box's answers and the link panel's rows too)
+  WRAPS ROUND: Down on the last row goes to the first, Up on the first
+  to the last - a press, not a key held (that stops at the end).
 - **Getting the books' details**: each book a BookManager lists is
   read once - a few small pieces of it (its ZIP's directory, its
   package), one book at a time - and what it says is KEPT ON THE TV,
@@ -303,21 +323,21 @@ and `notes/reader-menu.md`).
   typed on the pad that opens. The panel opens by itself while nothing
   is paired and closes by itself when a pairing is made; Done closes
   it and the menus.
-- **Settings**: Controls; **Keep the screen on** (On / Off, kept, On
+- **Settings**: **Look and Feel** - in the library its four rows
+  above and **Theme**, on a page Theme alone (zip 31): Light, Dark (the
+  first start's), Sepia, Black, High contrast, E-ink light, E-ink dark,
+  Colour e-ink, Colour e-ink dark, or System (Light or Dark as the TV
+  says) - the other readers' themes, from Epubunum's
+  `notes/reader-themes.json` (copied as `src/reader-themes.json`, never
+  edited here): the page's colours, the lit word and sentence (the
+  e-ink ones frame the word and underline the sentence), the library's
+  and the menus'; kept, and seen at once. Controls; **Keep the screen on** (On / Off, kept, On
   by default; Left / Right: while a book plays, every 28 minutes
-  without a key, a pause of about a second just after a sentence's end
-  for a video in the page's colour - the screen looks the same - which
-  holds off the TV's screen saver); **Refresh video** (FOR THE MAKING,
-  zip 21: Hidden - under the whole page, nothing seen, the default - or
-  Shown - under the text, where its grey may look different to the
-  page's); **Refresh length** (FOR THE MAKING, zip 23: how long the
-  video plays - 1 s, the default, 0.5 s, 0.2 s or 2 frames); Send the
-  log to a computer, The probe - rows for the making of the reader.
-- **The page's menu > Test the screen refresh** (FOR THE MAKING, out
-  when tuned): the refresh at the next sentence's end now - the clock
-  at the foot's right counts down to it ("Refresh in 3 s",
-  "Refreshing"), then is the clock again. A paused book is played
-  first.
+  without a key, a pause of under a second just after a sentence's end
+  for a video in the page's colour - nothing seen - which
+  holds off the TV's screen saver - since zip 25: 80 ms of video hidden
+  under the page, nothing seen, the gap under a second); Send the log
+  to a computer, The probe - rows for the making of the reader.
 - **By itself**: every BookManager known is asked every 10 s (a paired
   one must PROVE the pairing before anything else is sent to it), its
   books every 20 s; the network is looked over at the first start, when

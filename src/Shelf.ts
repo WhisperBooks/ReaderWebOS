@@ -31,6 +31,14 @@ export interface Entry {
   author: string;
   /** What it is ordered by: the title without case and without a leading The / A / An. */
   sort: string;
+  /** Its first author, surname first (authorKeyOf - the order Author; '' = none). */
+  authorKey: string;
+  /** Its year (dc:date's; 0 = none or not read yet - the order Year). */
+  year: number;
+  /** Its first subject, often a genre ('' = none - the order Genre). */
+  genre: string;
+  /** What the open book's place and its "last opened" are kept by (Book.ts identityOf). */
+  identity: string;
   /** Its copies, the one shown first. */
   copies: Book[];
   /** The copy shown and opened. */
@@ -222,6 +230,11 @@ export function theShelf(): Entry[] {
       title: title,
       author: meta ? meta.authors.join(', ') : '',
       sort: titleSortOf(title),
+      authorKey: meta && meta.authors.length ? authorKeyOf(plainQuotes(meta.authors[0])) : '',
+      year: meta && meta.year > 0 ? meta.year : 0,
+      genre: meta ? meta.genre : '',
+      // (as Book.open makes it: the package's identifier and title, the title shown as the name)
+      identity: meta && (meta.identifier || meta.title) ? meta.identifier + '|' + meta.title : title,
       copies: copies,
       book: book,
       available: available(book),

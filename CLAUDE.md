@@ -277,15 +277,11 @@ it, no index read again (9r); the TV is a 2023 43QNED756RA on webOS TV
 (9q).
 
 WHAT HE IS IN THE MIDDLE OF, AND WHAT WAITS FOR HIS WORD:
-- ZIP 21 TO RUN (on 20): the refresh's video HIDDEN under the page -
-  does it still reset the count? (9t). Zip 20's test row showed the
-  video's grey differ from the page's on his TV.
-- ZIP 20 TO RUN: Keep the screen on as tuned - where the pause falls
-  (just after a full stop, the next sentence from its first word?), the
-  gap (Chrome: 1.1 s), the page's menu > Test the screen refresh and
-  its countdown in the clock's place, "tv: settings" (can the timeout
-  be read?). WHEN HE CALLS IT TUNED: the test row comes OUT (he called
-  it "temp").
+- KEEP THE SCREEN ON IS DONE (9w, 9x; 0.0.25 to 12:35, 2026-12-14:
+  "the hidden screen saving pause works well"): hidden, 80 ms, the
+  test row OUT (zip 26). ZIP 26 TO RUN: the one sentence rule - "to
+  I.F. to American" one sentence (Left / Right, the sentence's
+  shading, the refresh's pause).
 - BEDTIME has never had its night: zip 14's Bedtime and Recall are
   built, not run (9k) - the headset's button as the "still awake" mark.
 - THREE BAD BOOKS: his "HP 3 Prisoner of Azkaban" (and two others)
@@ -383,20 +379,9 @@ on him, nothing that takes the sound over.
 
 ## Next, in this order
 
-0. FIRST THE LOG OF 0.0.20 (notes/webOS.md 9s): Keep the screen on -
-   the pause just past a full stop and the next sentence from its first
-   word ("screen: ... the next sentence ends in N s (the sound at ...,
-   the pause at ...)", then "sound: from clip ..."), the gap, the test
-   row's countdown; "tv: settings" - refused, or keys: a timeout to
-   read? (then the 28 minutes could come from it). WHEN HE CALLS IT
-   TUNED: Test the screen refresh OUT. An OLED's try (preferredType 2):
-   whoever has one. ZIP 21 FIRST (9t): a 35-minute run with Refresh
-   video HIDDEN - no screen saver: Hidden stays and the row comes OUT
-   (and askScreenSettings: "Access denied", 9u); THEN zip 23's lengths,
-   one 35-minute run each, the shortest first (9v) - the shortest that
-   works becomes the length, the row OUT;
-   the saver came: back to Shown (the grey differs, "not a
-   show-stopper") and the row OUT.
+0. ZIP 26 ON HIS TV: a sentence through "I.F." (Right passes it, the
+   sentence shading holds it). An OLED's try of Keep the screen on
+   (preferredType 2): whoever has one.
 1. Bedtime's night and Recall (zip 14, never run - 9k): the
    "bedtime:" lines, OK held told from a short OK, Recall in the
    morning. THE SYNC: "seems good"; a lit word evenly late or early is
@@ -500,6 +485,16 @@ on him, nothing that takes the sound over.
 - This repository has no licence file (as the others).
 
 ## Owed to other repositories' notes
+
+- Epubunum, THE LIBRARY'S DEFAULT ORDER IS TITLE (the owner,
+  2026-12-14 17:24: "make the default library sort by title (this also
+  needs to be done in others)"): the Delphi readers'
+  demos/EpubReader/src/uReaderSettings.pas - a settings file with no
+  `librarySort` starts on lsTitle, not lsRecent; notes/ui-design-2.md's
+  "What a reader remembers" table (`librarySort` | Recent -> Title);
+  notes/reader-menu.md's Library order row if it gives a default. The
+  book read last stays first in every order (SortedRecent's rule).
+  ReaderWebOS since zip 32. ReaderVega too if it has a library order.
 
 - Epubunum, notes/supporter-packs.md (written in EpubUnum zip 793):
   the owner's idea of 23:31 - a SUPPORTERS' SHELF of read-along
@@ -1593,4 +1588,350 @@ app/js/version.js, src/ScreenOn.ts, MenuBox.ts.
 - NOT KNOWN UNTIL THE TV: whether 2 frames (or 0.2, 0.5 s) still resets
   the count; the gap there (its start 0.45 - 1.3 s).
 
-Last number used: 23
+## Zip 24 (on top of zip 23): the pause just into the next sentence (the last word was played again); the hidden video written up
+
+NO PACKAGE CHANGE.
+
+Files: CLAUDE.md, notes/webOS.md, app/appinfo.json, app/js/version.js,
+src/ScreenOn.ts, Book.ts, Page.ts.
+- 0.0.22's log (notes/webOS.md 9w): THE HIDDEN VIDEO RESET THE COUNT
+  (no screen saver past 10:23:34; "All good"); the sentence's end found;
+  the reading went on from the sentence's last word again (the silence
+  between sentences).
+- Book.nextSentenceEnd -> nextSentencePause: the next sentence's first
+  clip's start + 0.15 s (the clip after the sentence's last, in the
+  same file, starting within 3 s of its end); else the last clip's end
+  + 0.08 s. ScreenOn.ts: PAST_END_S gone - the pause is Book's; the log
+  "the next sentence ends: the pause in N s".
+- SEEN HERE (Chrome 158 headless, a book with 0.6 s of silence after
+  each sentence): three tests - paused 0.02 - 0.03 s past the moment,
+  the reading on from the next sentence's first word (or the next
+  paragraph's - a block's last word counts as a sentence's end), none
+  played again; the gap 1.1 s.
+- NOT KNOWN UNTIL THE TV: the same there (0.15 s into the word - the
+  TV's clock steps 0.2 s, its reckoning between).
+
+## Zip 25 (on top of zip 24): Keep the screen on settled - 80 ms, hidden, on from the next sentence by its clip; the rows for the making out
+
+NO PACKAGE CHANGE.
+
+Files: README.md, CLAUDE.md, notes/webOS.md, app/appinfo.json,
+app/js/version.js, app/js/probe.js, app/css/reader.css (a comment),
+src/ScreenOn.ts, Book.ts, Page.ts, MenuBox.ts, Tv.ts, main.ts.
+- 0.0.24's log (notes/webOS.md 9x): "2 frames was OK" - 80 ms of
+  hidden video reset the count; the TV counts no frames (its own
+  plane); the reading went on a word late.
+- ScreenOn.ts: PLAY_MS 80; the video always the body's first child
+  (hidden); OUT: Refresh video, Refresh length, the frame counting.
+  MenuBox: their rows OUT. probe.js's Forget forgets their keys
+  ("readerRefreshVideo", "readerRefreshLength" - left on his TV).
+  Tv.ts askScreenSettings OUT (refused, 9u), main.ts's call with it.
+- Book.nextSentencePause -> {at, next}: in the silence after the
+  sentence's last clip (its end + 0.15 s, but before the next clip's
+  start - 0.02 s; no silence: at its end), next = the next sentence's
+  first clip; Book.resumeAt(index) plays from it (startClip). Page lends
+  it: resumeClip kept from nextEnd, used by resume.
+- STILL FOR THE MAKING: the page's menu > Test the screen refresh - out
+  when he says the resume is right on the TV.
+- SEEN HERE (Chrome 158 headless, the book with silences): `npm run
+  check` all right; the video in the BODY; three tests: paused in the
+  silence (16.05 s after a sentence ending 15.90; 22.65 after 22.50; at
+  a paragraph's end with no silence, at the end), on from the next
+  sentence's first clip (c0w45 at 16.50, c0w63 at 23.10, c0w25), let
+  go after 81 ms, THE GAP 0.20 s.
+- NOT KNOWN UNTIL THE TV: the same there; the gap (its video's start
+  0.45 - 1.1 s).
+
+## Zip 26 (on top of zip 25): one sentence rule - Epubunum's, and "I.F." not an end; the test row out
+
+NO PACKAGE CHANGE.
+
+Files: README.md, CLAUDE.md, app/appinfo.json, app/js/version.js,
+src/Sentence.ts (new), Book.ts, Page.ts, MenuBox.ts, ScreenOn.ts.
+- The owner, 2026-12-14 15:03: "There is a small issue with sentence
+  split ... throughout his transfer to I.F. to American government ....
+  This does a sentence split at I.F. which is a made-up acronym ...
+  Other than that the hidden screen saving pause works well" (0.0.25,
+  run to 12:35); 15:08, of Android: "Same problem". Epubunum's
+  EpubEndsSentence (lib/Epub.Layout.pas) has 14 abbreviations and
+  initials, not "I.F."; THIS READER HAD NEITHER (".", "!", "?" only - it
+  split at "Mr." and "J." where the others do not).
+- Sentence.ts endsSentence(word, next): EpubEndsSentence to the letter
+  (closers passed over, the 14 abbreviations, an opening quote before
+  one, an initial) AND: a full stop with a lower-case word after it ends
+  nothing (owed to Epubunum - "Owed").
+- Book.makeSentences asks it (the clip's text and what follows it, the
+  next clip's); Book.nextSentencePause takes a sentence's last clip from
+  the sentences (makeSentences') - Page.endsSentence and its own pattern
+  OUT: ONE RULE for Left / Right, the sentence's shading and Keep the
+  screen on.
+- OUT: the page's menu > Test the screen refresh, its countdown
+  (Page.clockWords), ScreenOn's test.
+- SEEN HERE: `npm run check` all right; endsSentence, 15 cases (I.F.
+  before "to" / "The", Mr., a curly-quoted Mr., J., "etc. and",
+  "dog." with a curly quote, "?" before "he", "1990." before "2",
+  U.S.A. before "then") - right; Chrome 158 headless, a book of
+  "throughout his transfer to I.F. to American government. Next came
+  Mr. Smith." (its full stops after the words' tags): Right went to the
+  next sentence's start past "I.F." and "Mr."; a refresh at 29 minutes
+  paused after "government." (not at "I.F.") and went on from "Next",
+  the gap 0.20 s; the built reader holds no "Test the screen refresh".
+- NOT KNOWN UNTIL THE TV: nothing new - the same rule.
+
+## Zip 27 (on top of zip 26): paragraphs justified, as the other readers set them
+
+NO PACKAGE CHANGE.
+
+Files: README.md, CLAUDE.md, app/appinfo.json, app/js/version.js,
+app/css/reader.css.
+- The owner, 15:39, a screenshot of "Ender in Exile" (by the inspector):
+  "This should be fully justified". Epubunum's readers justify
+  paragraphs (fmx/Epub.FMX.View.pas Justify, on by default - "It'll look
+  nicer on-screen", 2026-11-18): both edges straight, a paragraph's last
+  line as it is; what the book centres / sets right / justifies kept;
+  headings, preformatted text, table cells not. This reader never did.
+- reader.css: .block.para { text-align: justify } (headings and notes
+  at the left; this reader takes no alignment from the book, so a
+  centred paragraph is justified - a one-line one looks as before).
+- HIS SCREENSHOT'S LINES ARE THE BOOK'S OWN BREAKS: every line of those
+  paragraphs ends at a <br/> (Epub.ts makes a br a "\n", Page.ts a
+  <br>) - a line ended by a forced break is not justified, here or in
+  Skia (the Delphi readers): THE SAME THERE. Told him: the book (its
+  conversion) is the fix - Builder / Creator joining a prose paragraph's
+  <br/>s into spaces; not the reader (poetry and addresses need their
+  breaks).
+- SEEN HERE (Chrome 158 headless, a page of two long paragraphs and one
+  with a br, looked at): the long ones' full lines to both edges, their
+  last lines left; the br's lines short, as before; the heading left.
+- NOT KNOWN UNTIL THE TV: nothing new (text-align: justify is old CSS).
+
+## Zip 28 (on top of zip 27): a source's newline between two words is a space - "Ender in Exile" whole again
+
+NO PACKAGE CHANGE.
+
+Files: CLAUDE.md, app/appinfo.json, app/js/version.js, src/Epub.ts.
+- ZIP 27'S DIAGNOSIS WAS WRONG ("THE BOOK'S OWN BREAKS ... <br/>"):
+  Epubunum's zip 805 opened the book (notes/broken-lines.md, rewritten
+  there - the owner 16:11: "Read the modified broken-lines in the new
+  push"): 4225 paragraphs, 78 <br/>s, NONE in the prose - its source is
+  WRAPPED, each paragraph over lines of about 70 characters ending in a
+  plain newline. Epubunum's TWalker makes any white space one space;
+  THIS READER TOOK A TEXT THAT IS ONLY "\n" FOR A <br>: Epub.ts pushed a
+  <br> as the segment "\n" and finish() turned any segment of exactly
+  "\n" into a line break - so a source wrapped BETWEEN two words' tags
+  ("...by</span>\n<span>the...", a text node of one newline) broke the
+  line there. Every such line, ended by a "forced" break, could not be
+  justified either.
+- Epub.ts: the raw segments carry br (true for a <br> only); finish()
+  makes a line break of br alone - any other text, a lone newline
+  included, is white space made one space. Words, clips, places: as
+  before.
+- SEEN HERE (Chrome 158 headless, a book wrapped as calibre does - a
+  newline between two words' tags every 7 words - and a paragraph with
+  a real <br/>, looked at): zip 28 - the wrapped paragraphs whole and
+  justified, the <br/>'s line kept, 1 <br> on the page; THE SAME BOOK ON
+  ZIP 27'S CODE: 13 <br>s on the page (12 of them the source's
+  newlines). `npm run check` all right.
+- NOT KNOWN UNTIL THE TV: nothing new.
+
+## Zip 29 (on top of zip 28): the library's order and look - Recent first, the book read last larger, Look and Feel
+
+NO PACKAGE CHANGE.
+
+Files: README.md, CLAUDE.md, app/appinfo.json, app/js/version.js,
+app/js/probe.js, app/css/reader.css, src/LibraryLook.ts (new),
+Library.ts, Shelf.ts, Books.ts, Epub.ts, Page.ts, Ui.ts, MenuBox.ts.
+- The owner, 16:16: "OK, next library sorting, remember last book +
+  make it 2x and the remaining menu items from ui-design.md". Epubunum's
+  notes/reader-menu.md (revision 34) and ui-design-1 3.3 / 3.8, the
+  Delphi reader's SortedRecent (uReaderSettings.pas). The rest of the
+  menus in stages: zip 30 Reading > Speed, Follow reading; zip 31 Theme,
+  Modify Theme Colours, then Font (Look and Feel's other rows, which the
+  page's Settings will show then).
+- LibraryLook.ts: Library order (Recent, Title, Author, Year, Genre),
+  Columns (Auto = 8, 3 - 12), Current book larger, Show unavailable
+  books - "readerLibraryOrder", "readerColumns", "readerBigBook",
+  "readerShowUnavailable" (defaults Recent, Auto, On, On - ui-design-2's
+  table; the probe's Forget forgets them); listeners told.
+- Library.ts ordered(): the book read last first IN EVERY ORDER (the
+  Delphi reader's rule), the rest - Recent by when last opened (Page.
+  lastOpened -> Book.openedAt, "readerOpened"; never opened after, by
+  title); Title; Author (Shelf's authorKey - surname first); Year (none
+  last, then author, then title); Genre (none last, then author, then
+  title); the same - as last opened. layout(): the covers' size from the
+  columns (1920 wide, 16 between), the first 2 x 2 at the top left when
+  larger, the others beside it, then full rows; each cover's left, top,
+  width, height and font-size set (the made covers' words in ems of it,
+  their places in % - reader.css). The keys' rows: the larger cover in
+  each of its four places; reveal() by the chosen cover's own place.
+  Look and Feel's change: drawn anew, the choice kept on its book.
+- Ui.ts: an item in more than one place - framed once (show() by the
+  item), its first place kept (setRows), passed over by the arrows
+  (move()).
+- Epub.ts: dc:date and dc:subject, the first of each. Books.ts: year
+  (yearOf - the first 4 digits) and genre kept; A BOOK KEPT BY AN EARLIER
+  VERSION (no year) IS READ AGAIN, after the books not read at all - on
+  the TV, at the first start of 0.0.29, every book once more ("books:
+  reading N new or changed book(s)"). Shelf.ts: authorKey, year, genre,
+  identity (as Book.open makes it).
+- MenuBox: Settings > Look and Feel (first; in the library's Settings
+  only until its Theme rows come) - its four rows; commonRows /
+  openSettings know which menu they are in.
+- SEEN HERE (Chrome 158 headless, bookmanagerd 0.0.74, 14 books with
+  titles, authors, years, subjects, 3 with picture covers - looked at):
+  no book opened: by title, the first larger and chosen; Emma opened,
+  then Carmilla: each first, larger, chosen when back; after a reload
+  Carmilla first and chosen ("remember last book"); the keys: Right from
+  the larger cover to the next beside it, Left back, Down to the full row
+  under it, Up past its second row to Menu - one frame always (two
+  faults seen first and mended: its other places took the frame off;
+  the choice was kept in its second row); Look and Feel by the keys:
+  Title, Author (Austen x3, Card, Doyle x2, Le Guin, Pratchett, Shelley,
+  Stoker, Wells x2, none), Year (1813 ... 2008, none), Genre (Fantasy,
+  Horror, Mystery, Romance, Science Fiction, none), the book read last
+  first and larger in each; Columns 3 and 12 (the covers 618 and 142
+  wide, their words to scale); Current book larger Off: all one size; a
+  picture cover larger, sharp (the small pictures are 444 x 666); kept
+  details without a year read again (15 lines). `npm run check` all
+  right.
+- NOT SEEN: Show unavailable books Off (one BookManager here: its books
+  all or none) - a filter on Entry.available.
+- NOT KNOWN UNTIL THE TV: the re-read of every book at the first start
+  (the Pi Zero's 43 - about 0.5 - 1 s each); the larger cover on the TV.
+
+## Zip 30 (on top of zip 29): Reading > Speed (a probe) and Follow reading
+
+NO PACKAGE CHANGE.
+
+Files: README.md, CLAUDE.md, notes/webOS.md, app/appinfo.json,
+app/js/version.js, app/js/probe.js, src/Sound.ts, Page.ts, MenuBox.ts.
+- The second stage of 16:16's "the remaining menu items from
+  ui-design.md" (reader-menu.md, "Submenu: Reading"): Speed, Text size,
+  Reading mode, Follow reading - Network while reading left out (a book
+  here is always read from the network: nothing to pause).
+- SPEED (Page.stepSpeed, "readerSpeed"; 0.5 - 1.5 by 0.1 as the Delphi
+  reader's SPEED_MIN / MAX / STEP; set on the book - Book.setRate ->
+  Sound.setRate - at once and at the start): 9b had any rate but 1
+  SILENT on his TV; Sound.setRate now sets preservesPitch false away
+  from 1 (true at 1) - the voice higher / lower: TO PROBE (9z); silent
+  still -> the row OUT.
+- FOLLOW READING (Page.stepFollow, "readerFollow"; Scroll the default):
+  Page turns - follow() leaves the text still while the lit word's line
+  (or the cursor's block) is in the window, and when it leaves it turns
+  the page whole, that line 0.04 of the window from the top.
+- The probe's Forget forgets "readerSpeed", "readerFollow".
+- SEEN HERE (Chrome 158 headless, looked at): Reading's four rows; Speed
+  1.1, 1.2: the element's playbackRate 1.2, preservesPitch false; back
+  to 1.0: 1, true; the log's lines. A book of 1200 words at 0.1 s:
+  Scroll - the text moved with the reading (4 moves in 6 s); Page turns
+  - still for 27.75 s, then ONE turn of 917 px, the word read 98 px from
+  the top (the screen looked at). `npm run check` all right.
+- NOT KNOWN UNTIL THE TV: whether a speed sounds with the pitch not
+  kept (9z).
+
+## Zip 31 (on top of zip 30): Settings > Look and Feel > Theme
+
+NO PACKAGE CHANGE.
+
+Files: README.md, CLAUDE.md, tsconfig.json, app/appinfo.json,
+app/js/version.js, app/js/probe.js, app/css/reader.css, src/Themes.ts
+(new), src/reader-themes.json (new), src/main.ts, src/MenuBox.ts.
+- The third stage of 16:16's "the remaining menu items from
+  ui-design.md" (reader-menu.md, "Submenu: Look and Feel"; Epubunum's
+  ui-design-2 3b2): THEME - Light, Dark, Sepia, Black, High contrast,
+  E-ink light, E-ink dark, Colour e-ink, Colour e-ink dark, System
+  (prefers-color-scheme: Light or Dark). Dark the first start's. Kept
+  ("readerTheme"). In the library's Look and Feel after its four rows;
+  a page's Settings now has Look and Feel too, with Theme alone. The
+  change is drawn at once (the page and the menu behind the box too).
+- THE THEMES ARE EPUBUNUM'S: src/reader-themes.json is a COPY of
+  Epubunum's notes/reader-themes.json (revision 5, generated there by
+  tools/gen_reader_themes.py) - never edited here, copied again when
+  its revision moves (logged at the start: "theme: Dark (themes
+  revision 5)"). Imported by esbuild (tsconfig: resolveJsonModule).
+- Themes.applyTheme sets the roles as custom properties on the root
+  (--page, --text, --wordLit, --sentenceLit, --note, --link, --menu,
+  --menuChosen, --accent, --coverFrame) and the marks as classes
+  (word-fill / box / fillBox, sentence-fill / underline / none,
+  theme-dark / light). Two of this reader's own: --head (titles, the
+  clock, box and row frames, the reading mode): the cover frame's on a
+  dark theme, the accent's on a light one; --litText (the lit word's
+  words): on a dark theme --head where it reads 4.5:1 on the word's
+  fill (Dark keeps its gold on amber), else the text's.
+- reader.css draws every colour from them. A row / key / field: the
+  menu's colour under a grey wash (rgba 128 at 0.18 - seen on a light
+  and a dark theme alike); the chosen one menuChosen, framed in --head;
+  the quieter words (status, a row's value, the foot) the text's at an
+  opacity. A made cover keeps its cream words on its colour; a picture
+  cover is unchanged; the screen video stays #1e1e1e (under the page).
+- LOOK CHANGED UNDER DARK: before themes the library and menus were
+  navy (#101d33 / #1c3454) with amber (#ffbe28) titles and frames - now
+  Dark's grey (page 1E1E1E, menu 23262E, chosen 34405A) with its yellow
+  (FFD400), as the other readers' Dark. The page is as it was.
+- Not yet: User-Defined and Modify Theme Colours (the HSL pop-up) -
+  zip 32; then Font.
+- The probe's Forget forgets "readerTheme".
+- SEEN HERE (Chrome headless, looked at): Dark's library, Look and
+  Feel with Theme, Light's menu and library, a page in Light, Sepia,
+  E-ink light (the word framed on grey, the sentence underlined),
+  Colour e-ink dark (the word framed, gold fill, white words), Dark's
+  lit word still FFD400 on 6B5310; from a page's menu Settings > Look
+  and Feel > Theme stepped Dark -> Sepia -> Black, the page redrawn
+  behind; the theme kept over a reload. `npm run check` all right.
+- NOT KNOWN UNTIL THE TV: how the light themes look on his QNED (the
+  white page bright in a dark room); System - what the TV's engine
+  says for prefers-color-scheme (likely nothing: Dark).
+
+## Zip 32 (on top of zip 31): the library's order Title by default
+
+NO PACKAGE CHANGE.
+
+Files: README.md, CLAUDE.md, app/appinfo.json, app/js/version.js,
+src/LibraryLook.ts.
+- The owner, 2026-12-14 17:24: "make the default library sort by title
+  (this also needs to be done in others)". Library order with nothing
+  kept ("readerLibraryOrder" unset, or after the probe's Forget) is
+  Title, not Recent. A TV where the order was ever stepped keeps what
+  it was set to. The book read last is still first (and larger) in
+  Title as in every order.
+- "Others": owed to Epubunum (the Delphi readers' default, the
+  ui-design-2 table) - in "Owed to other repositories' notes". The
+  EpubEndsSentence entry there is gone: Epubunum's zip 803 did it.
+- SEEN HERE (Chrome headless): with "readerLibraryOrder" removed, the
+  library opens in Title order, AAA Pages (the book read last) first
+  and large, then Carmilla, Emma ...; Look and Feel shows Title.
+  `npm run check` all right.
+- NOT KNOWN UNTIL THE TV: nothing new - on his TV only if the order
+  was never stepped there (else Look and Feel > Library order: Title).
+
+## Zip 33 (on top of zip 32): the menus wrap round
+
+NO PACKAGE CHANGE.
+
+Files: README.md, CLAUDE.md, app/appinfo.json, app/js/version.js,
+src/Ui.ts, MenuBox.ts, Box.ts, LinkPanel.ts.
+- The owner, 2026-12-14 17:25: "The menus should wrap around". Layer
+  has `wrap` (false by default); Layer.move: Up / Down with no row left
+  that way goes on from the other end. Set on every menu (MenuBox's
+  openRows - Contents, Controls, every submenu), a box's answers
+  (Box.openBox) and the link panel. Not the library's grid, a page or
+  the pad.
+- A KEY HELD does not wrap (its repeats - KeyboardEvent.repeat - stop
+  at the end), so holding Down runs to the last row and stays; the next
+  press goes round. If the TV's remote sends no `repeat` a held key
+  goes round too.
+- A long list (more than 11 rows) is moved to show the row reached:
+  Controls (14 rows) Up on the first -> its last, the window at the
+  end.
+- Not in Epubunum's notes (ui-design / reader-menu say nothing of
+  wrapping): whether the other readers' menus should wrap is his.
+- SEEN HERE (Chrome headless, looked at): the library's menu - Up on
+  "Select library" -> Exit, Down on Exit -> Select library; a repeat
+  (repeat: true) on the last / first row stays; Settings > Controls -
+  Up on the first -> "OK held" (the last), the list scrolled to it
+  (the screen looked at), Down -> the first again. `npm run check` all
+  right.
+- NOT KNOWN UNTIL THE TV: whether its remote's held arrow sends repeat
+  (so whether a held arrow stops at the end there).
+
+Last number used: 33

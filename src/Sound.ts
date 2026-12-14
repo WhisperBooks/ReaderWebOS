@@ -14,9 +14,11 @@
 // further than one step ahead of what the element says. The element is
 // looked at every 25 ms while it plays.
 //
-// SPEED: any playbackRate but 1 plays NO SOUND on the owner's TV (9b). The
-// rate is kept for the book and set on the element as ReaderVega does -
-// nothing offers another speed yet.
+// SPEED: any playbackRate but 1 plays NO SOUND on the owner's TV (9b) - with
+// the pitch KEPT, as the element keeps it by itself. ZIP 30 (Reading >
+// Speed, 0.5 - 1.5): away from 1 the pitch is NOT kept (preservesPitch
+// false - the voice higher or lower with the speed): whether the TV then
+// plays is the probe (notes/webOS.md 9z).
 //
 // A /slice ADDRESS HOLDS A PROOF: an address is never logged.
 
@@ -365,10 +367,23 @@ export class Sound {
    * @param rate the speed.
    */
   setRate(rate: number): void {
+    const changed = rate !== this.state.rate;
     this.set({...this.state, rate: rate});
     if (this.audio) {
       try {
+        // (zip 30: the pitch not kept away from 1 - its keeping played no sound on this TV, 9b)
+        const a = this.audio as unknown as Record<string, unknown>;
+        const keep = rate === 1;
+        for (const name of ['preservesPitch', 'webkitPreservesPitch', 'mozPreservesPitch']) {
+          if (name in a) {
+            a[name] = keep;
+          }
+        }
         this.audio.playbackRate = rate;
+        if (changed) {
+          log('sound: speed ' + rate.toFixed(1) + ' (playbackRate reads ' + this.audio.playbackRate + ', the pitch ' +
+            (keep ? 'kept' : 'not kept') + ')');
+        }
       } catch (e) {
         log('sound: rate - ' + tidy(String(e)));
       }

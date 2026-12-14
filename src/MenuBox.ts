@@ -23,7 +23,11 @@ import {openLinkPanel} from './LinkPanel';
 import {log} from './Log';
 import {logGoesTo, sayEnd, sendLogTo} from './LogSend';
 import {openPad} from './PadBox';
-import {keepScreen, refreshLength, refreshVideo, stepKeepScreen, stepRefreshLength, stepRefreshVideo} from './ScreenOn';
+import {
+  bigBook, columnsSetting, libraryOrder, showUnavailable, stepBigBook, stepColumns, stepOrder, stepUnavailable
+} from './LibraryLook';
+import {stepTheme, themeName} from './Themes';
+import {keepScreen, stepKeepScreen} from './ScreenOn';
 import {load} from './Store';
 import {closeLayer, Item, KEY, Layer, make, openLayer} from './Ui';
 import {VERSION} from './Version';
@@ -78,6 +82,14 @@ export interface PageRows {
   textSize: () => string;
   /** Steps the text size down (-1) or up (1); its words after. */
   stepTextSize: (by: number) => string;
+  /** The speed's words now ("1.0x" - zip 30). */
+  speed: () => string;
+  /** Steps the speed down (-1) or up (1); its words after. */
+  stepSpeed: (by: number) => string;
+  /** Follow reading now: Scroll or Page turns (zip 30). */
+  follow: () => string;
+  /** Steps Follow reading; its value after. */
+  stepFollow: (by: number) => string;
   /** Highlight's value now: Word, Phrase, Sentence or Off. */
   highlight: () => string;
   /** Steps Highlight; its value after. */
@@ -86,8 +98,6 @@ export interface PageRows {
   highlightType: () => string;
   /** Steps Highlight type; its value after. */
   stepHighlightType: (by: number) => string;
-  /** Keep the screen on's test (for the making): a refresh at the next sentence's end, the clock a countdown. */
-  testRefresh: () => void;
   /** Highlight word's value now: On or Off. */
   highlightWord: () => string;
   /** Steps Highlight word; its value after. */
@@ -111,6 +121,7 @@ const ROW_PITCH = 76;
  */
 function openRows(title: string, rows: Row[], first: string): Layer {
   const menu = new Layer('shade');
+  menu.wrap = true;
   const box = make('div', 'box');
   const list = make('div', 'rows');
   const about = make('div', 'boxabout');
@@ -275,26 +286,56 @@ function openControls(): void {
 }
 
 /**
- * Settings - what there is of it: Keep the screen on (LG's TVs), and the
- * rows for the making of the reader (the others come with what they set).
+ * Look and Feel (reader-menu.md, "Submenu: Look and Feel": Library order,
+ * Columns, Current book larger, Show unavailable books - in the library;
+ * Theme - both; Modify Theme Colours - to come): the library's rows, zip
+ * 29 (LibraryLook.ts; the library is drawn anew as each changes); Theme,
+ * zip 31 (Themes.ts) - a page's Look and Feel has only it.
+ * @param inLibrary whether it is opened from the library's menu (else a page's).
  */
-function openSettings(): void {
+function openLookAndFeel(inLibrary: boolean): void {
+  log('menu: Look and Feel');
+  const theme: Row = {
+    label: 'Theme', value: themeName(), step: stepTheme,
+    about: 'Light, Dark, Sepia, Black, High contrast, the e-ink ones, or System (the TV\'s own)'
+  };
+  if (!inLibrary) {
+    openRows('Look and Feel', [theme], '');
+    return;
+  }
+  openRows('Look and Feel', [
+    {
+      label: 'Library order', value: libraryOrder(), step: stepOrder,
+      about: 'Recent, Title, Author, Year or Genre - the book read last first in each'
+    },
+    {label: 'Columns', value: columnsSetting(), step: stepColumns, about: 'Auto (8), or 3 to 12'},
+    {label: 'Current book larger', value: bigBook(), step: stepBigBook, about: 'On: the book read last twice the size'},
+    {
+      label: 'Show unavailable books', value: showUnavailable(), step: stepUnavailable,
+      about: 'On: a book that cannot be read now is shown, faint. Off: left out'
+    },
+    theme
+  ], '');
+}
+
+/**
+ * Settings (reader-menu.md, "Submenu: Settings"): Look and Feel (in the
+ * library - its book rows are the library's; a page's has the Theme),
+ * Controls; then this reader's own - Keep the screen on (LG's TVs), and
+ * the rows for the making of the reader.
+ * @param inLibrary whether it is opened from the library's menu (else a page's).
+ */
+function openSettings(inLibrary: boolean): void {
   log('menu: Settings');
-  openRows('Settings', [
+  const rows: Row[] = [{
+    label: 'Look and Feel', more: true, run: () => openLookAndFeel(inLibrary),
+    about: inLibrary ? 'The library\'s order and layout, which books it shows, the theme' : 'The theme'
+  }];
+  openRows('Settings', rows.concat([
     {label: 'Controls', about: 'What the remote\'s keys do', more: true, run: openControls},
     {
       label: 'Keep the screen on', value: keepScreen(), step: stepKeepScreen,
       about: 'While a book plays, every 28 minutes without a key: a pause of about a second at a sentence\'s end for a video that holds off the TV\'s screen saver'
-    },
-    {
-      // FOR THE MAKING (zip 21): out once one of them is known to work
-      label: 'Refresh video', value: refreshVideo(), step: stepRefreshVideo,
-      about: 'Hidden under the page (nothing seen), or Shown under the text (its colour may differ)'
-    },
-    {
-      // FOR THE MAKING (zip 23): out once the shortest that works is known
-      label: 'Refresh length', value: refreshLength(), step: stepRefreshLength,
-      about: 'How long the refresh\'s video plays: 1 s, 0.5 s, 0.2 s or 2 frames'
     },
     {label: 'Send the log to a computer', value: logGoesTo() ? 'going to ' + logGoesTo() : '', run: sendLog},
     {
@@ -303,7 +344,7 @@ function openSettings(): void {
         window.location.href = 'probe.html';
       }
     }
-  ], '');
+  ]), '');
 }
 
 /**
@@ -337,11 +378,12 @@ function openAbout(tv: string): void {
 /**
  * The rows every menu ends with: Settings, About, Exit.
  * @param tv the TV's own words for itself, for About.
+ * @param inLibrary whether it is the library's menu (Settings then has Look and Feel).
  * @returns the rows.
  */
-function commonRows(tv: string): Row[] {
+function commonRows(tv: string, inLibrary: boolean): Row[] {
   return [
-    {label: 'Settings', more: true, run: openSettings},
+    {label: 'Settings', more: true, run: () => openSettings(inLibrary)},
     {label: 'About', run: () => openAbout(tv)},
     {
       label: 'Exit', run: () => {
@@ -355,17 +397,26 @@ function commonRows(tv: string): Row[] {
 
 /**
  * Reading (reader-menu.md, "Submenu: Reading": Speed, Text size, Reading
- * mode, Follow reading, Network while reading) - of them, what can do
- * something yet: Text size.
+ * mode, Follow reading, Network while reading) - all but Network while
+ * reading (a book here is always read from the network: nothing to
+ * pause - zip 30).
  * @param page what the rows set.
  */
 function openReading(page: PageRows): void {
   log('menu: Reading');
   openRows('Reading', [
+    {
+      label: 'Speed', value: page.speed(), step: page.stepSpeed,
+      about: 'Left / Right: 0.5x to 1.5x - away from 1x the voice is higher or lower (this TV is silent otherwise)'
+    },
     {label: 'Text size', value: page.textSize(), about: 'Left / Right: smaller / larger', step: page.stepTextSize},
     {
       label: 'Reading mode', value: page.mode(), more: true, about: 'Normal, or Bedtime: every button only marks the place',
       run: () => openReadingMode(page)
+    },
+    {
+      label: 'Follow reading', value: page.follow(), step: page.stepFollow,
+      about: 'Scroll: the line read kept in place. Page turns: the page still, turned whole when the reading leaves it'
     }
   ], '');
 }
@@ -491,8 +542,8 @@ export function openPageMenu(title: string, tv: string, page: PageRows): void {
     log('menu: the page\'s in Bedtime, of "' + title + '"');
     openRows(title || 'Menu', [
       {label: 'Reading mode', value: 'Bedtime', more: true, run: () => openReadingMode(page)},
-      commonRows(tv)[1],
-      commonRows(tv)[2]
+      commonRows(tv, false)[1],
+      commonRows(tv, false)[2]
     ], 'Reading mode');
     return;
   }
@@ -519,16 +570,8 @@ export function openPageMenu(title: string, tv: string, page: PageRows): void {
   }
   rows.push({label: 'Reading', more: true, run: () => openReading(page)});
   rows.push({label: 'Highlighting', more: true, run: () => openHighlighting(page)});
-  // FOR THE MAKING (zip 20, the owner: "A temp menu option that will trigger the video interrupt") - out when tuned
-  rows.push({
-    label: 'Test the screen refresh', about: 'At the next sentence\'s end: the clock counts down to it', run: () => {
-      close();
-      log('menu: Test the screen refresh');
-      page.testRefresh();
-    }
-  });
   log('menu: the page\'s, of "' + title + '"');
-  for (const row of commonRows(tv)) {
+  for (const row of commonRows(tv, false)) {
     rows.push(row);
   }
   menu = openRows(title || 'Menu', rows, play);
@@ -558,7 +601,7 @@ export function openMenu(book: string | null, canOpen: boolean, open: () => void
     });
   }
   rows.push({label: 'Select library', value: 'Private', more: true, run: openSelectLibrary});
-  for (const row of commonRows(tv)) {
+  for (const row of commonRows(tv, true)) {
     rows.push(row);
   }
   menu = openRows(book !== null ? book + (canOpen ? '' : ' - unavailable') : 'Menu', rows,

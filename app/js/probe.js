@@ -916,6 +916,15 @@ var Probe = (function () {
       Store.set('readerBedMarks', '');
       Store.set('readerAwakeTest', '');
       Store.set('readerKeepScreen', '');
+      Store.set('readerSpeed', '');
+      Store.set('readerFollow', '');
+      Store.set('readerLibraryOrder', '');
+      Store.set('readerColumns', '');
+      Store.set('readerBigBook', '');
+      Store.set('readerShowUnavailable', '');
+      Store.set('readerTheme', '');
+      Store.set('readerRefreshVideo', '');
+      Store.set('readerRefreshLength', '');
       try {
         window.indexedDB.deleteDatabase('reader');
       } catch (e) {
