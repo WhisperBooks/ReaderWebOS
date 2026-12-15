@@ -269,6 +269,8 @@ html, body {
 .boxtext, .boxhint {
   line-height: 44px;
   margin-bottom: 24px;
+  /* (a line break in the words is one - zip 41) */
+  white-space: pre-line;
 }
 
 /* a progress box: 80 % of the screen wide (ui-design-1, "Phones, tablets and TVs") */
@@ -620,4 +622,30 @@ html, body {
 
 .footmiddle {
   text-align: center;
+}
+
+/* THE SPLASH (zip 51 - the owner, 23:21: "Splash screen is visible for a very short time..."): the TV shows
+   appinfo's splashBackground only until the page draws; the page shows the same picture over everything for
+   3 s from its start (main.ts holdSplash), then fades it out - a key or a click takes it away at once */
+.splash {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  z-index: 1000;
+  background: #1c3454;
+  transition: opacity 0.6s;
+}
+
+/* (the picture an <img>, decoded before the page's first paint - a CSS background is decoded after, a frame of
+   plain navy: the flash of zip 51) */
+.splash img {
+  display: block;
+  width: 1920px;
+  height: 1080px;
+}
+
+.splash.gone {
+  opacity: 0;
 }

@@ -357,7 +357,10 @@ export function listenForKeys(onAny: (code: number, e: KeyboardEvent) => void): 
       return false;
     }
     window.clearTimeout(was.timer);
-    return layers[layers.length - 1] === was.layer && was.layer.chosen() === was.item;
+    // (the same item BY ITS KEY: the library draws its rows anew as each cover comes - new Item objects - and a
+    // hold begun on one was lost, OK held opening nothing while covers were coming: the owner, 21:44, zip 42)
+    const now = was.layer.chosen();
+    return layers[layers.length - 1] === was.layer && !!now && now.key === was.item.key;
   };
   document.addEventListener('keyup', (e) => {
     // OK up before HOLD_MS: a press
@@ -388,7 +391,10 @@ export function listenForKeys(onAny: (code: number, e: KeyboardEvent) => void): 
       const mine = {
         layer: layer, item: item, timer: window.setTimeout(() => {
           if (waiting === mine && settle()) {
-            (item.hold as () => void)();
+            // (the item as it is now - drawn anew meanwhile, maybe)
+            const now = layer.chosen();
+            const hold = (now && now.hold) || item.hold;
+            (hold as () => void)();
           }
         }, HOLD_MS)
       };

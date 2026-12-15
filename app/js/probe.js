@@ -923,6 +923,10 @@ var Probe = (function () {
       Store.set('readerBigBook', '');
       Store.set('readerShowUnavailable', '');
       Store.set('readerTheme', '');
+      Store.set('readerDebug', '');
+      Store.set('readerLibrary', '');
+      Store.set('readerPublic', '');
+      Store.set('readerAdded', '');
       Store.set('readerRefreshVideo', '');
       Store.set('readerRefreshLength', '');
       try {

@@ -3,7 +3,7 @@
 epubunum's reader for LG TVs (webOS): read-along books (EPUB 3 with media
 overlays) streamed from BookManager on the home network - the headless
 [fpcBookManager](https://github.com/WhisperBooks/fpcBookManager) or the
-Delphi BookManager - and later from the Public library, read aloud with
+Delphi BookManager - and from the Public library on the web (zip 38), read aloud with
 each word lit as it is spoken.
 
 The other readers: one Delphi program in
@@ -36,7 +36,7 @@ Bluetooth headset's Play / Pause works; it read for eight hours
 unbroken). The page's menu has the book's Contents and what is lit
 (zip 13). SINCE ZIP 14 (not run on a TV yet): BEDTIME - every button
 only marks the place, for whoever falls asleep listening - and Recall.
-Still to come: the Public library (`CLAUDE.md`, "Next"). THE TV'S
+SINCE ZIP 38: THE PUBLIC LIBRARY - a first start shows its books. THE TV'S
 SCREEN SAVER comes over a page after 30 minutes without a key (the
 sound goes on; any key brings the page back): LG gives an app no way
 to stop it - three tries (a moving frame, the sound as a video, a
@@ -51,7 +51,7 @@ ON BY DEFAULT since zip 20; not reading - the screen saver as always. THERE IS N
 speed but its own without sound.
 
 **The probe (zips 01 - 03)** is still in the package, behind the
-reader's Menu: the small app that asked the TV the questions the reader
+reader's Menu in developer mode (zip 37 - About's Build 7 times): the small app that asked the TV the questions the reader
 hangs on. It ran three times on an LG TV of 2023 (2026-12-12): three
 bookmanagerd found, one paired by its code and proved (link 2), books
 listed and read by signed calls, narration played from `/slice` and
@@ -176,12 +176,14 @@ two). To end the app from the computer, and to take it off the TV:
 
 ### The TV's log on the computer
 
-ONCE: with `npm run tv` (or `npm run log`) running, it prints this
-computer's addresses (Windows asks once whether Node may be reached
-from the network: yes, on private networks). On the TV: **Menu >
-Settings > Send the log to a computer**, one of those addresses on the
-pad, OK. (A TV that sent the probe's log there before knows the address
-already.)
+ONCE: `npm run tv` - it starts the reader with this computer's
+addresses as launch parameters (`ares-launch --params
+"{'logTo':'a.b.c.d:8099,...'}"`), and the reader keeps the first that
+answers (Windows asks once whether Node may be reached from the
+network: yes, on private networks). There is no row for it on the TV
+any more (zip 36): a reader from the store or LG's Alpha Test is never
+given an address and sends nothing. (Should this CLI refuse the
+parameters, `npm run tv` starts the reader without them.)
 
 FROM THEN ON the reader remembers the computer: at every start it asks
 it once, and when it listens, every line of the log goes there as it is
@@ -210,8 +212,10 @@ and `notes/reader-menu.md`).
   books of every paired BookManager, one shelf, as COVERS IN A GRID: 8
   to a row, about three rows on the screen. ITS ORDER AND LOOK are
   Settings > Look and Feel's (zip 29, as the other readers'): **Library
-  order** Recent (by when each was last opened here, those never
-  opened after, by title), Title (the default since zip 32; a leading
+  order** Recent (the book read last, then by the later of when each
+  was last opened here and when it FIRST CAME INTO THIS TV'S LIBRARY -
+  a book just added comes next; books that came together by title -
+  zip 47), Title (the default since zip 32; a leading
   The / A / An not counted), Author (the first author, surname first), Year, Genre (the
   book's first subject) - THE BOOK READ LAST FIRST IN EVERY ORDER, so it
   is the cover chosen at the start; **Current book larger** (On: that
@@ -231,7 +235,8 @@ and `notes/reader-menu.md`).
   "Unavailable" over a dark shade. **OK** on a book opens it on its
   page (one that cannot be opened now says why); **OK held** on a book
   (or the pointer's button held) opens that book's menu - Open book
-  first. **Back** does nothing here.
+  first. **Back** here asks the TV to leave: its own "exit the app?"
+  popup (zip 34 - LG's checklist requires it).
 - **The page** - an open book, read aloud. It opens where it was left
   (a new book: at its first chapter that is read aloud) AND PLAYS BY
   ITSELF: the word being spoken is lit, its sentence shaded, and that
@@ -310,9 +315,25 @@ and `notes/reader-menu.md`).
   TV, so the next start shows them at once (on a TV that will not keep
   them they are read again at each start - the log says which). The
   remote works meanwhile.
+- **The splash** (zip 51): the reader starts on its splash - "epubunum
+  Reader", "You've seen the Film, now Watch the Book", a shelf of books -
+  for 3 s, then fades to the library; any key or click skips it (and
+  does nothing else).
 - **Select library**: Private - "From your own server (if installed)" -
-  and Public (not in this version yet). PRIVATE CHOSEN WHILE IT IS
-  SHOWN OPENS THE LINK PANEL.
+  and Public - "Free read-along books on the web" (zip 38). THE FIRST
+  START SHOWS PUBLIC (none chosen yet and no pairing kept; a TV paired
+  before shows Private): its list (https://public.libunum.com/
+  library.json) read at once, then each book's details - "Getting books
+  from Public library", a bar - its books read by HTTPS ranges and their
+  sound by the library's /slice. Public is asked only while it is shown
+  (every minute until it answers, then every 30 minutes - and at once
+  when the TV's network comes back, zip 40); its list and covers are
+  kept, its books faint until it has answered. WITH NO NETWORK the title
+  line says "No network" (zip 40), not that a library is not answering. Public chosen: shown,
+  the menus closed. Private chosen: shown when a BookManager is paired
+  or any of its books is known; with nothing of it - or chosen while it
+  is shown - THE LINK PANEL, the library shown staying until a pairing
+  is made, which shows Private. The choice is kept.
 - **The link panel, "Private library"**: a row per BookManager with its
   state - "paired - 12 books", "paired - not answering", "not paired"
   ... - then "Look on this network" and "Done". OK on one that is not
@@ -320,9 +341,13 @@ and `notes/reader-menu.md`).
   own panel or in the admin program WHILE IT IS CONNECTED TO THAT
   SERVER (its Devices tab; a server older than build 65 is refused by
   the admin program of today and shows its code nowhere - update it),
-  typed on the pad that opens. The panel opens by itself while nothing
-  is paired and closes by itself when a pairing is made; Done closes
-  it and the menus.
+  typed on the pad that opens ("<name> is showing a code. Type it
+  here." - zip 41). A BookManager with PAIRING BY CODE SWITCHED OFF says
+  so, and where to turn it on: "Pairing by the code" on its panel, or
+  "Offer a 6-digit code" in its admin program (`bookmanagerd
+  --code-pairing on` on its computer). The panel opens by itself while nothing
+  is paired AND PRIVATE IS SHOWN (never over Public) and closes by itself
+  when a pairing is made; Done closes it and the menus.
 - **Settings**: **Look and Feel** - in the library its four rows
   above and **Theme**, on a page Theme alone (zip 31): Light, Dark (the
   first start's), Sepia, Black, High contrast, E-ink light, E-ink dark,
@@ -336,8 +361,16 @@ and `notes/reader-menu.md`).
   without a key, a pause of under a second just after a sentence's end
   for a video in the page's colour - nothing seen - which
   holds off the TV's screen saver - since zip 25: 80 ms of video hidden
-  under the page, nothing seen, the gap under a second); Send the log
-  to a computer, The probe - rows for the making of the reader.
+  under the page, nothing seen, the gap under a second); The probe - a
+  row for the making of the reader, IN DEVELOPER MODE ONLY (zip 37)
+  (Send the log to a computer went in zip 36: `npm run tv` gives the
+  address).
+- **About**: what the reader is and the TV it runs on, and one row,
+  **Build <version>** - no Close: Back closes it. As on the other
+  readers, OK on Build 7 times in a row turns DEVELOPER MODE on (kept;
+  7 times more turns it off); from the 3rd press the foot counts down,
+  and says when it has changed. Developer mode shows Settings' The
+  probe (zip 37).
 - **By itself**: every BookManager known is asked every 10 s (a paired
   one must PROVE the pairing before anything else is sent to it), its
   books every 20 s; the network is looked over at the first start, when
@@ -349,8 +382,8 @@ and `notes/reader-menu.md`).
 
 ## The probe
 
-The reader's **Menu > Settings > The probe**; its row "Back to the
-reader" returns.
+The reader's **Menu > Settings > The probe** - in developer mode only
+(About's Build 7 times, zip 37); its row "Back to the reader" returns.
 It and the reader are ONE reader to a BookManager: the same id, the
 same pairings. Start it with a BookManager running on the network (bookmanagerd build
 30 or later, or a Delphi BookManager of link 2). By itself it writes
@@ -421,8 +454,8 @@ BookManager no longer lists the book or is no longer paired); and of
 each book opened: where it was left and when it was last opened; and
 the text size, what is lit, and Bedtime's bookmarks. It calls only the BookManagers on
 your network (and, looking for them, every address of the TV's own
-network on port 47821), the Public library when the probe's row is
-chosen, and the computer you typed for the log - which it asks once at
+network on port 47821), the Public library (public.libunum.com) while
+it is the library shown, and the computer `npm run tv` named for the log - which it asks once at
 every start from then on. The log holds addresses on your network,
 BookManager's name and id, and book names, paths, titles and authors -
 no token.

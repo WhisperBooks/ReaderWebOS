@@ -45,7 +45,8 @@ never written a webapp for it").
   zip (`app/js/reader.js`, its map, `build/`, `node_modules/`): he
   builds. A command he knows is not repeated; a new or changed one is
   given in full.
-- VERSIONS 0.0.N: every zip sets VERSION_BUILD in `app/js/version.js`
+- VERSIONS 1.0.N (0.0.N before zip 48 - LG's Seller Lounge refuses a file
+  version below 1.0.0): every zip sets VERSION_BUILD in `app/js/version.js`
   (the probe's) AND "version" in `app/appinfo.json` (LG wants three
   numbers, no leading zeros; the reader's own version is built from it)
   to its own number, and "Last number used" at the end of this file.
@@ -107,9 +108,11 @@ never written a webapp for it").
   (src/Zip.ts, Epub.ts, Inflate.ts's `most`), what it says of itself
   is cut to 300 characters and made one line before it is kept or
   shown - and what the storage gives back is checked the same.
-- THE READER SENDS ITS LOG TO THE OWNER'S COMPUTER BY ITSELF
-  (src/LogSend.ts: the address typed once, asked at each start) - for
-  the making of it. OUT, or behind a setting, before any store.
+- THE READER SENDS ITS LOG TO THE OWNER'S COMPUTER ONLY WHEN `npm run
+  tv` GIVES ITS ADDRESS AT LAUNCH (src/LogSend.ts, zip 36: launch
+  params {"logTo": ...}); a store install sends nothing. Anything that
+  sends data off the TV changes Seller Lounge's "Data collected: No"
+  and the privacy page (notes/lg-store.md 6).
 - A change to what the reader sends is a change to the link: Epubunum's
   notes/Link-protocol.md first (its repository, its zips - ONE
   REPOSITORY'S ZIPS AT A TIME; what is owed to another repository's
@@ -214,200 +217,119 @@ never written a webapp for it").
 - NOT there: a TV, its engine, its player (CHROME PLAYS EVERY SPEED
   WITH SOUND - the TV does not), its remote, its Luna bus, Chromium 68.
 
-## Where it stands (2026-12-13 23:50, zip 20 - A HANDOVER; zip 15's brought up to date)
+## Where it stands (2026-12-15 08:50, zip 54 - A HANDOVER; zip 20's brought up to date)
 
-THE READER READS BOOKS ALOUD ON THE TV, AND KEEPS THE SCREEN ON WHILE
-IT DOES. In one day (zips 07 - 14) it went from a list of file names
-to: a grid of covers, a book opened on its page at its kept place, read
-aloud with the word lit, its menu (Contents, Text size, Highlighting,
-Reading mode), Bedtime with Recall. THE EVENING (zips 15 - 20) WAS THE
-SCREEN SAVER: three tries failed (a moving frame, the sound through a
-<video>, a silent video beside the book - the TV plays one media
-element at a time, 9l - 9p), the test came out (18), and KEEP THE
-SCREEN ON (19) WORKED: every 28 minutes without a key, a second of
-video with the book paused - three refreshes in 84 minutes, no screen
-saver (9r). Zip 20 tunes it (On by default, the pause at a sentence's
-end, a temporary test row) and asks the TV's settings - NOT RUN (9s).
-He asked for this handover at 23:45 ("May as well do handover as
-well"), with zip 20.
+1.0.53 IS SUBMITTED TO LG'S SELLER LOUNGE FOR QA (2026-12-15, about
+08:30) - every answer given is in notes/lg-store.md 6. Nothing to do
+there until LG answers (by e-mail to the seller account and
+support@epubunum.com). A FAILED QA comes back as a defect list (Seller
+Lounge's "Defect Info"): fix, new version, submit again - the self-check
+list is filled again for every version.
 
-WHAT THE APP IS, by its files (src/, one bundle by `npm run build`):
-- main.ts - the start. Servers.ts - the BookManagers kept, found, each
-  proved ONCE and then asked whether it is there (one session a
-  server), its books every 20 s. Link.ts, Sha256.ts, Http.ts - link 2.
-  Store.ts, Tv.ts, Log.ts, LogSend.ts.
-- Books.ts - each listed book's package read once by /book calls and
-  kept (localStorage "readerBooks"); a book not whole waits. Shelf.ts -
-  one entry a book across servers. Covers.ts - each cover read, made
-  small, kept (IndexedDB). Epub.ts, Zip.ts, Inflate.ts, Xml.ts,
-  Slice.ts - ReaderVega's, an EPUB read by ranges.
-- Library.ts - the grid, the title line, the first loading's box.
-  LinkPanel.ts, PadBox.ts, Box.ts - pairing. Ui.ts - layers, keys, the
-  pointer. MenuBox.ts - EVERY MENU (the library's, a book's, the
-  page's and its submenus, Settings, Controls).
-- Book.ts - an open book (ReaderVega's, nearly whole): chapters, clips,
-  the place, the sound's steering. Sound.ts - the ONE media element,
-  its time reckoned between the TV's 0.2 s steps. Page.ts - the page:
-  the text drawn, the lit word, the keys, the text size, what is lit,
-  Bedtime. Bedtime.ts - its bookmarks. ScreenOn.ts - Keep the screen
-  on (zip 19). (Awake.ts, the screen saver test of zips 14 - 17: OUT
-  in zip 18.)
-WHAT IS KEPT ON THE TV (all forgotten by the probe's "Forget
-everything kept"): localStorage "reader" (the id, the servers, the
-log's computer), "readerBooks", "readerPlaces", "readerOpened",
-"readerTextSize", "readerHighlight", "readerBedMarks",
-"readerKeepScreen" (zip 19) ("readerAwakeTest" is left on a TV that ran 0.0.14 - 0.0.17: unread,
-the probe still forgets it); IndexedDB "reader" / "covers".
+WHAT THE READER IS NOW (zips 21 - 53, two days): a FIRST START SHOWS
+THE PUBLIC LIBRARY (public.libunum.com - free LibriVox read-along
+books, nothing to set up; zip 38); Menu > Select library > Private adds
+the owner's Private Servers by a six-digit code (a "Private Server" on
+the screen, never "BookManager" - zip 46). The library: covers, Title
+order by default (zip 32; Recent = opened or first added - zip 47), the
+book read last larger, Look and Feel (order, columns, larger, show
+unavailable, THEME - zip 31). A page: the book plays at once from its
+place, the word lit, its sentence shaded; the page's menu (Pause / Play,
+Contents, Reading - Speed probe, Text size, Reading mode with Bedtime,
+Follow reading -, Highlighting, Settings, About, Exit); menus wrap
+(33). Keep the screen on (zips 19 - 25: a hidden 80 ms of video every
+28 min). No network: "No network", asked again the moment it returns
+(40). Back in the library: the TV's "exit the app?" (34). A splash
+(title, strap-line, a shelf) inside index.html, held 3 s, any key
+skips (50 - 53). Developer mode: About's Build pressed 7 times shows
+The probe (37). The log goes to the owner's computer only when `npm
+run tv` passes its address at launch (36) - a store install sends
+nothing.
 
-WHAT THE TV HAS SAID OF THE READER, shortest (each in notes/webOS.md):
-67 books' details in 7.2 s the first time, none after (9e); covers
-kept by IndexedDB, 4 - 5 s to fill the grid at a start (9f, "Later");
-a chapter read and drawn in 1 - 3.7 s by its words (9g); the sound's
-first 1 - 1.6 s from the Pi 5, 8.1 s from the Pi Zero (a 1.1 GB .m4b);
-"the sync seems good - possibly not as good as others (but it is a new
-book I'm less used to)"; 7 h 55 min unbroken, one session (9h, 9j); a
-headset's Pause / Play are KEYS 19 / 415 (9j); THE SCREEN SAVER COMES
-30 MINUTES TO THE SECOND AFTER THE LAST KEY over a playing page, no
-setting, LG gives an app no call (9j) - the sound goes on under it
-(9l); THE VOLUME'S KEYS NEVER REACH THE PAGE (9l); A SECOND MEDIA
-ELEMENT STOPS THE OTHER - the newest takes the player (9n, 9p); A 1 s
-FULL-SCREEN VIDEO RESETS THE SAVER'S COUNT, the book back 0.1 s after
-it, no index read again (9r); the TV is a 2023 43QNED756RA on webOS TV
-9.2.2 (2024's), not an OLED - an OLED's timeout is "a few minutes"
-(9q).
+WHAT THE TV SAID ON 2026-12-15 (notes/webOS.md 9ae, 9af):
+- 8 PUBLIC BOOKS NEVER START THEIR SOUND - their .m4b has a picture
+  track (PNG: Alice, Great Expectations, Heart of Darkness, Heidi, Moby
+  Dick, Persuasion, The Mayor of Casterbridge; JPEG: Crime and
+  Punishment, which plays but "sounds awful"). TAKEN OUT OF THE PUBLIC
+  LIST (library.json, 44 books, uploaded by him with rclone); the
+  bucket keeps them. Epubunum owes the fix (the owed list).
+- A LONG CHAPTER FILE IS A SLOW START: 2 s (Anne) to 20 s (The Diary of
+  a Nobody, one file for nearly the whole book). The reader's fix is
+  Next 1; Epubunum's (splitting files) is owed.
+- "Starting the sound" HAS NO TIME LIMIT: a player that stalls without
+  an error leaves it for ever (Next 1).
 
-WHAT HE IS IN THE MIDDLE OF, AND WHAT WAITS FOR HIS WORD:
-- KEEP THE SCREEN ON IS DONE (9w, 9x; 0.0.25 to 12:35, 2026-12-14:
-  "the hidden screen saving pause works well"): hidden, 80 ms, the
-  test row OUT (zip 26). ZIP 26 TO RUN: the one sentence rule - "to
-  I.F. to American" one sentence (Left / Right, the sentence's
-  shading, the refresh's pause).
-- BEDTIME has never had its night: zip 14's Bedtime and Recall are
-  built, not run (9k) - the headset's button as the "still awake" mark.
-- THREE BAD BOOKS: his "HP 3 Prisoner of Azkaban" (and two others)
-  hold U+FFFD for every curly quote and dash IN THE SOURCE (13 712 in
-  one book) - "I'll just replace them" (23:17). Nothing for the reader
-  to do. A strict UTF-8 decoder (a stray byte of a Windows-1252 book
-  swallows the two after it today) was built and DROPPED that evening -
-  a hardening for later, at his word.
-- KEY 424, once, from the headset: "possibly = volume up" - not
-  confirmed; the reader ignores it. Keys 33 / 34 (the chapter before /
-  after) are likely the remote's CH + / - - he was asked to try them
-  (20:49); no answer.
-- NOT ANSWERED: whether OK on a page should play / pause at once (it
-  opens the menu with Play / Pause chosen: OK, OK) - "Open".
-- OWED AT HIS WORD: Epubunum's notes/WebOS.md ("later ... after the
-  reader is nearer final", 16:11) - "Owed". THE DELPHI READER'S CRASH
-  ON DOWN ARROW (19:04) - "Owed".
-- FUNDING (talked over 22:06 - 23:31; EpubUnum zip 793 wrote it up as
-  Epubunum's notes/supporter-packs.md): supporter status on the
-  link-site account, perks outside the apps (a Discord, help with a
-  private server), Steam supporter packs on the desktop, tips on
-  phones, the website for everyone - A TV READER SELLS NOTHING (LG's
-  own billing is gone: Paymentwall). His last idea (23:31): read-along
-  editions of public-domain books (Lady Chatterley's Lover, LibriVox's
-  2024 recording) as a supporters' shelf - content unlocked in an app
-  is then the stores' in-app purchase; NOT YET IN supporter-packs.md -
-  "Owed".
-HE PUSHED UP TO ZIP 17 ("Bedtime mode", 2cb952e - its tree is zip 17's:
-0.0.17, Awake.ts, media/awake.mp4). Zips 18 - 20 were delivered after:
-ZIP 18 DELETES src/Awake.ts AND app/media (he was given the command) -
-look (`git fetch`) first, as the rules ask.
+WHAT IS KEPT ON THE TV (all forgotten by the probe's "Forget everything
+kept"; webOS keeps it through the app's removal - 9ab): localStorage
+"reader" (the id, the servers, the log's computer), "readerBooks",
+"readerPlaces", "readerOpened", "readerAdded", "readerTextSize",
+"readerHighlight", "readerBedMarks", "readerKeepScreen", "readerLibrary"
+(the library shown), "readerPublic" (Public's list), "readerDebug",
+"readerSpeed", "readerFollow", Look and Feel's "readerLibraryOrder",
+"readerColumns", "readerBigBook", "readerShowUnavailable",
+"readerTheme" ("readerId" is read for an old TV's id); IndexedDB
+"reader" / "covers".
 
-HOW HE WORKS (learnt today, beyond the rules): he sends the log and a
-line; "next" is the next step as "Next" has it; a remark that
-something would help ("size will help", "Reading modes would be nice
-...") IS a request - built at once as a small zip of its own; he says
-when to wait ("Wait", "We can worry about it later") and that is kept
-to; he corrects a wrong guess in a few words ("The bad one will have
-been done with an earlier builder") - then the work-around comes OUT.
-He tests for real: a night's listening with a headset. He reads the
-summary, not the notes: what is his to decide goes in the summary,
-once, plainly. (The evening's:) he thinks out loud in questions ("Maybe
-our frame rate is too low?", "Could we fake user interaction?", "what
-if every 29 mins we played 1 second ...") - answered straight, the
-idea taken up when it is his; he times his own tests ("22:30 is
-pass/fail time", "it either works or doesn't - if it works we can
-fine-tune later") and sends the log mid-test; side questions come
-between (R2's price, Patreon, a book's copyright) - answered briefly,
-from sources, the work then goes on.
+HIS TVs: his own 2023 43QNED756RA, webOS TV 9.2.2, Chromium 108 (UHD);
+his sister's (9aa) 100 miles away - store only, after QA.
 
-UP TO ZIP 06 (the day before; notes/webOS.md 9c, 9d): the bundle
-runs; the probe's pairing stayed; ALL THREE of his BookManagers paired
-from the TV (two of them once updated - an old server's code shows
-nowhere, "Owed"); every start proves and lists within 0.45 s; the log
-comes to his computer by itself; the menu where the other readers
-have it ("All seems OK"); a held arrow repeats (0.5 s to the first);
-OK held on a book opens its menu ("works"); Exit ends `npm run tv`.
-The probe is `probe.html`, a row of Settings.
+THE OTHER REPOSITORIES TODAY: Epubunum - zip 806 (privacy.html, the
+footer link) delivered; fpcBookManager - delivery 75 (notes/panel-power-
+off.md) delivered. Everything else owed to them is in "Owed to other
+repositories' notes" below - the next session there starts from it.
 
-THE PROBE HAS RUN THREE TIMES ON THE OWNER'S TV, an LG 43QNED756RA
-(0.0.1 at 17:37, 0.0.2 at 19:24, 0.0.3 at 22:15): notes/webOS.md 9, 9a
-and 9b have every finding. In short, what the reader is built on:
-- Chromium 108 (a 2023 set on the table's 2024 engine): modern
-  JavaScript throughout. The build's floor is Chromium 68 all the same.
-- NO CROSS-ORIGIN RULE BIT: bookmanagerd as it is (builds 46, 50, 66)
-  was found, paired by its code, proved (link 2), listed and read by
-  signed calls, its /slice played. NO SERVER CHANGE IS NEEDED for this
-  TV. What is kept (the id, the pairing) survives restarts and an
-  install over.
-- THE SOUND: plays from /slice and from the Public library's route,
-  seeks in about a second. ITS CLOCK MOVES IN 0.2 s STEPS (currentTime
-  and timeupdate alike): the lit word needs the time reckoned between
-  steps. THE FIRST SOUND of an .m4b with its index at the end, from a
-  Pi Zero 2 W: 3.6 - 11.2 s, growing with the sound (11.2 s for 15.7
-  hours); 1.1 s from the Public library, index first.
-- SPEED: ANY playbackRate BUT 1 IS SILENT (the clock runs at it). LG's
-  forum: so for every packaged app. No reading speed by playbackRate.
-- THE REMOTE: arrows 37 - 40, OK 13, Back 461, 33 once by mistake (a
-  key by the volume's), and a pointer with a wheel; no media or colour
-  key has come from it. The page stands still while hidden;
-  `webOSRelaunch` when it comes back.
-NOT YET SAID: how fast a held key repeats after its first 0.5 s; a
-sound with its index first from BookManager (is the index the wait?);
-whether the sound returns at once when a speed goes back to 1; what
-powers the TV off hours into a book (9j); anything of an older TV.
+HOW HE WORKS (beyond the rules): he sends the log and a line; "next"
+is the next step as "Next" has it; a remark that something would help
+IS a request - a small zip of its own; "Wait" / "later" is kept to; a
+wrong guess is corrected in a few words, and the work-around comes out.
+He tests for real (a night with a headset; every Public book one by
+one). He reads the summary, not the notes: what is his to decide goes
+there, once. He calls out sloppiness at once ("That was sloppy", "God,
+you love literals") - a word on the screen is checked against what the
+app really does before a zip goes (zips 38, 39, 46 mended words that
+said "not in this version yet" of what was there). Side questions come
+between (Seller Lounge's pages, by screenshot) - answered briefly, from
+what the page says, the work then goes on.
 
 THE OWNER'S SET-UP: Windows, PowerShell, the repository in
-C:\src\ReaderWebOS, Node 22.24, LG's tools 3.2.6 (global), the TV
-named `tv` in them (by its cable's address). From zip 04: `npm install`
-once, then `npm run tv` each time - it ends showing the TV's log
-(reader.txt, which he uploads; the probe's is probe.txt). He had not
-used npm or the tools before: every step met is in README. HE FOUND
-THE PROBE "horrible to use" (22:21): few presses, nothing that waits
-on him, nothing that takes the sound over.
+C:\src\ReaderWebOS, Node 22.24, LG's tools 3.2.6 (global), the TV named
+`tv` in them. `npm install` once, then `npm run tv` each time - it
+builds, packs, installs, launches with the log's address and ends
+showing reader.txt (which he uploads). `npm run check` before a
+delivery; `npm run pack` makes the IPK he uploads.
 
 ## Next, in this order
 
-0. ZIP 26 ON HIS TV: a sentence through "I.F." (Right passes it, the
-   sentence shading holds it). An OLED's try of Keep the screen on
-   (preferredType 2): whoever has one.
-1. Bedtime's night and Recall (zip 14, never run - 9k): the
-   "bedtime:" lines, OK held told from a short OK, Recall in the
-   morning. THE SYNC: "seems good"; a lit word evenly late or early is
-   one number in Sound.update (Bluetooth headphones add their own
-   delay).
-2. AT HIS "next": THE LIBRARY'S OWN FOR A BOOK READ: the book
-   read last DOUBLE at the top left (ui-design-1 3.3 - Covers.ts's
-   small pictures are already its size; Book.openedAt has the times),
-   back from a book: that cover chosen (it is), the order (Recent /
-   Title / Author - 3.8; ui-design-3 6b moved it to SETTINGS for every
-   reader), "Show unavailable books?" (1.6a) - Settings > Look and
-   Feel: reader-menu.md first. LEARNING (the third reading mode: learn
-   to read) is faint in Reading mode's list - what it is in the Delphi
-   reader (grep LearnToRead in uMain.pas, ui-design-3 6) before a word
-   of it here; ask him whether a TV wants it. Reading's other rows
-   (Follow reading, Network while reading) when they can do something.
-3. Code-only linking (Link-protocol 6b) - the link site called from
-   the page (by https; no cross-origin rule on this TV).
-4. The Public library's books and sound in the reader (its route plays
-   on the TV).
-5. Other TVs: an LG of another year (does it hold the page to CORS?
-   does Chromium 68 run the bundle?), Tizen's packaging and keys -
-   BookManager's CORS only if one asks (notes/webOS.md 7); the stores
-   (LG's rules to read then - Back on the first page, notes/webOS.md 3;
-   whether a store install behaves as a Developer Mode one; the log's
-   sending out).
+0. WAIT FOR LG's QA. A defect report: read it whole, each item to the
+   log first, as ever.
+1. THE NEXT ZIP (asked for, 2026-12-15):
+   - "Starting the sound" gets a time limit: no sound after about 15 s -
+     the address given once more; still none - "The sound of this book
+     could not start" (a problem, not a wait), logged.
+   - THE PLAYER FIRST: the sound's address given as soon as the
+     chapter's clips are known, BEFORE the page is drawn (its index
+     fetched while the page is drawn - 9af); then the part of the page
+     around the place drawn first, the rest after (the Diary's 20 s to a
+     few). Timed on his TV against 9af's numbers.
+   - Offered, not asked: Fast Forward / Rewind keys (417 / 412) as the
+     next / last sentence.
+2. "SEND A REPORT" (the owner, 08:45: "a good idea to be able to submit
+   the logs to epubunum.com") - AFTER QA, NOT IN 1.0.53: About gets a
+   row; pressed, the log goes to a small Worker on epubunum.com, kept
+   in R2 under a short code shown on the screen ("Report sent: K7QF2A -
+   quote it to support@epubunum.com"); only on that press; size capped,
+   limited per TV; the log already has no /slice address and no token
+   (it has local addresses, server names, book titles). IT CHANGES
+   "Data collected: No": the privacy page (Epubunum) and Seller
+   Lounge's answers change with it, and a new QA. HIS TO DECIDE first:
+   where reports land (R2 read by rclone, or e-mailed to support@), and
+   how long kept (30 days?). The Worker is Epubunum's (web/), beside
+   public-slice.
+3. FULL HD TVs: a 1280x720 IPK, every screen scaled by two-thirds,
+   tested here at 1280 x 720 - lg-store.md 6.
+4. Still never run on his TV: Bedtime's night and Recall (zip 14);
+   self-check items 3 (reboot) and 46 (a book's end, then again).
+5. Other TVs and Tizen (Samsung) - as before (README, OtherPlatforms).
 
 ## Later (the owner: "We can worry about it later")
 
@@ -485,6 +407,81 @@ on him, nothing that takes the sound over.
 - This repository has no licence file (as the others).
 
 ## Owed to other repositories' notes
+
+- Epubunum, PUBLIC BOOKS WITH VERY LONG CHAPTER FILES START SLOWLY (the
+  owner's TV, 2026-12-15 08:16, 1.0.53): OK to first sound - Anne of
+  Green Gables (SMIL 484 KB) 2 s, Sons and Lovers (1.7 MB) 7.4 s, Pride
+  and Prejudice (2.6 MB, 20483 words) 12.8 s, The Diary of a Nobody
+  (5.2 MB, 31741 words - nearly the whole book in one file) 20 s: the
+  reader reads, draws and lays out the whole file before the player is
+  given the address, and the player's index comes later still while the
+  page is laid out. Gutenberg's -h editions keep several chapters in one
+  file; 16 Public books have chapter files of 2 MB of SMIL or more
+  (Ulysses, Bleak House, The Woman in White, The Diary of a Nobody, Three
+  Men in a Boat, Heidi, Vanity Fair, Pride and Prejudice, Lorna Doone,
+  The Great Gatsby, The Picture of Dorian Gray, Moby Dick, Black Beauty,
+  The Pickwick Papers, The Forsyte Saga 3, Heart of Darkness). OWED:
+  EpubBuilder splits a file at its chapter headings (h2) - XHTML and
+  SMIL alike. HERE (ReaderWebOS, owed): the address given to the player
+  as soon as the clips are known, before the page is drawn; then the
+  part around the place drawn first, the rest after.
+
+- Epubunum, 8 PUBLIC BOOKS HAVE A PICTURE TRACK THE TV CANNOT PLAY
+  (the owner's TV, 2026-12-15 07:36; 1.0.53). Their .m4b carries a
+  'vide' track of chapter pictures beside the sound: PNG in Alice's
+  Adventures in Wonderland (Gutenberg 11), Great Expectations (1400),
+  Heart of Darkness (219), Heidi (1448), Moby Dick (2701), Persuasion
+  (105), The Mayor of Casterbridge (143) - the TV's player never sends
+  loadedmetadata ("sound: stalled at 0.00 s", 260 s waited); JPEG in
+  Crime and Punishment (2554) - it plays but sounds awful. The other 44
+  have the sound and a chapter-text track only (Treasure Island's JPEG
+  is a cover tag, not a track) - not all tried on the TV yet; Anne of
+  Green Gables, Pride and Prejudice (a first "fails" at 07:45 was
+  another book, 08:12) and, privately, Children of the Fleet play. A
+  late start is no cause: Children of the Fleet went to 2 h 8 min once
+  loaded; Alice never loads, from 23 min in either. The 8 taken out of
+  library.json (owner 07:42; the bucket keeps the books). OWED: tools/r2_upload.py LEFT_OUT gets the 8
+  (else its next --upload lists them again, being in the output folder);
+  EpubBuilder copies only the sound track and its chapters into the
+  .m4b (ffmpeg -map 0:a -map_chapters 0 -c copy) - timings checked
+  against the SMIL - then the 8 rebuilt and listed again. Also low
+  recordings, not wrong but poor: Little Women 12 kHz 16 kbps, Three Men
+  in a Boat and Tess 22 kHz 8-16 kbps.
+
+- Epubunum, A NAVY THEME (the owner, 2026-12-14 23:09, choosing the
+  store icon: "We could add a Navy theme"): notes/reader-themes.json is
+  generated by tools/gen_reader_themes.py (revision 5) and copied here
+  as src/reader-themes.json - never edited here. Proposed: the readers'
+  look before themes - page and panels navy (#101d33 / #1c3454, the TV
+  reader's library and menus before zip 31), menuChosen #26497a, the
+  text cream #fbf7ef, accent and coverFrame amber #ffbe28, wordLit
+  #6b5310 with amber words, sentenceLit #2a3850 - dark: true, wordMark
+  fill, sentenceMark fill. The icon (navy tile, cream book, amber play)
+  and the LG tile are this navy since ReaderWebOS zip 49. Then a
+  revision 6 copied here.
+
+- fpcBookManager, THE PANEL NEEDS A POWER OFF (the owner, 2026-12-14
+  21:39: "Panel needs a Power Off option"): proposed to him 21:41 (not
+  yet answered - he may want it done now, in fpcBookManager-75): a
+  "Power off" row last on the home screen (panel/uPanelUi.pas
+  THomeScreen, hk*), OK -> a confirming screen ("Power off <name>? OK:
+  power off, Back: cancel"), then `sudo -n systemctl poweroff` and "Powering
+  off - wait for the green light to stop before unplugging"; install.sh
+  adds ONE sudoers line letting $RUNAS run /usr/bin/systemctl poweroff
+  (each Pi: sudo sh install.sh again). Restart asked about. AND: the
+  home screen's "Pairing by the code" flips on ONE OK (hkCodePairing,
+  no confirming) - the likely way zero2w had it off: a confirm, or a
+  clearer "off".
+
+- fpcBookManager, server/uServer.pas DoPair (and the second refusal at
+  its line ~1305): the 403 when FSettings.CodePairing is off says "this
+  BookManager has no screen and pairs through link.epubunum.com only" -
+  not so of a Pi with a panel (the owner's zero2w, 2026-12-14 21:18:
+  "Not true"), and a TV reader cannot pair through the link site yet.
+  Wanted: "pairing by code is switched off on this BookManager - turn on
+  Pairing by the code on its panel, Offer a 6-digit code in the admin
+  program, or bookmanagerd --code-pairing on". (The owner 21:36 "yes".)
+  ReaderWebOS since zip 41 recognises the old words and says it itself.
 
 - Epubunum, THE LIBRARY'S DEFAULT ORDER IS TITLE (the owner,
   2026-12-14 17:24: "make the default library sort by title (this also
@@ -1934,4 +1931,609 @@ src/Ui.ts, MenuBox.ts, Box.ts, LinkPanel.ts.
 - NOT KNOWN UNTIL THE TV: whether its remote's held arrow sends repeat
   (so whether a held arrow stops at the end there).
 
-Last number used: 33
+## Zip 34 (on top of zip 33): notes/lg-store.md; Back in the library leaves (LG's checklist)
+
+NO PACKAGE CHANGE.
+
+Files: notes/lg-store.md (new), README.md, CLAUDE.md, app/appinfo.json,
+app/js/version.js, src/Library.ts.
+- The owner, 17:29: "This is now good enough for alpha testing - how
+  do I get to that stage ?"; 17:38 he pasted Seller Lounge's Alpha Test
+  guide (its site cannot be fetched from here); 17:49 "ok" to drafting
+  the self-checklist and the UX scenario.
+- NOTES/LG-STORE.MD: the two routes (LG's Alpha Test - by wired MAC, at
+  most 100 TVs and 30 days, one test at a time, a new build = a new
+  test, AND "only opened to sellers that have entered a separate
+  commercial contract": the 1:1 Q&A question for him; else Developer
+  Mode, 1000 h); before registering (a Seller Lounge account apart; the
+  app id permanent - decide it; images; LG's QA needs a book it can
+  reach: THE STORE WAITS FOR THE PUBLIC LIBRARY); LG's App Self
+  Checklist item by item with the reader's answer; a UX scenario draft.
+- THE ONE MANDATORY FAIL FIXED: "Back button on the entry page must
+  show the Home screen" (webOS 23 - 25). Library.ts: Back in the library
+  (no box over it) calls webOSSystem.platformBack() (else PalmSystem's)
+  - the TV's own "exit the app?" popup (LG's Back Button guide, webOS TV
+  6 and later). Before, Back did nothing there (the other readers' rule
+  - an Epubunum question if they should follow: not owed unless he
+  says). Not on a TV (Chrome): logged, nothing.
+- Left for him (in the notes): Play / Pause keys each toggling (a
+  recommended item); the "token" names a name scanner may flag; the
+  store's icon colour (#1c3454, the navy before themes).
+- SEEN HERE (Chrome headless, a stand-in PalmSystem): Back in an open
+  menu closed it, platformBack not called; Back in the library: called
+  once, logged "library: Back - the TV asks whether to leave
+  (platformBack)"; Back on a page: back to the library, not called.
+  `npm run check` all right.
+- NOT KNOWN UNTIL THE TV: that platformBack shows the exit popup there
+  (and that Yes leaves, No stays in the library).
+
+## Zip 35 (on top of zip 34): the package without the source map; the registration's notes; his sister's TV
+
+NO PACKAGE CHANGE.
+
+Files: tools/tv.js, notes/lg-store.md, notes/webOS.md, CLAUDE.md,
+app/appinfo.json, app/js/version.js.
+- He is registering the app in Seller Lounge (20:24 - 20:34) and wants
+  a clean build before uploading. `npm run pack` now DELETES
+  app/js/reader.js.map before ares-package: the store's and testers'
+  IPK carried 0.6 MB of the reader's sources (all of app/ is packed).
+  `npm run build` / `npm run tv` make the map again for the TV's
+  inspector. The app's files packed: appinfo.json, index.html,
+  probe.html, css/reader.css, css/probe.css, js/reader.js (251 KB),
+  js/link.js, probe.js, sha256.js, sound.js, ui.js, version.js,
+  zip.js, media/screen.mp4, icon.png, largeIcon.png.
+- lg-store.md: the app id FINAL (com.epubunum.reader - he owns
+  epubunum.com; the Delphi readers' Android / iOS id too) with LG's id
+  rules; 3a, the registration's screens: webOS only, versions 24 and 25
+  for the alpha, the File Upload fields, the file version rule.
+- webOS.md 9aa: his sister's TV - 50NANO81A6A, 2025 NanoCell, webOS 25
+  (10.3.2-34); nothing run on it yet.
+- SEEN HERE: `node tools/tv.js pack` here built 0.0.35, said "the
+  source map left out of the package", the map gone, then stopped at
+  ares-package (not installed here); `npm run build` made the map
+  again. `npm run check` all right.
+- NOT KNOWN UNTIL HIS PC: that `npm run pack` says "the source map left
+  out of the package" and the IPK is about 0.6 MB smaller.
+
+## Zip 36 (on top of zip 35): "Send the log to a computer" gone - npm run tv gives the address
+
+NO PACKAGE CHANGE.
+
+Files: src/LogSend.ts, src/MenuBox.ts, tools/tv.js, tools/logcatch.js,
+README.md, notes/lg-store.md, CLAUDE.md, app/appinfo.json,
+app/js/version.js.
+- The owner, 20:36 "Is the Send the log to a computer still needed?",
+  20:37 "But I never have to press it any more" (the address is kept on
+  his TV). The row is OUT of Settings (sendLog and its pad gone).
+- THE ADDRESS COMES WITH THE LAUNCH: tools/tv.js (npm run tv), when it
+  listens, starts the reader with `--params "{'logTo':'<each of this
+  computer's IPv4 addresses>:8099,...'}"` (single-quoted JSON, as LG's
+  docs write ares-launch's) - should the CLI refuse it, it launches
+  again without (`attempt()` - LG's tools run without ending the
+  program). LogSend.startLogSending reads webOSSystem's (else
+  PalmSystem's) launchParams, tries each address in turn and keeps the
+  first that takes the log (as the row did); none given or none
+  answers: the kept one as before (asked, and again after 8 s). A
+  webOSRelaunch with logTo (the reader already running) is heard too.
+  logcatch exports addresses(); its words say so.
+- A STORE / ALPHA READER IS NEVER GIVEN AN ADDRESS: it sends nothing.
+  (A Developer Mode TV that already kept one - his - goes on as now.)
+  run()'s quoting now also wraps arguments with { } , ' (for cmd).
+- PadBox's address mode (dots and colon) is now unused - left.
+- SEEN HERE (Chrome headless, tools/logcatch.js listening): no launch
+  parameters, nothing kept: nothing sent, nothing logged; launch
+  parameters "10.255.255.1:8099,127.0.0.1:8099": the first refused,
+  the second took it and was kept, its lines in reader.txt; the next
+  start without parameters: the kept address took it; a webOSRelaunch
+  with logTo: taken. Settings: Look and Feel, Controls, Keep the screen
+  on, The probe. tools/tv.js with stand-in ares tools: ares-launch got
+  `--params {'logTo':'192.0.2.2:8099'}` as one argument; a stand-in
+  that refuses --params: launched again without. `npm run check` all
+  right.
+- NOT KNOWN UNTIL HIS PC AND TV: that his ares-launch takes the
+  single-quoted JSON and the TV hands it to the reader as launchParams
+  (his TV keeps its address either way); his sister's TV (no address
+  kept) is the real test.
+
+## Zip 37 (on top of zip 36): developer mode (About's Build 7 times) hides The probe; About has no Close
+
+NO PACKAGE CHANGE.
+
+Files: src/Debug.ts (new), src/MenuBox.ts, app/js/probe.js, README.md,
+notes/lg-store.md, CLAUDE.md, app/appinfo.json, app/js/version.js.
+- The owner, 20:42: "Can we hide Probe behind a debug menu like we do
+  for other devices? This was About + 7 clicks on others - you've stuck
+  a close button on this one - it's pointless as back does the same
+  thing".
+- ABOUT (MenuBox.openAbout, its own layer now, not openBox): the words
+  ("epubunum for LG TVs. Read-along books ... This TV: ...") and ONE
+  row, "Build <version>" - no Close; Back closes it. As the other
+  readers' (Epubunum's ui-design-3, About): OK on Build only counts;
+  the 7th in a row turns developer mode on - or, on already, off; from
+  the 3rd press the foot (.boxabout) says "N more presses: developer
+  mode on|off", then "Developer mode is now on: Settings has The probe"
+  / "Developer mode is now off". About opened again counts anew. No
+  second box (the other readers show one): the foot says it - one box,
+  nothing more to close.
+- DEBUG.TS: isDebug / setDebug, kept as "readerDebug" = "1"; logged
+  "debug: developer mode on|off". Settings' The probe only when on. The
+  probe's Forget forgets it.
+- HIS TV LOSES THE PROBE ROW until he presses Build 7 times (nothing was
+  kept before).
+- Not changed: the other two boxes with one Close (a book's details,
+  the sound's problem) - the same point would take them; see the
+  summary.
+- SEEN HERE (Chrome headless, looked at): Settings with developer mode
+  off: Look and Feel, Controls, Keep the screen on; About: one row
+  "Build 0.0.36" (seen before the bump); presses 1 - 2 nothing, 3 - 6 "4 / 3 / 2 more
+  presses", "1 more press", the 7th "Developer mode is now on: Settings
+  has The probe" (the screen looked at), logged; Back closed About;
+  Settings then had The probe; 7 more: "Developer mode is now off",
+  "readerDebug" gone. `npm run check` all right.
+- NOT KNOWN UNTIL THE TV: nothing new (the same keys as every box).
+
+## Zip 38 (on top of zip 37): THE PUBLIC LIBRARY - a first start shows it; Private is added from Select library
+
+NO PACKAGE CHANGE.
+
+Files: src/Servers.ts, src/Books.ts, src/Library.ts, src/MenuBox.ts,
+src/LinkPanel.ts, src/main.ts, app/js/probe.js, README.md,
+notes/lg-store.md, CLAUDE.md, app/appinfo.json, app/js/version.js.
+- The owner, 20:49 (trying a clean start): "It goes directly into
+  finding private servers. It should start with Public then you should
+  be able to add Private ones"; 20:50 "Then the menu shows that public
+  isn't in this build yet (yes it is)"; 20:53 "That was sloppy" - it
+  was: the Public library had been live since Epubunum zip 796 (and its
+  route played on his TV in the probe, webOS.md 9b), ui-design-1's
+  "THE FIRST START" (Public when not paired) was DECIDED on 2026-12-04,
+  and this reader still said "not in this version yet" and opened the
+  link panel. "Next" 4 (the Public library's books and sound) is DONE.
+- SERVERS.TS: the Public library is one more Server (`web` set to its
+  list's address; id "public", name "Public library"), never in the
+  servers' list - so no pairing, no link panel row, no look - while
+  Books.ts, Covers.ts, Shelf.ts and the page read it as a BookManager's.
+  readBook: a GET with Range on the book's address (its path beside
+  library.json, encodeURI; or its own https address) - 206 (or a whole
+  200 from 0) is taken as /book's 200. sliceOf: the Worker's
+  https://public.libunum.com/slice?path=&offset=&length=&type=.
+  available: its state "books" (its list answered this run).
+- THE LIBRARY SHOWN (libraryShown / showLibrary, kept "readerLibrary"):
+  none chosen - Private when a pairing is kept, else Public. theBooks()
+  is the shown library's; theSources() its servers ([Public] or the
+  BookManagers); allSources() / allBooks() every library's (Books.prune
+  and Covers.pruneCovers keep the other library's).
+- ITS LIST (Web-libraries.md): asked only while Public is shown, at once
+  when chosen, again every minute until it answers, then every 30 min;
+  entries with path (and size - a book without one is asked
+  bytes=0-0, its size Content-Range's; streamable false left out);
+  kept ("readerPublic": path and size) so its books show, faint, before
+  it answers. Placeholder titles from the slug, words capitalised.
+- BOOKS.TS: reads the shown library's sources only (theSources); a web
+  server counts as paired; a run stops when another library is shown.
+- LIBRARY.TS: "Library : Public - 52 Books"; the status ("Public
+  library: getting its list" / "not answering", the reading's n of N);
+  the empty words. MAIN.TS: the link panel by itself only while Private
+  is shown. A PAIRING MADE SHOWS PRIVATE (pairConfirm).
+- SELECT LIBRARY (MenuBox): Private and Public, the shown one "shown"
+  and chosen first. Public: shown, the menus closed
+  (LinkPanel.closeOverLibrary). Private: shown when a BookManager is
+  paired or any of its books is known (ui-design-1 6c); nothing of it,
+  or chosen while shown: the link panel, the library staying (5).
+- THE FIRST LOADING OF PUBLIC takes about a minute and a half here (52
+  books, 1 - 2 s each through this workspace's proxy): the box ("Getting
+  books from Public library", a bar) takes no key meanwhile, as for a
+  BookManager's first loading (ui-design-1 6d).
+- The probe's Forget forgets readerLibrary and readerPublic.
+- SEEN HERE (Chrome headless through this workspace's proxy, looked
+  at): A FRESH PROFILE: "library: Public shown (none chosen yet)",
+  "public: 52 book(s) listed in 705 ms", the first loading's box (Book 3
+  of 52), "52 of 52 read in 86.8 s", the covers (the screen looked at);
+  no link panel. Bleak House opened from Public: "sound: ... .m4b at
+  5648926, 228.6 MB", its index after 2 s, playing from the Worker's
+  /slice (currentTime 49 s). Select library > Private with nothing
+  paired: the link panel, the title still Public. THE PAIRED PROFILE:
+  none chosen - Private (15 books); Public chosen - Public; Private
+  chosen while Public's books were being read - Private at once, the
+  reading stopped ("14 of 36 read"); the choice kept over a reload.
+  `npm run check` all right.
+- NOT SEEN HERE: a pairing made from Public (the code is shown only in
+  BookManager's admin program) - pairConfirm calls showLibrary('private').
+- NOT KNOWN UNTIL THE TV: the first loading's time there; the covers and
+  sound from the web on the TV (its route played in the probe).
+
+## Zip 39 (on top of zip 38): the menu's Select library says the library shown
+
+NO PACKAGE CHANGE.
+
+Files: src/MenuBox.ts, src/Library.ts (a comment), CLAUDE.md,
+app/appinfo.json, app/js/version.js.
+- The owner, 21:05 (a clean start, Public shown): "Pressing the menu
+  button it now shows I'm using private (which doesn't exist yet)". The
+  library's menu's Select library row had the value 'Private' written
+  in since zip 08; zip 38 made the library shown a choice and missed it
+  (every other "Private" in src/ was looked at: the link panel's title
+  "Private library" is right; the rest are logs and libraryShown()).
+  Now libraryShown(): "Public" or "Private".
+- SEEN HERE (Chrome headless, looked at): a fresh profile - the menu:
+  "Select library  Public >", Settings, About, Exit; the paired profile
+  with Private chosen - "Private". `npm run check` all right. (A first
+  try here said "Public library: not answering": this workspace's proxy
+  had moved to another port - the test's, not the reader's; the list
+  answered 200 once the test was pointed at it.)
+- NOT KNOWN UNTIL THE TV: nothing new.
+
+## Zip 40 (on top of zip 39): no network - "No network", asked again the moment it is back; kept covers shown
+
+NO PACKAGE CHANGE.
+
+Files: src/Servers.ts, src/Library.ts, src/Covers.ts, README.md,
+CLAUDE.md, app/appinfo.json, app/js/version.js.
+- The owner, 21:07: "If I start with no network access what would
+  happen?" - tried here (Playwright's offline): a fresh start said
+  "Library : Public - 0 Books", "Public library: not answering" and
+  "asked again every minute"; the list came 55 s after the network did.
+  21:11 "yes" to: say "No network" when the TV has none, and ask again
+  at once when it comes back.
+- Servers.noNetwork() (navigator.onLine false). The engine's "online"
+  event: every library asked now (the Public list's and each
+  BookManager's checkedAt to 0, a turn); "offline": the words redrawn.
+  Both logged ("network: back - every library asked now" / "network:
+  gone"). The minute's retry stays (should the TV send no event).
+- Library: with no network the status says "No network"; an empty
+  library "No network: this TV is not connected.  The books come as soon
+  as it is."; a book chosen "unavailable now: this TV has no network".
+- COVERS (found by the test): a book whose library is away showed a
+  made cover though its picture was kept - Covers.run took only
+  available books. Now an unavailable book's KEPT cover is taken (none
+  read from the web or a BookManager while it is away - keptOnly, once;
+  read as before when it is back).
+- STILL OPEN (said to him): Private with no network shows 0 books - a
+  BookManager's list is not kept between starts (ui-design-1 6c wants
+  its known books shown, faint).
+- SEEN HERE (Chrome headless, offline / online, looked at): a fresh
+  start offline - "No network" beside the title and the empty words;
+  online again - "network: back", the list 1.3 s later (it was 55 s);
+  used before, offline - "Public - 52 Books (52 unavailable)", "No
+  network", the 52 kept covers ("covers: 52 from the kept ones"), each
+  "Unavailable" (the screen looked at); a book chosen - "unavailable
+  now: this TV has no network". Private with its server: covers as
+  before. `npm run check` all right.
+- NOT KNOWN UNTIL THE TV: whether webOS's engine sends "online" /
+  "offline" and keeps navigator.onLine true to the TV's network (if
+  not: the minute's retry, and "not answering").
+
+## Zip 41 (on top of zip 40): pairing by code switched off said plainly; the pad's words short
+
+NO PACKAGE CHANGE.
+
+Files: src/LinkPanel.ts, app/css/reader.css, README.md, CLAUDE.md,
+app/appinfo.json, app/js/version.js.
+- The owner, 21:18 (pairing with zero2w): the box said "zero2w did not
+  give a code: this BookManager has no screen and pairs through
+  link.epubunum.com only (HTTP 403)" - "Not true". The words are
+  bookmanagerd's own: DoPair's 403 when its settings' codePairing is
+  off (default on; the panel's "Pairing by the code", the admin
+  program's "Offer a 6-digit code to a reader that asks for one",
+  `bookmanagerd --code-pairing on`). 21:36 "yes" to: the reader says it
+  plainly (here) and a note owed to fpcBookManager (the owed list).
+- LinkPanel.pair: an answer with "pairs through link.epubunum.com only"
+  gives "<name> has pairing by code switched off. / Turn on "Pairing by
+  the code" on its panel, or "Offer a 6-digit code" in its admin
+  program, then try again." (Try again now, Cancel); any other refusal
+  as before.
+- THE PAD'S WORDS (the owner, 21:36: "<just Server> is showing a code.
+  <br /> Type it here"): "<name> is showing a code." and, on a line of
+  its own, "Type it here." .boxtext and .boxhint take a "\n" as a line
+  break (white-space: pre-line).
+- SEEN HERE (Chrome headless, a bookmanagerd with --code-pairing off,
+  then on; both screens looked at): the new box, its two lines; the pad
+  "Test is showing a code." / "Type it here.". `npm run check` all
+  right.
+- NOT KNOWN UNTIL THE TV: nothing new (zero2w's switch is his).
+
+## Zip 42 (on top of zip 41): OK held (and OK) on a cover while the covers are coming in
+
+NO PACKAGE CHANGE.
+
+Files: src/Ui.ts, CLAUDE.md, app/appinfo.json, app/js/version.js.
+- The owner, 21:44: "Long holding OK when a Library is filling up with
+  images doesn't show the menu". THE CAUSE: listenForKeys's wait for OK
+  up / HOLD_MS ended with `layer.chosen() === was.item` - the same Item
+  OBJECT; the library draws its rows anew (new Items) as each cover
+  comes, so a hold begun before a cover arrived found another object
+  and did nothing - and a SHORT OK in that time opened nothing either
+  (settle() false: no press).
+- NOW: the same item BY ITS KEY, and the hold run is the item's as it is
+  now (drawn anew meanwhile, maybe).
+- (fpcBookManager's Power off - 21:39 - is in the owed list, with the
+  panel's one-press "Pairing by the code"; his answer on doing it now
+  is awaited.)
+- SEEN HERE (Chrome headless, a fresh profile, Public's covers coming
+  in): the OLD code - four holds of 0.9 s, three opened nothing (the
+  library 1 -> 14 pictures meanwhile); THE NEW - four of four opened
+  the book's menu (6 -> 24 pictures meanwhile). `npm run check` all
+  right.
+- NOT KNOWN UNTIL THE TV: nothing new.
+
+## Zip 43 (on top of zip 42): the store's 400 x 400 icon
+
+NO PACKAGE CHANGE.
+
+Files: tools/make_icons.py, store/icon-400.png (new), notes/lg-store.md,
+CLAUDE.md, app/appinfo.json, app/js/version.js.
+- He uploaded 0.0.42's IPK to Seller Lounge (22:03), said YES to "use
+  the data of appinfo.json", and was told "Upload 400 x 400 pixels and
+  greater icons only" (22:04): appinfo's icon (80 x 80) is for the TV
+  and testing; the store's is uploaded apart (LG's appinfo page; LG's
+  forum has the same question).
+- tools/make_icons.py also makes store/icon-400.png - the same drawing
+  (EpubReader's: the navy tile, the cream book, the amber word and play
+  badge), drawn at 4x and scaled down; transparent round corners as the
+  TV's. store/ is not packaged. app/icon.png and largeIcon.png made
+  again: byte for byte the same. The file was sent to him at once.
+- lg-store.md 3 / 3a: the icon's size, the appinfo notification, the
+  out-of-date description and tile colour.
+- SEEN HERE: the 400 x 400 PNG looked at. `npm run check` all right.
+- NOT KNOWN UNTIL SELLER LOUNGE: whether it takes transparent corners
+  ("Square Type Only" - an opaque one is a minute's change).
+
+## Zip 44 (on top of zip 43): appinfo's description and tile colour
+
+Files: app/appinfo.json, app/js/version.js, tools/make_icons.py,
+notes/lg-store.md, CLAUDE.md.
+- THE PACKAGE CHANGES (appinfo.json is in it): a new IPK, 0.0.44, to be
+  uploaded over 0.0.42's in Seller Lounge (File Upload's Modify / File
+  Re-Upload; a higher version is allowed).
+- The owner, 22:08: "Did you also change the desription - "Read-along
+  books, streamed from public or private epubunum servers" and the
+  colour" - they had only been proposed (zip 43's write-up, his
+  appinfo notification of 22:03). appDescription is now his words;
+  iconColor #1e1e1e (the Dark theme's page, the first start's - the
+  launcher's tile behind the icon), was #1c3454 (the navy before
+  themes). The icons themselves keep their navy tile (EpubReader's
+  drawing, the same on every platform).
+- NOT DONE, said to him: appinfo's `splashBackground` (a 1920 x 1080 PNG
+  while the app loads - LG's App Resources page calls it required; the
+  package has none, and LG's tools packed it all the same).
+- SEEN HERE: `npm run check` all right (the versions agree).
+- NOT KNOWN UNTIL THE TV: the tile on #1e1e1e in the launcher.
+
+## Zip 45 (on top of zip 44): the store icon 512 x 512
+
+Files: tools/make_icons.py, store/icon-512.png (new), notes/lg-store.md,
+CLAUDE.md, app/appinfo.json, app/js/version.js. DELETE
+store/icon-400.png (zip 43's).
+- THE PACKAGE'S VERSION moves to 0.0.45 (every zip's): the IPK to upload
+  is 0.0.45's - its contents as 0.0.44's.
+- The owner, 22:09: "Wont 512x512 icon be better - it says minimum".
+  Yes: the same drawing made at 512 (drawn at 4x, scaled down);
+  app/icon.png and largeIcon.png made again byte for byte the same.
+- SEEN HERE: the 512 x 512 PNG looked at. `npm run check` all right.
+
+## Zip 46 (on top of zip 45): no "BookManager" on the screen - a "Private Server"
+
+Files: src/MenuBox.ts, src/Library.ts, src/Book.ts, src/Link.ts,
+src/Servers.ts, notes/lg-store.md, CLAUDE.md, app/appinfo.json,
+app/js/version.js. THE PACKAGE CHANGES: the IPK to upload is 0.0.46's.
+- The owner, 22:13 (About on his TV: "Read-along books, streamed from
+  your own BookManager"): "God, you love literals... Check for
+  BookManager everywhere - it's a "Private Server"".
+- EVERY WORD ON THE SCREEN looked for (src/: strings that are not logs
+  or comments): About - "epubunum for LG TVs.  Read-along books,
+  streamed from public or private epubunum servers." (appinfo's
+  description, zip 44); the library's status and empty words ("No
+  Private Server found on this network", "Not paired with a Private
+  Server", "Looking for Private Servers on this network ...", "Pair with
+  a Private Server to see its books ...", "The Private Server has no
+  books yet.", "No books from the Private Server now: ..."); a book that
+  could not be read ("... from its Private Server just now"); a proof's
+  "another Private Server answers there"; a server with no name or
+  address shown as "Private Server". LEFT: the link's own (o.app ===
+  'BookManager' - what the server says it is), "BookManager on "
+  stripped from a server's name, the log's lines, the comments, README
+  (BookManager is the program's name there), the probe (developer mode
+  only).
+- RULE FROM NOW ON: the screen says "Private Server" (a "Private
+  library" of them), never "BookManager"; the program's name is for the
+  notes and the log.
+- lg-store.md 5 (the UX scenario LG reads): "Private Server
+  (BookManager - a free server program ...)".
+- SEEN HERE (Chrome headless): About's new words; Private with no
+  server - "No Private Server found on this network" and the empty
+  words. `npm run check` all right.
+
+## Zip 47 (on top of zip 46): Recent is opened OR added; the order's source logged
+
+Files: src/Library.ts, src/LibraryLook.ts, app/js/probe.js, README.md,
+CLAUDE.md, app/appinfo.json, app/js/version.js. THE PACKAGE CHANGES:
+upload 0.0.47's IPK.
+- The owner, 22:33 (his TV, Private, Look and Feel saying Recent):
+  "Recent sorting is wrong. I just added a load of books from another
+  library - they're more recent. The library shows them sorted by
+  Title". IT WAS AS WRITTEN (zip 29: last opened, the never opened by
+  title) - and not the Delphi reader's, whose recent list takes a book
+  new to its library right after the book read last (uMain
+  ScanReadDone: Insert(..., FRecent, 1)); opening one moves it first.
+- NOW (Library.ordered, Recent): the book read last first (the large
+  cover); the rest by the later of its last opening and WHEN IT FIRST
+  CAME INTO THIS TV'S LIBRARY (addedAt: each copy's "<server id>
+  <path>" given the time it was first seen, kept as "readerAdded", the
+  newest 5,000), newest first; the same time - a library listed at once
+  - by title. The probe's Forget forgets it.
+- THE FIRST START OF 0.0.47 gives every book already listed the same
+  time: his books added tonight are not "new" to it - from then on a
+  book added comes next.
+- THE ORDER'S SOURCE LOGGED (his "Library order Recent, I haven't
+  changed it" - 22:18 - 22:33, with Title the default since zip 32 and
+  Forget run): LibraryLook.read logs once "library: order Recent (kept:
+  "Recent")" or "(the default - nothing kept)", with the other three.
+  STILL OPEN: why his TV shows Recent - asked him (22:31) to check his
+  src/LibraryLook.ts has 'Title' (zip 32's change) and for the log.
+- SEEN HERE (Chrome headless, bookmanagerd with 14 books, then a 15th
+  added while running): first start in Recent - AAA Pages (opened)
+  first, the rest by title, logged "library: order Recent (kept:
+  "Recent")"; Pride and Prejudice added - shown second, right after AAA
+  Pages, and so after a reload. `npm run check` all right.
+
+## Zip 48 (on top of zip 47): version 1.0.48 - LG takes nothing below 1.0.0
+
+Files: app/appinfo.json, app/js/version.js, src/Version.ts (a comment),
+tools/check.js, notes/lg-store.md, CLAUDE.md. THE PACKAGE CHANGES:
+upload 1.0.48's IPK (com.epubunum.reader_1.0.48_all.ipk).
+- Seller Lounge, File Upload, 22:59: "File Version can't smaller than
+  1.0.0" for 0.0.47 (foreseen in lg-store.md 3a, zip 35). VERSION_MAJOR
+  is 1 (version.js); appinfo.json "1.0.48". The build number goes on as
+  the zip's (48, 49 ...); minor stays 0 unless he says.
+- tools/check.js compares appinfo's version with version.js's
+  MAJOR.MINOR.BUILD (it had "0.0." written in).
+- Chosen in Seller Lounge meanwhile (his): Service Platform "2020 and
+  later" (SDK 5.0.0) - wider than advised (2023 and later: only 2023 and
+  2025 sets seen); Resolution 1920,1080; Chipset All; Deep Link Default.
+- SEEN HERE: `npm run check` all right at 1.0.48; the build "built
+  app/js/reader.js - 1.0.48".
+
+## Zip 49 (on top of zip 48): the store's images - a full navy icon, the tile navy, a splash, three screenshots
+
+Files: tools/make_icons.py, app/icon.png, app/largeIcon.png,
+app/splash.png (new), store/icon-512.png, store/screenshot-1-library.png,
+store/screenshot-2-reading.png, store/screenshot-3-book-menu.png (new),
+app/appinfo.json, app/js/version.js, notes/lg-store.md, CLAUDE.md. THE
+PACKAGE CHANGES: upload 1.0.49's IPK.
+- Seller Lounge's Images page (23:04): the icon's background and the
+  tile one colour, no gradation; three screenshots at least (1920 x
+  1080); a splash background (1920 x 1080). The owner 23:09, between
+  navy and grey: "We could add a Navy theme" - navy, and the theme owed
+  to Epubunum (the owed list).
+- make_icons.py: the tile is the WHOLE SQUARE (was a rounded tile on
+  transparent corners), saved without alpha - icon.png, largeIcon.png,
+  store/icon-512.png; app/splash.png plain #1c3454. appinfo: iconColor
+  #1c3454 again (zip 44's #1e1e1e undone), "splashBackground":
+  "splash.png" (LG's App Resources page: required).
+- THE SCREENSHOTS (Chrome headless, a fresh profile, the real Public
+  library): the library ("Library : Public - 52 Books", the covers), a
+  page (Alice's Adventures in Wonderland playing - the word and its
+  sentence lit, the chapter, the foot), the book's menu.
+- SEEN HERE: each image looked at - the icons navy to the edge at every
+  corner, no halo; the splash 1920 x 1080 navy (8.6 KB). `npm run check`
+  all right.
+- NOT KNOWN UNTIL THE TV: the launcher's tile and the splash while the
+  reader starts.
+
+## Zip 50 (on top of zip 49): the splash screen with the title, the strap-line and a shelf
+
+Files: tools/make_icons.py, app/splash.png, app/appinfo.json,
+app/js/version.js, notes/lg-store.md, CLAUDE.md. THE PACKAGE CHANGES
+(the splash is in it): upload 1.0.50's IPK, and the splash image.
+- The owner, 23:13: "The splash screen needs some text. The title
+  "epubunum Reader", it also provides a handy way to use the strap-line
+  "You've seen the Film, now Watch the Book" and some Library image I
+  guess".
+- make_icons.py splash(): on the navy, "epubunum" cream and "Reader"
+  amber (Inter Display Bold / SemiBold, 132 px) centred high; the
+  strap-line under it (Inter Display Medium Italic, 56 px, a pale
+  blue-grey; its apostrophe written \u2019 - the file stays ASCII); along
+  the foot a shelf of book spines (an original drawing - no real cover:
+  twelve muted colours, two bands each, a fixed seed so it is the same
+  each time), ONE LIT AMBER - the book being read. Drawn at 2x, scaled
+  down. Inter (SIL OFL) must be installed to draw it again (Linux's
+  /usr/share/fonts/opentype/inter/); without it the kept splash.png
+  stays.
+- The middle of the screen is left clear: whether the TV draws the app's
+  icon over the splash background is not known.
+- SEEN HERE: the splash looked at (1920 x 1080, 109 KB). `npm run check`
+  all right.
+- NOT KNOWN UNTIL THE TV: how webOS shows it while the reader starts
+  (alone, or with the icon over it).
+
+## Zip 51 (on top of zip 50): the splash held for 3 s by the reader itself
+
+Files: app/index.html, app/css/reader.css, src/main.ts, README.md,
+CLAUDE.md, app/appinfo.json, app/js/version.js. THE PACKAGE CHANGES:
+upload 1.0.51's IPK.
+- The owner, 23:21: "Splash screen is visible for a very short time...".
+  The TV shows appinfo's splashBackground only until the page draws -
+  the reader's page is quick.
+- index.html has <div id="splash" class="splash"> BEFORE the script, so
+  it is drawn at once (no grey between the TV's splash and it):
+  splash.png over everything (z-index 1000, 1920 x 1080, the navy
+  under). main.ts holdSplash (after openLibrary): faded out (0.6 s)
+  3 s from the page's start and taken out; a key or a mouse button
+  before that takes it away at once, swallowed (capture listeners on
+  window, stopImmediatePropagation - the library under it gets
+  nothing). Logged "splash: away (3 s)" / "(a keydown)".
+- SEEN HERE (Chrome headless): at 1 s the splash (looked at); at 4.5 s
+  gone, the library; a reload and OK at 0.6 s - the splash gone, no
+  menu opened, logged. `npm run check` all right.
+- NOT KNOWN UNTIL THE TV: that the TV's splash and the page's meet
+  without a flash.
+
+## Zip 52 (on top of zip 51): the splash's flash; the Library order question answered
+
+Files: app/index.html, app/css/reader.css, notes/webOS.md (9ab, 9ac),
+CLAUDE.md, app/appinfo.json, app/js/version.js. THE PACKAGE CHANGES:
+upload 1.0.52's IPK.
+- HIS LOG OF 1.0.51 (23:30): "splash: away (3 s)" at 3.123 s - the
+  splash held (his "I don't see a 3 second delay", 23:26, was a reader
+  brought back, not started); "There was a bit of a flash" (23:31).
+- THE FLASH, read from the code (not seen): the picture was a CSS
+  background - decoded after the first paint, so a frame of plain navy
+  between the TV's splash and the page's. Now an <img src="splash.png"
+  decoding="sync"> in the splash (decoded before the first paint;
+  Chromium 65+), and <html style="background: #1c3454"> (navy even
+  before the stylesheet).
+- LIBRARY ORDER ANSWERED by zip 47's line: "library: order Recent (kept:
+  "Recent")" - his TV has Recent saved; the code's default (Title) was
+  never the question. AND the same log: "servers: 4 kept, 2 of them
+  paired" after he had deleted the app (22:36) - webOS kept the app's
+  localStorage through its removal (webOS.md 9ab). Told him: Right once
+  on the row saves Title. The open item of zip 47 is closed.
+- SEEN HERE (Chrome headless): the splash at 1 s as before. `npm run
+  check` all right.
+- NOT KNOWN UNTIL THE TV: whether the flash is gone.
+
+## Zip 53 (on top of zip 52): the splash picture inside the page
+
+Files: tools/make_icons.py, app/index.html, app/splash.png,
+notes/webOS.md (9ac, 9ad), CLAUDE.md, app/appinfo.json,
+app/js/version.js. THE PACKAGE CHANGES: upload 1.0.53's IPK (and the
+new splash.png in Seller Lounge - the same picture, 128 colours).
+- The owner, 23:38, on 1.0.52: "splash, entire screen went the
+  background colour, splash, app" - the page's first paint (navy) came
+  before its splash.png (a file of its own, fetched after the HTML).
+- make_icons.py: app/splash.png saved in 128 colours, no dither (35 KB,
+  was 109 - flat colours; the title's edges looked at); inline_splash()
+  writes it into index.html's <img id="splashimg" src="data:image/png;
+  base64,..."> (45 KB) - so it is in the page's first paint. Run
+  make_icons.py again after any change to the splash (it rewrites the
+  img; it fails loudly if the img is missing).
+- HIS LOG OF 1.0.52 (a first start after Forget): Title the default
+  (nothing kept); Public's first loading 21 s on the TV; covers 24 s;
+  4 Private Servers found (webOS.md 9ad).
+- SEEN HERE (Chrome headless): the page with the inlined splash - the
+  picture at 1 s, gone at 4.5 s. `npm run check` all right.
+- NOT KNOWN UNTIL THE TV: whether the frame of plain navy is gone (what
+  remains between the TV's splash and the page's first paint is the
+  TV's).
+
+## Zip 54 (on top of zip 53): a handover - the submission, two TV findings, what comes next
+
+NO PACKAGE CHANGE but the version (1.0.54 - nothing to upload: LG has
+1.0.53).
+
+Files: CLAUDE.md, notes/lg-store.md (6, new), notes/webOS.md (9ae, 9af,
+new), store/epubunum-UX-scenario.ppt and store/epubunum-UX-scenario.pdf
+(new), app/appinfo.json, app/js/version.js.
+- The owner, 08:48: "write up handovers so I can change session and
+  sync all git repos".
+- "Where it stands" and "Next" written again (they were zip 20's).
+- lg-store.md 6: every Seller Lounge answer of the submission (1.0.53,
+  2026-12-15), the self-check list item by item, the UX scenario.
+- webOS.md 9ae: a sound file with a picture track never loads (8 Public
+  books - out of the Public list); 9af: a long chapter file is a slow
+  start (2 - 20 s).
+- store/: LG's UX scenario template, filled - the files uploaded.
+- The owed list: the picture tracks and the long chapter files
+  (Epubunum), with what the reader owes itself (Next 1).
+- SEEN HERE: `npm run check` all right at 1.0.54.
+
+Last number used: 54

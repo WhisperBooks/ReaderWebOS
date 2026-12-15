@@ -472,7 +472,7 @@ export class Book {
           this.sound.pause();
           this.playingOn = false;
           this.playWhenShown = false;
-          this.set({busy: '', playing: false, problem: 'The book could not be read from its BookManager just now (' +
+          this.set({busy: '', playing: false, problem: 'The book could not be read from its Private Server just now (' +
             errorText(e) + ').  Back, and open it again.'});
         }
         return;

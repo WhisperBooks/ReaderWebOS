@@ -154,7 +154,7 @@ export async function prove(target: Target, readerId: string): Promise<Proved> {
     return {why: 'no answer', info: null, words: failure(answer)};
   }
   if (info.id !== target.id) {
-    return {why: 'other', info: info, words: 'another BookManager answers there (id ' + info.id + ')'};
+    return {why: 'other', info: info, words: 'another Private Server answers there (id ' + info.id + ')'};
   }
   if (info.link < 2) {
     return {why: 'link 1', info: info, words: 'it speaks link ' + info.link + ': it needs updating'};

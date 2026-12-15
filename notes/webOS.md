@@ -988,3 +988,79 @@ TO PROBE: is there sound at 1.2x and 0.8x so (the voice higher /
 lower)? IF NOT: the TV plays no sound at any other speed whatever is
 asked - the Speed row comes OUT (Chrome here: the element took 1.2 and
 preservesPitch false).
+
+### 9aa. A second TV: his sister's (seen 2026-12-14 20:04, its TV Information screen)
+
+LG 50NANO81A6A (model code 50NANO81A6A.BEKJLJP): a 50" NanoCell - an
+LCD, not OLED; the closing "A" LG's 2025 letter (his own QNED756RA's
+"R" is 2023's). webOS TV version "webOS25 / 10.3.2-34" - one newer
+than his (webOS 24, 9.2.2). Internal storage 0.41 of 0.95 GB free.
+Its wired MAC address is further down the same screen (for LG's Alpha
+Test, lg-store.md 2). Its web engine: not known until the probe runs
+on it (LG's table gives webOS TV 24 Chromium 108). WORTH SEEING THERE:
+the probe; the library's Back and the TV's exit popup (zip 34 - LG's
+checklist names webOS 23 - 25); Keep the screen on through an evening.
+Nothing run on it yet.
+
+### 9ab. Deleting a Developer Mode app keeps what it saved (2026-12-14, 0.0.47 - 1.0.51) - from the log
+
+He deleted the reader from his TV (22:36) to clear "Library order:
+Recent", installed again, and it still said Recent. The log of 1.0.51
+(23:30) says "library: order Recent (kept: "Recent")" and "servers: 4
+kept, 2 of them paired" - the pairings, the settings, all of
+localStorage there after the delete. SO ON WEBOS AN APP'S localStorage
+OUTLIVES ITS REMOVAL (at least a Developer Mode install's; whether a
+store install's does: not known). The probe's Forget is the way to
+clear it.
+
+### 9ac. The TV's splash lasts until the page draws (1.0.50 - 1.0.52)
+
+appinfo's splashBackground (1.0.50) showed "for a very short time"
+(23:21). 1.0.51 draws the same picture as the page's first element for
+3 s ("splash: away (3 s)" at 3.123 s); "a bit of a flash" between the
+two (23:31) - 1.0.52 makes it an <img decoding="sync"> and the page's
+background navy before the stylesheet. SEEN (1.0.52, 23:38): "splash,
+entire screen went the background colour, splash, app" - the page's
+first paint came before its splash.png did. 1.0.53: the picture INSIDE
+index.html (a data: address, 128 colours, 35 KB / 45 KB as base64).
+
+### 9ad. A first start on his TV (1.0.52, 23:37, after the probe's Forget)
+
+"library: order Title (the default - nothing kept)"; Public listed in
+407 ms; ITS FIRST LOADING 52 BOOKS IN 21 s (4 calls, about 300 ms
+each - Les Miserables 3.9 s), the covers 52 in about 24 s more (386 ms
+each, all read: none kept); the look found 4 Private Servers in 10.8 s
+on its own. (Here, through this workspace's proxy: 87 s.)
+
+### 9ae. A sound file with a picture track never loads (1.0.53, 2026-12-15)
+
+Alice's Adventures in Wonderland (Public) stuck on "Starting the
+sound": the address given, then nothing but "sound: stalled at 0.00 s"
+- no loadedmetadata, no error, 260 s and more, from 2 h 56 min in, 23
+min in and the start of a chapter alike. Its .m4b (from LibriVox) has a
+third track beside the sound and the chapter names: chapter pictures as
+a 'vide' track (PNG). Of the Public books, the 7 with a PNG picture
+track all stuck (the owner tried each, 07:36); the one with a JPEG
+picture track (Crime and Punishment) played but "sounds awful". Books
+with only the sound and a chapter-text track play - Anne of Green
+Gables, Pride and Prejudice, Sons and Lovers, The Diary of a Nobody,
+The Secret Garden, Frankenstein, Dracula, The Hound of the Baskervilles
+seen; a cover picture as a TAG (Treasure Island) is no track. Not the
+sample rate (32 kHz books without a picture track play) and not a late
+start (a private book went to 2 h 8 min once loaded). THE TV'S PLAYER
+TAKES A PICTURE TRACK FOR VIDEO: a sound file for it carries the sound
+(and its chapter names) only. The 8 were taken out of the Public list
+(44 left) until they are built again without it.
+
+### 9af. A long chapter file is a slow start (1.0.53, 2026-12-15)
+
+OK on a cover to the first sound: Anne of Green Gables 2 s (its chapter
+2,844 words), Sons and Lovers 7.4 s (10,473), Pride and Prejudice 12.8 s
+(20,483), The Diary of a Nobody 20 s (31,741 - nearly the whole book in
+one file). The Diary's: the chapter read 3.4 s, drawn 3.3 s, laid out
+5.2 s (to "sound: prepared"), the player's index 6.8 s more - for an
+index of 2.7 MB, where Sons and Lovers' 5.9 MB came in 1.8 s: the
+player's answer waits on the page's work too (likely; not shown). The
+reader does all of the chapter before the player is given its address.
+Gutenberg's editions keep several chapters in one file: 16 Public books
+have chapter files of 2 MB of timings (SMIL) or more.

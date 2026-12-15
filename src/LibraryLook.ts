@@ -8,8 +8,13 @@
 //   Columns             Auto (8 on the TV's 16:9) or 3 to 12 (MENU_COLUMNS)
 //   Current book larger On / Off - the book read last twice the size (MENU_BIG_BOOK)
 //   Show unavailable books  On / Off - Off leaves them out (MENU_UNAVAILABLE)
-// The defaults as the Delphi reader's (ui-design-2's table): Recent, Auto,
-// On, On. Kept in localStorage; Library.ts draws anew when one changes.
+// The defaults: Title (the owner, 2026-12-14 17:24: "make the default
+// library sort by title (this also needs to be done in others)" - zip 32;
+// Recent before, as the Delphi reader's), Auto, On, On. RECENT (zip 47):
+// the book read last, then by the later of last opened and first added to
+// this TV's library (Library.ts addedAt). Kept in
+// localStorage; Library.ts draws anew when one changes. (The book read
+// last is first in every order still: the cover chosen at the start.)
 
 import {log} from './Log';
 
@@ -44,11 +49,20 @@ function read(): {order: string; columns: string; big: string; unavailable: stri
     }
   };
   values = {
-    order: get(KEYS.order, ORDERS, 'Recent'),
+    order: get(KEYS.order, ORDERS, 'Title'),
     columns: get(KEYS.columns, COLUMNS, 'Auto'),
     big: get(KEYS.big, ['On', 'Off'], 'On'),
     unavailable: get(KEYS.unavailable, ['On', 'Off'], 'On')
   };
+  // (whether each is kept or the default - zip 47: his TV showed Recent with nothing changed, the log could not say)
+  let kept = '';
+  try {
+    kept = window.localStorage.getItem(KEYS.order) || '';
+  } catch (e) {
+    // (none)
+  }
+  log('library: order ' + values.order + (kept ? ' (kept: "' + kept + '")' : ' (the default - nothing kept)') +
+    ', columns ' + values.columns + ', larger ' + values.big + ', unavailable shown ' + values.unavailable);
   return values;
 }
 

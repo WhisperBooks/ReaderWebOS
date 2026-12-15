@@ -12,7 +12,7 @@ import {startPage} from './Page';
 import {log, logText, tidy} from './Log';
 import {startLogSending} from './LogSend';
 import {selfTest} from './Sha256';
-import {onServersChanged, startServers, theServers, tryAddress} from './Servers';
+import {libraryShown, onServersChanged, startServers, theServers, tryAddress} from './Servers';
 import {isAddress, load} from './Store';
 import {applyTheme, themeName, themesRevision} from './Themes';
 import {askTv} from './Tv';
@@ -27,6 +27,52 @@ const held: Record<number, boolean> = {};
 /**
  * The reader's start.
  */
+/** The splash is shown this long from the page's start, ms (zip 51). */
+const SPLASH_MS = 3000;
+/** When the page started (the splash's time counts from it). */
+const PAGE_START = Date.now();
+
+/**
+ * The splash (index.html's, drawn before the script): kept SPLASH_MS from
+ * the page's start, then faded out and taken away; a key or a click
+ * before that takes it away at once, and goes no further (the library
+ * under it does not take it). The TV's own splash (appinfo's
+ * splashBackground, the same picture) shows only until the page draws -
+ * "a very short time" (the owner, 23:21).
+ */
+function holdSplash(): void {
+  const el = document.getElementById('splash');
+  if (!el) {
+    return;
+  }
+  let gone = false;
+  // Fades it out, then takes it out of the page.
+  const away = (why: string): void => {
+    if (gone) {
+      return;
+    }
+    gone = true;
+    log('splash: away (' + why + ')');
+    el.className += ' gone';
+    window.removeEventListener('keydown', key, true);
+    window.removeEventListener('mousedown', key, true);
+    setTimeout(() => {
+      if (el.parentNode) {
+        el.parentNode.removeChild(el);
+      }
+    }, 700);
+  };
+  // A key or a click while it shows: it goes, and the press with it.
+  const key = (e: Event): void => {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    away('a ' + e.type);
+  };
+  window.addEventListener('keydown', key, true);
+  window.addEventListener('mousedown', key, true);
+  setTimeout(() => away(SPLASH_MS / 1000 + ' s'), Math.max(0, SPLASH_MS - (Date.now() - PAGE_START)));
+}
+
 async function start(): Promise<void> {
   log('ReaderWebOS ' + VERSION);
   log('started: ' + new Date().toString());
@@ -60,6 +106,7 @@ async function start(): Promise<void> {
   load();
   startLogSending();
   openLibrary();
+  holdSplash();
   const tv = await askTv();
   const words = tv.model ? tv.model + (tv.sdk ? ', webOS ' + tv.sdk : '') : '';
   setTvWords(words);
@@ -71,12 +118,13 @@ async function start(): Promise<void> {
   if (m && isAddress(m[1])) {
     await tryAddress(m[1], Number(m[2] || 47821));
   }
-  // no pairing (none yet, or the last one gone): the link panel by itself, over the library only
+  // no pairing (none yet, or the last one gone) while Private is shown: the link panel by itself, over the library only
   let paired = -1;
   // Opens the panel when the pairings have just come to none.
   const none = (): void => {
     const now = theServers().filter((s) => !!s.token).length;
-    if (now === 0 && paired !== 0 && libraryOnTop() && !linkPanelOnTop()) {
+    // (only while Private is the library shown: a first start shows Public - zip 38)
+    if (now === 0 && paired !== 0 && libraryShown() === 'private' && libraryOnTop() && !linkPanelOnTop()) {
       openLinkPanel();
     }
     paired = now;

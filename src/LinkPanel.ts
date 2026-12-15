@@ -28,6 +28,13 @@ export function onCloseBoxes(fn: () => void): void {
 }
 
 /**
+ * Closes every box over the library (a library chosen in Select library).
+ */
+export function closeOverLibrary(): void {
+  closeBoxes();
+}
+
+/**
  * A row: its label left, its value right.
  * @param label the label.
  * @param value the value ('' = none).
@@ -51,7 +58,13 @@ function pair(server: Server): void {
   void pairAsk(server).then((why) => {
     if (why) {
       log('pair: "' + name + '" shows no code - ' + why);
-      openBox('Pair with ' + name, name + ' did not give a code: ' + why + '.', [
+      // (bookmanagerd's 403 when its pairing by code is switched off - its words, "has no screen and pairs
+      // through link.epubunum.com only", are not so of a Pi with a panel, and this reader has no link site yet:
+      // said plainly, with where to turn it on - zip 41)
+      const off = /pairs through link\.epubunum\.com only/i.test(why);
+      openBox('Pair with ' + name, off ? name + ' has pairing by code switched off.\nTurn on "Pairing by the code" on ' +
+        'its panel, or "Offer a 6-digit code" in its admin program, then try again.' :
+        name + ' did not give a code: ' + why + '.', [
         {label: 'Try again now', run: () => pair(server)},
         {label: 'Cancel'}
       ]);
@@ -60,8 +73,8 @@ function pair(server: Server): void {
     openPad({
       title: 'Pair with ' + name,
       name: 'pair',
-      hint: name + ' has a 6-digit code for this TV now.  It shows on ' + name + '\'s own panel, or in the admin ' +
-        'program while that is connected to ' + name + ' (its Devices tab).  Type it here.',
+      // (the owner, 21:36: "<just Server> is showing a code. <br /> Type it here")
+      hint: name + ' is showing a code.\nType it here.',
       address: false,
       most: 6,
       start: '',

@@ -5,10 +5,14 @@
 // (or `npm run log`) listens there (tools/logcatch.js) and prints each
 // line as it comes.
 //
-// The computer's address is typed once (the menu's "Send the log to a
-// computer") and kept. From then on every start asks that address once;
-// when the computer listens, the lines go to it as they are added, and
-// when it does not, nothing more is sent. The log holds no secret (a
+// THE COMPUTER'S ADDRESS COMES WITH THE LAUNCH (zip 36 - the menu's
+// "Send the log to a computer" is gone: the owner, 20:37, "But I never
+// have to press it any more"): `npm run tv` starts the reader with
+// launch parameters {"logTo": "<its addresses, a comma between>"}; the
+// first that takes the log is kept. From then on every start asks the
+// kept address once; when the computer listens, the lines go to it as
+// they are added, and when it does not, nothing more is sent. A reader
+// from the store is never given one: it sends nothing, ever. The log holds no secret (a
 // token is never logged, a proof is cut): it goes in the clear, on the
 // home network, to the address the owner typed.
 //
@@ -132,12 +136,57 @@ export async function sendLogTo(text: string, keep: boolean): Promise<string> {
 }
 
 /**
- * At the start: the computer the log last went to is asked once (and once
- * more a little later - `npm run tv` may still be starting the reader).
+ * The addresses the launch gave (launch parameters' "logTo"), tried in turn:
+ * the first that takes the log is kept.
+ * @param params the launch parameters (a JSON text, or already an object).
+ * @returns done when one took it, or none did (false then); false at once when none was given.
+ */
+async function fromLaunch(params: unknown): Promise<boolean> {
+  let given: unknown = params;
+  if (typeof given === 'string') {
+    try {
+      given = JSON.parse(given);
+    } catch (e) {
+      return false;
+    }
+  }
+  const logTo = given && typeof given === 'object' ? (given as {logTo?: unknown}).logTo : undefined;
+  if (typeof logTo !== 'string' || !logTo) {
+    return false;
+  }
+  for (const one of logTo.split(',')) {
+    if (targetOf(one.trim()) && !(await sendLogTo(one.trim(), true))) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * At the start: the computers the launch named (`npm run tv`), else the one
+ * the log last went to - asked once (and once more a little later: `npm
+ * run tv` may still be starting). A relaunch with new ones (the reader
+ * already running) is heard too.
  */
 export function startLogSending(): void {
-  const kept = load().logHost;
   onLogLine(later);
+  const w = window as unknown as Record<string, {launchParams?: unknown} | undefined>;
+  const system = w.webOSSystem || w.PalmSystem;
+  document.addEventListener('webOSRelaunch', (e) => {
+    void fromLaunch((e as CustomEvent).detail);
+  });
+  void fromLaunch(system ? system.launchParams : undefined).then((took) => {
+    if (!took) {
+      fromKept();
+    }
+  });
+}
+
+/**
+ * The computer the log last went to, asked once (and once more after 8 s).
+ */
+function fromKept(): void {
+  const kept = load().logHost;
   if (!targetOf(kept)) {
     return;
   }

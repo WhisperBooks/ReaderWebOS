@@ -52,6 +52,8 @@ const DB_STORE = 'covers';
 const ready: Record<string, string> = {};
 /** When a cover may be tried again, by its key (ms). */
 const later: Record<string, number> = {};
+/** The books whose kept cover was looked for while their library was away (none was kept), by key. */
+const keptOnly: Record<string, boolean> = {};
 /** The books wanted, in the library's order. */
 let queue: Book[] = [];
 /** Whether a cover is being made. */
@@ -318,6 +320,10 @@ async function one(book: Book): Promise<void> {
     let bytes = await kept(key);
     if (bytes) {
       counted.kept++;
+    } else if (!available(book)) {
+      // (its library is away: only a kept cover is taken - none is read - zip 40; tried again when it is back)
+      keptOnly[key] = true;
+      return;
     } else {
       const meta = detailsOf(book);
       if (!meta || meta.problem || !meta.coverPath) {
@@ -389,8 +395,9 @@ async function run(): Promise<void> {
   try {
     for (;;) {
       const now = Date.now();
+      // (a book whose library is away: its kept cover, if any, all the same - once: zip 40, "No network")
       const book = queue.filter((b) => ready[keyOf(b)] === undefined && (later[keyOf(b)] || 0) <= now &&
-        available(b) && !!detailsOf(b))[0];
+        (available(b) || !keptOnly[keyOf(b)]) && !!detailsOf(b))[0];
       if (!book) {
         break;
       }

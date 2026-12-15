@@ -1,7 +1,8 @@
 // ReaderWebOS - epubunum's reader for LG TVs (webOS).
 //
-// The library screen (Epubunum's notes/ui-design-1.md 3): ONE library,
-// Private - the books of every paired BookManager on ONE SHELF, one entry
+// The library screen (Epubunum's notes/ui-design-1.md 3): THE LIBRARY SHOWN
+// (zip 38 - Servers.libraryShown): Public - the web's free read-along books
+// (a first start's), or Private - the books of every paired BookManager on ONE SHELF, one entry
 // a book however many of them list it (Shelf.ts), by title - as COVERS IN
 // A GRID that scrolls up and down: 8 columns on the TV's 16:9 screen, a
 // cover's space 1 wide by 1.5 high with its picture fitted inside, 16
@@ -29,8 +30,12 @@
 // going on beside it, the time HH:MM:SS and the Menu button at its right.
 // OK on a cover opens the book on its page (Page.ts), OK HELD on it opens its
 // menu; the Menu button is the library's own menu, where everything else
-// is - Select library first of all. Back does nothing here: it never
-// leaves the reader (the menu's Exit does).
+// is - Select library first of all. BACK HERE ASKS THE TV TO LEAVE (zip
+// 34 - LG's App Self Checklist, mandatory: "Back button on the entry
+// page must show the Home screen"; LG's Back Button guide: on webOS TV 6
+// and later the system's popup asking whether to exit): the system
+// object's platformBack(), as webOSTV.js's webOS.platformBack(). Before
+// zip 34 Back did nothing here (the other readers' rule, ui-design-2).
 //
 // A BOOKMANAGER'S FIRST LOADING SHOWS ITS PROGRESS (1.6d, and "Phones,
 // tablets and TVs" under 3.12): a box over the library, 80 % of the
@@ -50,7 +55,7 @@ import {log} from './Log';
 import {onCloseBoxes} from './LinkPanel';
 import {openMenu} from './MenuBox';
 import {lastOpened, openBook, pageOpen} from './Page';
-import {onServersChanged, shownName, theBooks, theLook, theServers} from './Servers';
+import {allBooks, libraryShown, noNetwork, onServersChanged, shownName, theLook, thePublic, theServers} from './Servers';
 import {Entry, theShelf} from './Shelf';
 import {closeLayer, closeOver, Item, KEY, Layer, make, onTop, openLayer} from './Ui';
 
@@ -109,7 +114,7 @@ let cells: Record<string, Cell> = {};
 let scrolled = 0;
 /** Whether the choice was last moved by a key (the grid then follows it; the pointer's choice it does not). */
 let byKey = true;
-/** The title: "Library : Private - 67 Books". */
+/** The title: "Library : Private - 67 Books" (or Public). */
 let titleEl: HTMLElement;
 /** What is going on, beside the title ('' when nothing is). */
 let status: HTMLElement;
@@ -146,7 +151,7 @@ function mb(bytes: number): string {
  */
 function titleWords(): string {
   const away = books.filter((b) => !b.available).length;
-  return 'Library : Private - ' + books.length + (books.length === 1 ? ' Book' : ' Books') +
+  return 'Library : ' + (libraryShown() === 'public' ? 'Public' : 'Private') + ' - ' + books.length + (books.length === 1 ? ' Book' : ' Books') +
     (away ? ' (' + away + ' unavailable)' : '');
 }
 
@@ -156,6 +161,20 @@ function titleWords(): string {
  * @returns the words.
  */
 function statusWords(): string {
+  // (the TV itself has no network: that is what is said, not a library "not answering" - zip 40)
+  if (noNetwork()) {
+    return 'No network';
+  }
+  if (libraryShown() === 'public') {
+    const pub = thePublic();
+    const reading = theReading();
+    if (reading.server === pub && !getting && pub.state === 'books') {
+      return (reading.first ? 'Getting books from ' : 'Reading new books from ') + shownName(pub) + ': ' + reading.n +
+        ' of ' + reading.total;
+    }
+    return pub.state === 'books' ? '' : pub.state === 'not answering' ? 'Public library: not answering' :
+      'Public library: getting its list';
+  }
   const look = theLook();
   const servers = theServers();
   const paired = servers.filter((s) => !!s.token);
@@ -163,10 +182,10 @@ function statusWords(): string {
     return 'Looking on this network: ' + look.asked + ' of ' + look.total;
   }
   if (!servers.length) {
-    return 'No BookManager found on this network';
+    return 'No Private Server found on this network';
   }
   if (!paired.length) {
-    return 'Not paired with BookManager';
+    return 'Not paired with a Private Server';
   }
   const away = paired.filter((s) => s.state !== 'books').map((s) => shownName(s) + ': ' + s.state);
   const reading = theReading();
@@ -183,24 +202,31 @@ function statusWords(): string {
  * @returns the words.
  */
 function emptyWords(): string {
+  if (noNetwork()) {
+    return 'No network: this TV is not connected.  The books come as soon as it is.';
+  }
+  if (libraryShown() === 'public') {
+    return thePublic().state === 'not answering' ? 'The Public library is not answering - it is asked again every ' +
+      'minute.  Your own books: the menu\'s Select library, Private.' : 'Getting the Public library\'s books ...';
+  }
   const servers = theServers();
   const paired = servers.filter((s) => !!s.token);
   if (theLook().running && !paired.length) {
-    return 'Looking for BookManager on this network ...';
+    return 'Looking for Private Servers on this network ...';
   }
   if (!servers.length) {
-    return 'No BookManager was found on this network.  The menu\'s Select library looks again.';
+    return 'No Private Server was found on this network.  The menu\'s Select library looks again.';
   }
   if (!paired.length) {
-    return 'Pair with BookManager to see its books: the menu\'s Select library.';
+    return 'Pair with a Private Server to see its books: the menu\'s Select library.';
   }
   if (paired.some((s) => s.state === 'checking' || s.state === 'getting')) {
     return 'Getting the books ...';
   }
   if (paired.some((s) => s.state === 'books')) {
-    return 'BookManager has no books yet.';
+    return 'The Private Server has no books yet.';
   }
-  return 'No books from BookManager now: ' + paired.map((s) => shownName(s) + ' is ' + s.state).join(', ') + '.';
+  return 'No books from the Private Server now: ' + paired.map((s) => shownName(s) + ' is ' + s.state).join(', ') + '.';
 }
 
 /**
@@ -235,7 +261,8 @@ function thisBook(entry: Entry): void {
     (entry.problem ? ' (' + entry.problem + ')' : ' (unavailable)'));
   openBox(entry.title, (entry.author ? 'By ' + entry.author + '.  ' : '') + 'From ' + from.join(', ') + ', ' +
     mb(book.size) +
-    (entry.available ? '.' : ' - unavailable now: ' + shownName(book.server) + ' is ' + book.server.state + '.') +
+    (entry.available ? '.' : ' - unavailable now: ' + (noNetwork() ? 'this TV has no network' :
+      shownName(book.server) + ' is ' + book.server.state) + '.') +
     (entry.problem === 'not a ZIP' ? '  ' + shownName(book.server) + ' does not have the whole of this book (yet).' :
       entry.problem ? '  It cannot be read here: ' + entry.problem + '.' : ''), [{label: 'Close'}]);
 }
@@ -338,6 +365,23 @@ function ordered(shelf: Entry[]): Entry[] {
   // Recent: the last opened first; those never opened after, by title
   const recent = shown.slice().sort((a, b) => (opened[b.key] - opened[a.key]) || byTitle(a, b));
   const order = libraryOrder();
+  if (order === 'Recent' && recent.length >= 2) {
+    // RECENT IS OPENED OR ADDED (zip 47 - the owner, 22:33: "Recent sorting is wrong. I just added a load of
+    // books from another library - they're more recent. The library shows them sorted by Title"; the Delphi
+    // reader puts a book new to its library right after the book read last - uMain's ScanReadDone): the book
+    // read last first (its large cover); then by the later of when each was last opened and when it first
+    // came into this TV's library (addedAt) - newest first; the same time (a library listed at once) by title
+    const first = opened[recent[0].key] > 0 ? recent[0] : null;
+    const rest = first ? recent.slice(1) : recent.slice();
+    const now = Date.now();
+    const when: Record<string, number> = {};
+    for (const b of rest) {
+      when[b.key] = Math.max(opened[b.key], addedAt(b, now));
+    }
+    keepAdded();
+    rest.sort((a, b) => (when[b.key] - when[a.key]) || byTitle(a, b));
+    return first ? [first].concat(rest) : rest;
+  }
   if (order === 'Recent' || recent.length < 3) {
     return recent;
   }
@@ -363,6 +407,67 @@ function ordered(shelf: Entry[]): Entry[] {
     return r || text(a.sort, b.sort) || at[a.key] - at[b.key];
   });
   return first ? [first].concat(rest) : rest;
+}
+
+/** When each copy first came into this TV's library, by "<server id> <path>" (ms; null = not read yet). */
+let added: Record<string, number> | null = null;
+/** Whether `added` has changed since it was kept. */
+let addedDirty = false;
+/** The most copies whose time is kept (the oldest forgotten past it). */
+const ADDED_MOST = 5000;
+
+/**
+ * When a book first came into this TV's library (the Recent order): its
+ * earliest copy's - a copy not seen before is given `now` (every copy of
+ * one listing the same time: a library's books listed at once are in
+ * title order among themselves).
+ * @param entry the book.
+ * @param now the time a copy not seen before is given.
+ * @returns the time (ms).
+ */
+function addedAt(entry: Entry, now: number): number {
+  if (!added) {
+    added = {};
+    try {
+      const kept = JSON.parse(window.localStorage.getItem('readerAdded') || '{}') as Record<string, number>;
+      if (kept && typeof kept === 'object') {
+        added = kept;
+      }
+    } catch (e) {
+      // (none kept)
+    }
+  }
+  let at = 0;
+  for (const copy of entry.copies) {
+    const k = '$' + copy.server.id + ' ' + copy.path;
+    if (!(added[k] > 0)) {
+      added[k] = now;
+      addedDirty = true;
+    }
+    at = at ? Math.min(at, added[k]) : added[k];
+  }
+  return at;
+}
+
+/**
+ * Keeps when the copies came (only when a new one came): the newest
+ * ADDED_MOST.
+ */
+function keepAdded(): void {
+  if (!added || !addedDirty) {
+    return;
+  }
+  addedDirty = false;
+  const keys = Object.keys(added);
+  if (keys.length > ADDED_MOST) {
+    const all = added;
+    keys.sort((a, b) => all[b] - all[a]).slice(ADDED_MOST).forEach((k) => delete all[k]);
+  }
+  try {
+    window.localStorage.setItem('readerAdded', JSON.stringify(added));
+  } catch (e) {
+    // (not kept: given the time again at the next start)
+  }
 }
 
 /**
@@ -548,11 +653,12 @@ function draw(): void {
   const onScreen = Math.ceil(GRID_H / pitch) * cols;
   const shown = books.slice(first, first + onScreen).concat(books.slice(first + onScreen), books.slice(0, first));
   wantCovers(shown.map((b) => b.book));
-  // once every paired BookManager has listed: the kept covers of books no longer there are forgotten
+  // once every paired BookManager has listed: the kept covers of books no longer there are forgotten (those
+  // of every library: the Public library's too - kept as they were when it has not listed this run)
   const paired = theServers().filter((s) => !!s.token);
   if (!pruned && paired.length && paired.every((s) => s.listed)) {
     pruned = true;
-    void pruneCovers(theBooks());
+    void pruneCovers(allBooks());
   }
 }
 
@@ -647,7 +753,17 @@ export function openLibrary(): void {
   };
   setInterval(tick, 1000);
   tick();
-  // (Back: nothing in the library - onBack stays unset)
+  // Back: the TV's own "exit the app?" (above)
+  screen.onBack = (): void => {
+    const w = window as unknown as Record<string, {platformBack?: () => void} | undefined>;
+    const system = [w.webOSSystem, w.PalmSystem].filter((o) => !!o && typeof o.platformBack === 'function')[0];
+    if (system && system.platformBack) {
+      log('library: Back - the TV asks whether to leave (platformBack)');
+      system.platformBack();
+    } else {
+      log('library: Back - not on a TV: nothing');
+    }
+  };
   onCloseBoxes(() => closeOver(screen));
   openLayer(screen);
   onServersChanged(draw);

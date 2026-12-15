@@ -18,17 +18,16 @@
 // while it is the one shown opens the link panel (ui-design-1 1, 6c:
 // "the link panel is the same row chosen again").
 
-import {openBox} from './Box';
-import {openLinkPanel} from './LinkPanel';
+import {isDebug, setDebug} from './Debug';
+import {closeOverLibrary, openLinkPanel} from './LinkPanel';
+import {libraryShown, showLibrary, theServers} from './Servers';
 import {log} from './Log';
-import {logGoesTo, sayEnd, sendLogTo} from './LogSend';
-import {openPad} from './PadBox';
+import {sayEnd} from './LogSend';
 import {
   bigBook, columnsSetting, libraryOrder, showUnavailable, stepBigBook, stepColumns, stepOrder, stepUnavailable
 } from './LibraryLook';
 import {stepTheme, themeName} from './Themes';
 import {keepScreen, stepKeepScreen} from './ScreenOn';
-import {load} from './Store';
 import {closeLayer, Item, KEY, Layer, make, openLayer} from './Ui';
 import {VERSION} from './Version';
 
@@ -234,28 +233,6 @@ function openRows(title: string, rows: Row[], first: string): Layer {
 }
 
 /**
- * Asks for the computer's address (the last one is there to take) and
- * begins sending it the log.
- */
-function sendLog(): void {
-  const start = load().logHost;
-  const pad = openPad({
-    title: 'Send the log to a computer',
-    name: 'log',
-    hint: 'On the computer, in the repository:  npm run log  - it prints the address to type here.  The log then ' +
-      'goes there by itself, now and at every start.',
-    address: true,
-    most: 21,
-    start: start,
-    submit: (text: string): Promise<string> => sendLogTo(text, true),
-    closed: () => undefined
-  });
-  if (start) {
-    pad.chooseKey('OK');
-  }
-}
-
-/**
  * Controls (reader-menu.md: "What the buttons or keys do (a TV: the
  * remote's page)"): each key and what it does, in the library and on a
  * page. Read: OK on a row does nothing, Back closes it. A KEY CHANGED IN
@@ -336,43 +313,88 @@ function openSettings(inLibrary: boolean): void {
     {
       label: 'Keep the screen on', value: keepScreen(), step: stepKeepScreen,
       about: 'While a book plays, every 28 minutes without a key: a pause of about a second at a sentence\'s end for a video that holds off the TV\'s screen saver'
-    },
-    {label: 'Send the log to a computer', value: logGoesTo() ? 'going to ' + logGoesTo() : '', run: sendLog},
-    {
-      label: 'The probe', value: 'what this TV is and does', run: () => {
-        log('menu: to the probe');
-        window.location.href = 'probe.html';
-      }
     }
-  ]), '');
+  ]).concat(isDebug() ? [{
+    // (developer mode only - About's Build 7 times: Debug.ts)
+    label: 'The probe', value: 'what this TV is and does', run: () => {
+      log('menu: to the probe');
+      window.location.href = 'probe.html';
+    }
+  }] : []), '');
 }
 
 /**
- * Select library: the libraries' rows, the one shown chosen. Private is
- * the only library this reader has yet: chosen (it is the one shown), it
- * opens the link panel.
+ * Select library: the libraries' rows, the one shown chosen (zip 38 -
+ * Web-libraries.md). Public: shown, the menus closed. Private: shown when a
+ * BookManager is paired or any of its books is known (ui-design-1 6c);
+ * with nothing of it - or chosen while it is shown - the link panel, the
+ * library shown staying as it is until a pairing is made (5).
  */
 export function openSelectLibrary(): void {
-  log('menu: Select library - Private shown');
+  const now = libraryShown();
+  log('menu: Select library - ' + (now === 'public' ? 'Public' : 'Private') + ' shown');
   openRows('Select library', [
     {
-      label: 'Private', value: 'shown', about: 'From your own server (if installed)', run: () => {
-        log('menu: Private chosen again - the link panel');
-        openLinkPanel();
+      label: 'Private', value: now === 'private' ? 'shown' : '', about: 'From your own server (if installed)', run: () => {
+        const known = theServers().some((sv) => !!sv.token || sv.books.length > 0);
+        if (now === 'private' || !known) {
+          log('menu: Private chosen' + (now === 'private' ? ' again' : ' - nothing of it known') + ' - the link panel');
+          openLinkPanel();
+          return;
+        }
+        showLibrary('private');
+        closeOverLibrary();
       }
     },
-    {label: 'Public', value: 'not in this version yet', about: 'Free read-along books on the web'}
-  ], 'Private');
+    {
+      label: 'Public', value: now === 'public' ? 'shown' : '', about: 'Free read-along books on the web', run: () => {
+        showLibrary('public');
+        closeOverLibrary();
+      }
+    }
+  ], now === 'public' ? 'Public' : 'Private');
 }
 
 /**
- * About: what this is and what it runs on.
+ * About: what this is and what it runs on - and its Build row, as the other
+ * readers' (Epubunum's ui-design-3, About): OK on it only counts; the 7th in
+ * a row turns developer mode on (or, on already, off) - the foot counts down
+ * from the 3rd press and says when it has changed. No Close row (the owner,
+ * 20:42: "it's pointless as back does the same thing"): Back closes it.
  * @param tv the TV's own words for itself ('' = not known).
  */
 function openAbout(tv: string): void {
   log('menu: About');
-  openBox('About', 'epubunum for LG TVs, version ' + VERSION + '.  Read-along books, streamed from your own ' +
-    'BookManager.' + (tv ? '  This TV: ' + tv + '.' : ''), [{label: 'Close'}]);
+  const layer = new Layer('shade');
+  const box = make('div', 'box');
+  box.appendChild(make('div', 'boxtitle', 'About'));
+  // (the owner, 22:13: "Check for BookManager everywhere - it's a "Private Server"" - the words as appinfo's
+  // description, zip 44)
+  box.appendChild(make('div', 'boxtext', 'epubunum for LG TVs.  Read-along books, streamed from public or private ' +
+    'epubunum servers.' + (tv ? '  This TV: ' + tv + '.' : '')));
+  const list = make('div', 'rows');
+  const build = make('div', 'row', 'Build ' + VERSION);
+  list.appendChild(build);
+  box.appendChild(list);
+  const foot = make('div', 'boxabout', '');
+  box.appendChild(foot);
+  layer.root.appendChild(box);
+  let presses = 0;
+  const press = (): void => {
+    presses++;
+    const on = isDebug();
+    const left = 7 - presses;
+    if (left <= 0) {
+      setDebug(!on);
+      presses = 0;
+      foot.textContent = on ? 'Developer mode is now off' : 'Developer mode is now on: Settings has The probe';
+    } else if (presses >= 3) {
+      foot.textContent = left + ' more press' + (left === 1 ? '' : 'es') + ': developer mode ' + (on ? 'off' : 'on');
+    }
+  };
+  layer.onBack = () => closeLayer(layer);
+  layer.setRows([[{key: 'build', el: build, run: press}]]);
+  openLayer(layer);
 }
 
 /**
@@ -600,7 +622,9 @@ export function openMenu(book: string | null, canOpen: boolean, open: () => void
       }
     });
   }
-  rows.push({label: 'Select library', value: 'Private', more: true, run: openSelectLibrary});
+  // (the library shown - zip 39: it said Private whatever was shown)
+  rows.push({label: 'Select library', value: libraryShown() === 'public' ? 'Public' : 'Private', more: true,
+    run: openSelectLibrary});
   for (const row of commonRows(tv, true)) {
     rows.push(row);
   }

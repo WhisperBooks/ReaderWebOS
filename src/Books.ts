@@ -32,7 +32,7 @@ import {EpubArchive, readPackage} from './Epub';
 import {bytesText} from './Http';
 import {log, tidy} from './Log';
 import {Slicer} from './Slice';
-import {Book, onServersChanged, readBook, Server, shownName, theServers} from './Servers';
+import {allSources, Book, onServersChanged, readBook, Server, shownName, theSources} from './Servers';
 
 /** What is known of a book from its package. */
 export interface BookMeta {
@@ -508,12 +508,13 @@ function wanted(server: Server): Book[] {
  * this reader is no longer paired with.
  */
 function prune(): void {
-  const servers = theServers();
+  // (the Public library's books are kept as a paired BookManager's: Servers.ts)
+  const servers = allSources();
   const listed: Record<string, boolean> = {};
   const answered: Record<string, boolean> = {};
   const paired: Record<string, boolean> = {};
   for (const server of servers) {
-    if (server.token) {
+    if (server.token || server.web) {
       paired[server.id] = true;
     }
     if (server.listed) {
@@ -545,7 +546,8 @@ async function run(): Promise<void> {
   try {
     for (;;) {
       prune();
-      const server = theServers().filter((s) => wanted(s).length > 0)[0];
+      // (the library shown's: the Public library's packages are read only while it is shown)
+      const server = theSources().filter((s) => wanted(s).length > 0)[0];
       if (!server) {
         break;
       }
@@ -560,7 +562,8 @@ async function run(): Promise<void> {
       reading.total = books.length;
       for (let i = 0; i < books.length; i++) {
         // (the server may have gone, or listed anew, while the last book was read)
-        if (server.state !== 'books' || !server.token) {
+        // (or another library is shown now: the Public library's are read only while it is shown)
+        if (server.state !== 'books' || (!server.token && !server.web) || theSources().indexOf(server) < 0) {
           break;
         }
         // (each list makes its books anew: the one read is the server's own of now, if it is still the same)
@@ -621,7 +624,7 @@ export function startBooks(): void {
   // Reads what is to be read (a failure in it is the log's, never the page's).
   const go = (): void => {
     // a server seen away has nothing to wait for when it is back: its books are read once it has proved anew
-    for (const server of theServers()) {
+    for (const server of allSources()) {
       if (server.state !== 'books') {
         delete serverLater[server.id];
       }

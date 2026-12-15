@@ -144,9 +144,13 @@ for (const name of sources) {
 
 // 6. the versions
 const number = (/VERSION_BUILD = (\d+);/.exec(text('app/js/version.js')) || [])[1];
+// (major and minor from version.js too - 1.0.N since zip 48: LG takes no file version below 1.0.0)
+const major = (/VERSION_MAJOR = (\d+);/.exec(text('app/js/version.js')) || [])[1];
+const minor = (/VERSION_MINOR = (\d+);/.exec(text('app/js/version.js')) || [])[1];
+const wanted = major + '.' + minor + '.' + number;
 const last = (/Last number used: (\d+)/.exec(text('CLAUDE.md')) || [])[1];
-if (version !== '0.0.' + number || number !== last) {
-  wrong.push('the versions differ: appinfo.json ' + version + ', version.js 0.0.' + number + ', CLAUDE.md\'s last number ' + last);
+if (version !== wanted || number !== last) {
+  wrong.push('the versions differ: appinfo.json ' + version + ', version.js ' + wanted + ', CLAUDE.md\'s last number ' + last);
 }
 
 if (wrong.length) {

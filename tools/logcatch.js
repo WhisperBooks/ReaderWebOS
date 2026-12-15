@@ -194,12 +194,11 @@ function listen(port, ready, ended) {
 function sayWhere(port) {
   console.log('Listening for the TV\'s log on port ' + port + ' -> ' + READER_FILE + ' (the probe\'s -> ' + PROBE_FILE +
     '). Ctrl+C ends this.');
-  console.log('Once, on the TV: Menu > "Send the log to a computer", then one of');
-  addresses().forEach((a) => console.log('  ' + a + (port === PORT ? '' : ':' + port)));
-  console.log('After that the reader sends it by itself at every start.');
+  console.log('npm run tv gives the reader this computer\'s addresses as it starts it (' + addresses().join(', ') +
+    '); the one that answers is kept on the TV, and the reader sends to it by itself at every start.');
 }
 
-module.exports = {listen, sayWhere, PORT};
+module.exports = {listen, sayWhere, addresses, PORT};
 
 if (require.main === module) {
   const port = Number(process.argv[2]) || PORT;
